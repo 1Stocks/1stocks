@@ -17,7 +17,7 @@ test("homepage serves 1Stocks with Indonesian document metadata", async () => {
   assert.match(html, /<title>1Stocks \| Beli token saham pakai rupiah<\/title>/);
   assert.match(html, /<h1[^>]*>\s*<span[^>]*>Investasi saham AS,/);
   assert.match(html, /<main\b/);
-  assert.match(html, /href="\/saham\/apple"/);
+  assert.match(html, /href="\/stocks\/aapl"/);
   assert.match(html, /href="#cara-kerja"/);
   assert.match(html, /href="#disclaimer"/);
   assert.match(html, /\/landing\/brand-mark\.svg/);
@@ -28,7 +28,7 @@ test("homepage serves 1Stocks with Indonesian document metadata", async () => {
 });
 
 test("Apple purchase preview is reachable and accepts rupiah", async () => {
-  const response = await fetch(new URL("/saham/apple", url), {
+  const response = await fetch(new URL("/stocks/aapl", url), {
     signal: AbortSignal.timeout(30_000),
   });
   assert.equal(response.status, 200);
@@ -37,7 +37,7 @@ test("Apple purchase preview is reachable and accepts rupiah", async () => {
   assert.match(html, /<h1>Apple Inc\.<\/h1>/);
   assert.match(html, /Jumlah \(rupiah\)/);
   assert.match(html, /Lihat estimasi/);
-  assert.match(html, /href="\/pasar"/);
+  assert.match(html, /href="\/markets"/);
 });
 
 test("the application routes expose market search and real empty states", async () => {
@@ -61,7 +61,7 @@ test("the application routes expose market search and real empty states", async 
 });
 
 test("Apple quote endpoint rejects invalid amounts before contacting the provider", async () => {
-  const response = await fetch(new URL("/api/quotes/apple?amountIdrx=0", url), {
+  const response = await fetch(new URL("/api/quotes/AAPL?amountIdrx=0", url), {
     signal: AbortSignal.timeout(30_000),
   });
   assert.equal(response.status, 400);

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { generateKeyPair, SignJWT, type JWTPayload } from "jose";
-import { createPrivySessionVerifier } from "../app/_server/privy-session";
+import { createPrivySessionVerifier } from "../src/server/privy-session";
 
 const appId = "test-privy-app";
 const now = Math.floor(Date.now() / 1_000);

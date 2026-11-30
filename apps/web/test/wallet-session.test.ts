@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canPreviewStock, embeddedSolanaAddress, isPrivyAppIdValid } from "../app/wallet/session-policy";
+import { canPreviewStock, embeddedSolanaAddress, isPrivyAppIdValid } from "../src/features/account/session-policy";
 
 test("a configured Apple preview requires a signed-in session and supports the unconfigured quote demo", () => {
   assert.equal(canPreviewStock("signed-in"), true);

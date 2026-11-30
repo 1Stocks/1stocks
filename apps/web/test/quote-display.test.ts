@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatAtomic, isCurrentQuote, readRupiah, type QuotedToken } from "../app/saham/apple/quote-display";
+import { formatAtomic, isCurrentQuote, readRupiah, type QuotedToken } from "../src/features/buy-stock/quote-display";
 
 test("rupiah input accepts whole numbers and standard Indonesian grouping only", () => {
   assert.equal(readRupiah("100000"), "100000");
