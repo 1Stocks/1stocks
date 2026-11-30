@@ -13,8 +13,9 @@ npm-debug.log*
 .env.*
 !.env.example
 
-# Solana keypairs (including devnet treasury)
+# Solana keypairs (including devnet treasury). The next-intl catalog shares the filename.
 id.json
+!apps/web/messages/id.json
 *-keypair.json
 keypair.json
 keypairs/
