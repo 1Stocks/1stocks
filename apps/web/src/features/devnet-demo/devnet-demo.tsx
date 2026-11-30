@@ -1,29 +1,58 @@
 "use client";
 
 import type { DemoToken } from "@1stocks/asset-catalog/demo";
-import { useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
-import { isAddress, type Address, type Signature } from "@solana/kit";
+import { isAddress, type Address } from "@solana/kit";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
-import { formatAtomic } from "@/features/buy-stock/quote-display";
+import type { ReactNode } from "react";
+import { Controller } from "react-hook-form";
+import { DetailList, DetailRow } from "@/components/common/detail-list";
+import { ExternalLink } from "@/components/common/external-link";
+import { WalletAddress } from "@/components/common/wallet-address";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldContent, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
 import { SignInButton } from "@/features/account/components/sign-in-button";
 import { useWalletSession } from "@/features/account/use-wallet-session";
-import { panel, primaryButton, secondaryButton } from "@/components/layout/surface-styles";
-import { useActiveLocale } from "@/i18n/use-locale";
+import { isDevnetFieldError, type DevnetFieldError } from "./devnet-demo-schema";
 import {
-  checkTransfer,
-  confirmedTokenBalance,
-  type DemoTransferCode,
-  DemoTransferError,
-  prepareTransfer,
-  signedTransferSignature,
-  submitTransfer,
-} from "./devnet-transfer";
+  useDevnetTransfer,
+  type DevnetTransferError,
+  type TransferPhase,
+} from "./use-devnet-transfer";
 
-function transferError(
-  code: DemoTransferCode,
-  t: ReturnType<typeof useTranslations<"devnetDemo">>,
-) {
+type DevnetCopy = ReturnType<typeof useTranslations<"devnetDemo">>;
+
+function fieldMessage(message: string | undefined, t: DevnetCopy) {
+  if (!message || !isDevnetFieldError(message)) return null;
+  return translatedFieldError(message, t);
+}
+
+function translatedFieldError(message: DevnetFieldError, t: DevnetCopy) {
+  switch (message) {
+    case "recipientRequired":
+      return t("errors.recipientRequired");
+    case "invalidRecipient":
+      return t("errors.invalidRecipient");
+    case "consentRequired":
+      return t("errors.consentRequired");
+    default: {
+      const unreachable: never = message;
+      return unreachable;
+    }
+  }
+}
+
+function transferErrorMessage(code: DevnetTransferError, t: DevnetCopy) {
   switch (code) {
     case "SAME_RECIPIENT":
       return t("errors.sameRecipient");
@@ -35,6 +64,10 @@ function transferError(
       return t("errors.insufficientSol");
     case "MESSAGE_CHANGED":
       return t("errors.messageChanged");
+    case "unverified":
+      return t("errors.unverified");
+    case "notSent":
+      return t("errors.notSent");
     default: {
       const unreachable: never = code;
       return unreachable;
@@ -42,204 +75,259 @@ function transferError(
   }
 }
 
-export function DevnetDemo({ mint, tokens }: { mint: Address | null; tokens: DemoToken[] }) {
-  const t = useTranslations("devnetDemo");
-  const account = useTranslations("account");
-  const [selection, setSelection] = useState<Address>();
-  const [changingDisabled, setChangingDisabled] = useState(false);
-  const active = tokens.find((token) => token.mint === selection) ?? tokens[0];
-  const selectedMint = active?.mint ?? mint;
-  const session = useWalletSession();
-  if (!selectedMint) return <p>{t("mintMissing")}</p>;
-  if (session.status === "unconfigured") return <p>{t("signInRequired")}</p>;
-  if (session.status !== "signed-in") return <SignInButton variant="default" />;
-  if (session.wallet.status === "loading") return <p role="status">{account("preparingWallet")}</p>;
-  if (session.wallet.status === "unavailable")
-    return (
-      <button type="button" className={secondaryButton} onClick={session.wallet.retry}>
-        {t("retryWallet")}
-      </button>
-    );
-  if (!isAddress(session.wallet.address)) return <p role="alert">{t("invalidAddress")}</p>;
+function StatusAlert({
+  variant,
+  children,
+}: {
+  variant: "info" | "success" | "destructive";
+  children: ReactNode;
+}) {
   return (
-    <>
-      {tokens.length > 0 && (
-        <label className="grid gap-2 text-sm">
-          {t("tokenLabel")}
-          <select
-            value={active?.mint}
-            disabled={changingDisabled}
-            onChange={(event) => {
-              if (isAddress(event.target.value)) setSelection(event.target.value);
-            }}
-            className="rounded-lg border border-solid border-landing-border bg-landing-card p-2"
-          >
-            {tokens.map((token) => (
-              <option key={token.mint} value={token.mint}>
-                {token.symbol}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <TransferForm
-        key={`${session.wallet.address}:${selectedMint}`}
-        mint={selectedMint}
-        from={session.wallet.address}
-        onLock={setChangingDisabled}
-      />
-    </>
+    <Alert variant={variant} role={variant === "destructive" ? "alert" : "status"}>
+      <AlertDescription>{children}</AlertDescription>
+    </Alert>
   );
 }
 
-function TransferForm({
+function PhaseAlert({ phase, t }: { phase: TransferPhase; t: DevnetCopy }) {
+  switch (phase) {
+    case "idle":
+      return null;
+    case "signing":
+      return <StatusAlert variant="info">{t("signing")}</StatusAlert>;
+    case "checking":
+    case "pending":
+      return <StatusAlert variant="info">{t("confirming")}</StatusAlert>;
+    case "confirmed":
+      return <StatusAlert variant="success">{t("confirmed")}</StatusAlert>;
+    case "failed":
+      return <StatusAlert variant="destructive">{t("failed")}</StatusAlert>;
+    default: {
+      const unreachable: never = phase;
+      return unreachable;
+    }
+  }
+}
+
+function explorerHref(signature: string) {
+  return `https://explorer.solana.com/tx/${signature}?cluster=devnet`;
+}
+
+function DevnetTransfer({
   mint,
+  tokens,
   from,
-  onLock,
 }: {
   mint: Address;
+  tokens: DemoToken[];
   from: Address;
-  onLock: (locked: boolean) => void;
 }) {
   const t = useTranslations("devnetDemo");
-  const locale = useActiveLocale();
-  const { wallets } = useWallets();
-  const { signTransaction } = useSignTransaction();
-  const wallet = wallets.find((item) => item.address === from);
-  const [recipient, setRecipient] = useState("");
-  const [agreed, setAgreed] = useState(false);
-  const [phase, setPhase] = useState<
-    "idle" | "signing" | "checking" | "pending" | "confirmed" | "failed"
-  >("idle");
-  const [signature, setSignature] = useState<Signature>();
-  const [error, setError] = useState("");
-  const [beforeBalance, setBeforeBalance] = useState<string>();
-  const [afterBalance, setAfterBalance] = useState<string>();
-  const running = useRef(false);
-  const busy = phase === "signing" || phase === "checking";
-  const locked = busy || phase === "pending" || phase === "confirmed";
+  const transfer = useDevnetTransfer({ mint, tokens, from });
+  const {
+    form,
+    selectedMint,
+    changingDisabled,
+    selectToken,
+    walletReady,
+    phase,
+    busy,
+    locked,
+    signature,
+    error,
+    beforeBalance,
+    afterBalance,
+    submit,
+    recheck,
+  } = transfer;
+  const recipientError = fieldMessage(form.formState.errors.recipient?.message, t);
+  const consentError = fieldMessage(form.formState.errors.agreed?.message, t);
+  const tokenItems = Object.fromEntries(tokens.map((token) => [token.mint, token.symbol]));
 
-  async function confirm(sig: Signature) {
-    setPhase("checking");
-    try {
-      const status = await checkTransfer(sig);
-      setPhase(status);
-      onLock(status === "pending");
-      if (status === "confirmed") {
-        const balance = await confirmedTokenBalance(from, mint).catch(() => null);
-        if (balance) setAfterBalance(formatAtomic(balance.amount, balance.decimals, locale));
+  return (
+    <div className="grid gap-4">
+      {tokens.length > 0 ? (
+        <Field>
+          <FieldLabel htmlFor="devnet-token">{t("tokenLabel")}</FieldLabel>
+          <Select
+            items={tokenItems}
+            value={selectedMint}
+            disabled={changingDisabled}
+            onValueChange={(value) => {
+              if (value && isAddress(value)) selectToken(value);
+            }}
+          >
+            <SelectTrigger id="devnet-token" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {tokens.map((token) => (
+                <SelectItem key={token.mint} value={token.mint}>
+                  {token.symbol}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        {t.rich("mint", {
+          mint: selectedMint,
+          code: () => <WalletAddress address={selectedMint} />,
+        })}
+      </div>
+      <form
+        className="grid gap-4"
+        noValidate
+        onSubmit={(event) => {
+          void form.handleSubmit(submit)(event);
+        }}
+      >
+        <Field data-invalid={recipientError ? true : undefined} data-disabled={locked || undefined}>
+          <FieldLabel htmlFor="devnet-recipient">{t("recipient")}</FieldLabel>
+          <Controller
+            control={form.control}
+            name="recipient"
+            render={({ field }) => (
+              <Input
+                id="devnet-recipient"
+                name={field.name}
+                ref={field.ref}
+                value={field.value}
+                autoComplete="off"
+                maxLength={44}
+                disabled={locked}
+                aria-invalid={recipientError ? true : undefined}
+                aria-describedby={recipientError ? "devnet-recipient-error" : undefined}
+                onBlur={field.onBlur}
+                onChange={field.onChange}
+              />
+            )}
+          />
+          {recipientError ? (
+            <FieldError id="devnet-recipient-error">{recipientError}</FieldError>
+          ) : null}
+        </Field>
+        <Field
+          orientation="horizontal"
+          data-invalid={consentError ? true : undefined}
+          data-disabled={locked || undefined}
+        >
+          <Controller
+            control={form.control}
+            name="agreed"
+            render={({ field }) => (
+              <Checkbox
+                id="devnet-agree"
+                name={field.name}
+                checked={field.value}
+                disabled={locked}
+                aria-invalid={consentError ? true : undefined}
+                aria-describedby={consentError ? "devnet-agree-error" : undefined}
+                onBlur={field.onBlur}
+                onCheckedChange={(checked) => field.onChange(checked)}
+              />
+            )}
+          />
+          <FieldContent className="min-w-0">
+            <FieldLabel htmlFor="devnet-agree" className="w-auto whitespace-normal">
+              {t("agree")}
+            </FieldLabel>
+            {consentError ? <FieldError id="devnet-agree-error">{consentError}</FieldError> : null}
+          </FieldContent>
+        </Field>
+        <Button type="submit" className="w-full" disabled={!walletReady || locked}>
+          {busy ? <Spinner aria-hidden /> : null}
+          {t("submit")}
+        </Button>
+        {walletReady ? null : <StatusAlert variant="info">{t("walletNotReady")}</StatusAlert>}
+      </form>
+      <PhaseAlert phase={phase} t={t} />
+      {error ? (
+        <StatusAlert variant="destructive">{transferErrorMessage(error, t)}</StatusAlert>
+      ) : null}
+      {phase === "pending" && signature ? (
+        <Button type="button" variant="secondary" onClick={recheck}>
+          {t("recheck")}
+        </Button>
+      ) : null}
+      {phase === "confirmed" && afterBalance !== undefined ? (
+        <div className="grid gap-2">
+          <p className="text-sm text-muted-foreground">{t("balanceSource")}</p>
+          <DetailList>
+            <DetailRow label={t("balanceBefore")} value={beforeBalance ?? ""} mono />
+            <DetailRow label={t("balanceAfter")} value={afterBalance} mono />
+          </DetailList>
+        </div>
+      ) : null}
+      {signature ? (
+        <div className="grid gap-2">
+          <WalletAddress address={signature} />
+          <ExternalLink
+            className="h-auto max-w-full justify-start text-left break-all whitespace-normal"
+            href={explorerHref(signature)}
+          >
+            {t("explorer", { signature })}
+          </ExternalLink>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function DevnetDemo({ mint, tokens }: { mint: Address | null; tokens: DemoToken[] }) {
+  const t = useTranslations("devnetDemo");
+  const account = useTranslations("account");
+  const session = useWalletSession();
+  const fallbackMint = tokens[0]?.mint ?? mint;
+
+  if (!fallbackMint) {
+    return <StatusAlert variant="destructive">{t("mintMissing")}</StatusAlert>;
+  }
+
+  if (session.status !== "signed-in") {
+    switch (session.status) {
+      case "unconfigured":
+        return <StatusAlert variant="info">{t("signInRequired")}</StatusAlert>;
+      case "loading":
+      case "misconfigured":
+      case "unavailable":
+      case "signed-out":
+        return <SignInButton variant="default" />;
+      default: {
+        const unreachable: never = session;
+        return unreachable;
       }
-    } catch {
-      setPhase("pending");
     }
   }
 
-  async function transfer() {
-    if (!wallet || !agreed || locked || running.current) return;
-    running.current = true;
-    onLock(true);
-    setPhase("signing");
-    setError("");
-    setSignature(undefined);
-    let sig: Signature | undefined;
-    try {
-      const { transaction, balance } = await prepareTransfer(from, mint, recipient.trim());
-      setBeforeBalance(formatAtomic(balance.amount, balance.decimals, locale));
-      const { signedTransaction } = await signTransaction({
-        transaction,
-        wallet,
-        chain: "solana:devnet",
-        options: { uiOptions: { showWalletUIs: true } },
-      });
-      sig = signedTransferSignature(signedTransaction, transaction);
-      setSignature(sig);
-      await submitTransfer(signedTransaction);
-      await confirm(sig);
-    } catch (problem) {
-      if (sig) {
-        setPhase("pending");
-        setError(t("errors.unverified"));
-      } else {
-        setPhase("idle");
-        onLock(false);
-        setError(
-          problem instanceof DemoTransferError
-            ? transferError(problem.code, t)
-            : t("errors.notSent"),
-        );
-      }
-    } finally {
-      running.current = false;
+  switch (session.wallet.status) {
+    case "loading":
+      return <StatusAlert variant="info">{account("preparingWallet")}</StatusAlert>;
+    case "unavailable":
+      return (
+        <Button type="button" variant="secondary" onClick={session.wallet.retry}>
+          {t("retryWallet")}
+        </Button>
+      );
+    case "ready":
+      break;
+    default: {
+      const unreachable: never = session.wallet;
+      return unreachable;
     }
+  }
+
+  if (!isAddress(session.wallet.address)) {
+    return <StatusAlert variant="destructive">{t("invalidAddress")}</StatusAlert>;
   }
 
   return (
-    <form
-      className={`${panel} grid gap-4`}
-      onSubmit={(event) => {
-        event.preventDefault();
-        void transfer();
-      }}
-    >
-      <p className="text-sm wrap-anywhere">
-        {t.rich("mint", {
-          mint,
-          code: (chunks) => <code>{chunks}</code>,
-        })}
-      </p>
-      <label className="grid gap-2 text-sm">
-        {t("recipient")}
-        <input
-          required
-          value={recipient}
-          onChange={(event) => setRecipient(event.target.value)}
-          disabled={locked}
-          autoComplete="off"
-          maxLength={44}
-          className="rounded-lg border border-solid border-landing-border bg-landing-canvas p-3 text-landing-text"
-        />
-      </label>
-      <label className="flex items-start gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={agreed}
-          disabled={locked}
-          onChange={(event) => setAgreed(event.target.checked)}
-        />
-        {t("agree")}
-      </label>
-      <button
-        type="submit"
-        className={primaryButton}
-        disabled={!wallet || !agreed || !isAddress(recipient.trim()) || locked}
-      >
-        {t("submit")}
-      </button>
-      {!wallet && <p role="status">{t("walletNotReady")}</p>}
-      {busy && <p role="status">{phase === "checking" ? t("confirming") : t("signing")}</p>}
-      {phase === "confirmed" && <p role="status">{t("confirmed")}</p>}
-      {phase === "confirmed" && afterBalance !== undefined && (
-        <p className="text-sm">
-          {t("balances", { before: beforeBalance ?? "", after: afterBalance })}
-        </p>
-      )}
-      {phase === "failed" && <p role="alert">{t("failed")}</p>}
-      {phase === "pending" && signature && (
-        <button type="button" className={secondaryButton} onClick={() => void confirm(signature)}>
-          {t("recheck")}
-        </button>
-      )}
-      {error && <p role="alert">{error}</p>}
-      {signature && (
-        <a
-          href={`https://explorer.solana.com/tx/${signature}?cluster=devnet`}
-          target="_blank"
-          rel="noreferrer"
-          className="wrap-anywhere text-landing-accent"
-        >
-          {t("explorer", { signature })}
-        </a>
-      )}
-    </form>
+    <DevnetTransfer
+      key={session.wallet.address}
+      mint={fallbackMint}
+      tokens={tokens}
+      from={session.wallet.address}
+    />
   );
 }

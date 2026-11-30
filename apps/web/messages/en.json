@@ -521,6 +521,9 @@
     "signing": "Preparing and requesting a signature…",
     "confirmed": "Transfer confirmed on Solana devnet.",
     "balances": "Sender demo-token balance from RPC · before {before} · after {after}.",
+    "balanceSource": "Sender demo-token balance from RPC",
+    "balanceBefore": "Before",
+    "balanceAfter": "After",
     "failed": "Solana devnet reported a failed transaction.",
     "recheck": "Check status again",
     "explorer": "Solana Explorer · {signature}",
@@ -531,7 +534,10 @@
       "insufficientSol": "The wallet needs devnet SOL for the network fee.",
       "messageChanged": "The transaction contents changed after signing.",
       "unverified": "The send is not verified yet. Check the status before trying another transfer.",
-      "notSent": "The transfer was not sent. Check the network, devnet SOL, or signature confirmation."
+      "notSent": "The transfer was not sent. Check the network, devnet SOL, or signature confirmation.",
+      "recipientRequired": "Enter the recipient wallet address.",
+      "invalidRecipient": "The recipient wallet address is not valid.",
+      "consentRequired": "Agree to send the demo token before continuing."
     }
   },
   "errors": {
