@@ -19,4 +19,4 @@ Untuk UI, isi `SOLANA_DEMO_TOKEN_REGISTRY` dengan objek JSON yang memetakan simb
 
 ## Uji validator lokal
 
-Jalankan `solana-test-validator --ledger /tmp/1stocks-catalog-validator --rpc-port 18899 --faucet-port 19900` di terminal terpisah, lalu `RUN_LOCAL_SOLANA_TESTS=1 npm --prefix contracts/solana test`. Pengujian loopback memakai keypair sementara yang baru dibuat dan memeriksa saldo sebelum menganggap transfer berhasil. CLI operator tetap menggunakan endpoint devnet tetap.
+Jalankan `solana-test-validator --ledger /tmp/1stocks-catalog-validator --rpc-port 18899 --faucet-port 19900` di terminal terpisah, lalu `RUN_LOCAL_SOLANA_TESTS=1 npm run test -w contracts/solana`. Workspace ini bernama `@1stocks/solana-tooling`. Pengujian loopback memakai keypair sementara yang baru dibuat dan memeriksa saldo sebelum menganggap transfer berhasil. CLI operator tetap menggunakan endpoint devnet tetap. Suite kontrak tidak masuk `npm test` di root.

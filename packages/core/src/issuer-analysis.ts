@@ -1,5 +1,5 @@
-import { catalog, catalogAvailability } from "../../../packages/asset-catalog/registry/catalog";
-import { issuerJurisdictionPolicy } from "../../../packages/asset-catalog/registry/issuer-policies";
+import { catalog, catalogAvailability } from "@1stocks/asset-catalog/catalog";
+import { issuerJurisdictionPolicy } from "@1stocks/asset-catalog/issuer-policies";
 import { appleIssuerProfiles, type AppleQuotesResponse } from "@1stocks/shared";
 
 const maxPoints = 3;

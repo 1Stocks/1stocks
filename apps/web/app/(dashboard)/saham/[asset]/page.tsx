@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { availabilityLabels, catalog, catalogAvailability, catalogDeployments, issuers } from "../../../../../../packages/asset-catalog/registry/catalog";
-import { issuerJurisdictionPolicy } from "../../../../../../packages/asset-catalog/registry/issuer-policies";
+import { availabilityLabels, catalog, catalogAvailability, catalogDeployments, issuers } from "@1stocks/asset-catalog/catalog";
+import { issuerJurisdictionPolicy } from "@1stocks/asset-catalog/issuer-policies";
 import { pageTitle, panel } from "../../_components/styles";
 
 export default async function CatalogDetail({ params }: { params: Promise<{ asset: string }> }) {

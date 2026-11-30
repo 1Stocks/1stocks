@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { MarketSearch } from "../_components/market-search";
 import { pageTitle, panel } from "../_components/styles";
-import { issuers, searchCatalog } from "../../../../../packages/asset-catalog/registry/catalog";
+import { issuers, searchCatalog } from "@1stocks/asset-catalog/catalog";
 
 export const metadata: Metadata = { title: "Pasar | 1Stocks" };
 

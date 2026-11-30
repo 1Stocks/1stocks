@@ -1,8 +1,16 @@
 {
   "name": "@1stocks/solana-tooling",
+  "version": "0.0.0",
   "private": true,
   "scripts": {
     "test": "node --import tsx --test tests/*.test.ts",
     "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@solana-program/token": "0.18.0",
+    "@solana/kit": "8.6.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0"
   }
 }

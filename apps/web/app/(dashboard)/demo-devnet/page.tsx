@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { isAddress } from "@solana/kit";
-import { readDemoRegistry } from "../../../../../packages/asset-catalog/registry/demo";
+import { readDemoRegistry } from "@1stocks/asset-catalog/demo";
 import { pageTitle } from "../_components/styles";
 import { DevnetDemo } from "./demo";
 

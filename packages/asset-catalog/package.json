@@ -1,0 +1,18 @@
+{
+  "name": "@1stocks/asset-catalog",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./catalog": "./registry/catalog.ts",
+    "./demo": "./registry/demo.ts",
+    "./issuer-policies": "./registry/issuer-policies.ts",
+    "./networks": "./registry/networks.ts",
+    "./normalize": "./providers/normalize.ts",
+    "./sources": "./providers/sources.ts"
+  },
+  "dependencies": {
+    "@1stocks/shared": "*",
+    "@solana/kit": "8.6.0"
+  }
+}

@@ -9,6 +9,8 @@ npm ci
 npm run dev
 ```
 
+`apps/web` adalah workspace npm `@1stocks/web`. Dari root, `npm run dev -w apps/web` sama dengan `npm run dev`. Lockfile tetap `package-lock.json` di root repo.
+
 Buka [beranda](http://localhost:3000) atau [halaman Apple](http://localhost:3000/saham/apple) dari browser Windows. Perintah dev mengikat server ke `localhost:3000` dan melaporkan konflik jika port itu terpakai.
 
 ## Privy dan Google OAuth lokal
@@ -44,7 +46,7 @@ Smoke test memakai `http://localhost:3000` secara default. Gunakan URL itu juga 
 File baru:
 
 - `.gitignore` (root): dependencies, output build, env lokal, keypair Solana.
-- `apps/web/package.json` dan `package-lock.json`: dependency serta skrip npm.
+- `apps/web/package.json`: manifes workspace `@1stocks/web` (dependency serta skrip npm). Lockfile tetap satu di root repo, bukan di `apps/web`.
 - `apps/web/tsconfig.json`, `eslint.config.mjs`, `next.config.ts`: konfigurasi TypeScript, ESLint, dan batas root Turbopack.
 - `apps/web/app/layout.tsx`, `app/page.tsx`, `app/globals.css`: layout, metadata, dan halaman bootstrap.
 - `apps/web/tests/smoke.test.mjs`: smoke test HTTP menggunakan test runner bawaan Node.

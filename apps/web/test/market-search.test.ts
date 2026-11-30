@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { catalog, catalogAvailability, normalizeCatalog, searchCatalog } from "../../../packages/asset-catalog/registry/catalog";
-import { readDemoRegistry } from "../../../packages/asset-catalog/registry/demo";
-import { discoverXstocks } from "../../../packages/asset-catalog/providers/sources";
-import { deployment } from "../../../packages/asset-catalog/providers/normalize";
+import { catalog, catalogAvailability, normalizeCatalog, searchCatalog } from "@1stocks/asset-catalog/catalog";
+import { readDemoRegistry } from "@1stocks/asset-catalog/demo";
+import { discoverXstocks } from "@1stocks/asset-catalog/sources";
+import { deployment } from "@1stocks/asset-catalog/normalize";
 
 const now = Date.parse("2026-11-28T00:00:00Z");
 

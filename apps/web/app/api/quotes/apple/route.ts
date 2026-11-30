@@ -1,5 +1,5 @@
 import "server-only";
-import { readIdrxAmount } from "@1stocks/api";
+import { readIdrxAmount } from "@1stocks/core";
 
 import { appleQuoteService } from "../../../_server/apple-quotes";
 

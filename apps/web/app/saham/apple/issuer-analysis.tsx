@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { issuerJurisdictionPolicy } from "../../../../../packages/asset-catalog/registry/issuer-policies";
+import { issuerJurisdictionPolicy } from "@1stocks/asset-catalog/issuer-policies";
 import { appleIssuerProfiles } from "@1stocks/shared";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useWalletSession } from "../../wallet/session";
