@@ -1,13 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import {
-  SignInControl,
-  SignOutControl,
-  WalletDetails,
-} from "@/features/account/components/account-menu";
+import { SignInButton } from "@/features/account/components/sign-in-button";
+import { SignOutButton } from "@/features/account/components/sign-out-button";
+import { WalletDetails } from "@/features/account/components/wallet-details";
 import { useWalletSession } from "@/features/account/use-wallet-session";
-import { primaryButton, secondaryButton } from "@/components/layout/legacy-styles";
 
 export function AccountGreeting() {
   const t = useTranslations("account");
@@ -30,7 +27,7 @@ export function AccountProfile({ security = false }: { security?: boolean }) {
         {session.status === "unconfigured" && (
           <p className="text-sm text-landing-muted">{t("guestAccount")}</p>
         )}
-        <SignInControl className={primaryButton} />
+        <SignInButton variant="default" />
       </div>
     );
   }
@@ -62,8 +59,8 @@ export function AccountProfile({ security = false }: { security?: boolean }) {
           </>
         )}
       </dl>
-      <WalletDetails wallet={session.wallet} buttonClass={secondaryButton} />
-      <SignOutControl className={secondaryButton} />
+      <WalletDetails wallet={session.wallet} variant="secondary" />
+      <SignOutButton variant="secondary" />
     </div>
   );
 }
@@ -72,9 +69,9 @@ export function PortfolioWallet() {
   const t = useTranslations("account");
   const session = useWalletSession();
   if (session.status === "signed-in") {
-    return <WalletDetails wallet={session.wallet} buttonClass={secondaryButton} showBalance />;
+    return <WalletDetails wallet={session.wallet} variant="secondary" showBalance />;
   }
   if (session.status === "unconfigured")
     return <p className="text-landing-muted">{t("guestWallet")}</p>;
-  return <SignInControl className={secondaryButton} />;
+  return <SignInButton variant="secondary" />;
 }

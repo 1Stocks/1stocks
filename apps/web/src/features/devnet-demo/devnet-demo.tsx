@@ -6,7 +6,7 @@ import { isAddress, type Address, type Signature } from "@solana/kit";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { formatAtomic } from "@/features/buy-stock/quote-display";
-import { SignInControl } from "@/features/account/components/account-menu";
+import { SignInButton } from "@/features/account/components/sign-in-button";
 import { useWalletSession } from "@/features/account/use-wallet-session";
 import { panel, primaryButton, secondaryButton } from "@/components/layout/legacy-styles";
 import { useActiveLocale } from "@/i18n/use-locale";
@@ -52,7 +52,7 @@ export function DevnetDemo({ mint, tokens }: { mint: Address | null; tokens: Dem
   const session = useWalletSession();
   if (!selectedMint) return <p>{t("mintMissing")}</p>;
   if (session.status === "unconfigured") return <p>{t("signInRequired")}</p>;
-  if (session.status !== "signed-in") return <SignInControl className={primaryButton} />;
+  if (session.status !== "signed-in") return <SignInButton variant="default" />;
   if (session.wallet.status === "loading") return <p role="status">{account("preparingWallet")}</p>;
   if (session.wallet.status === "unavailable")
     return (
