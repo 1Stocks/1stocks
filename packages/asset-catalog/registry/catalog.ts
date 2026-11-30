@@ -1,4 +1,5 @@
 import { tokenRegistry } from "@1stocks/shared";
+import { supportedStocks } from "./supported-stocks";
 import { sources, verifiedBstocks } from "../providers/sources";
 import type { Issuer, OfficialAsset } from "../providers/normalize";
 import { catalogDeploymentId, catalogNetwork, SOLANA_MAINNET } from "./networks";
@@ -41,7 +42,8 @@ export function normalizeCatalog(products: readonly CatalogProduct[]) {
     entry.products.push({ ...product, deployments });
     groups.set(id, entry);
   }
-  return [...groups.values()].sort((a, b) => (a.id === "us0378331005" ? -1 : b.id === "us0378331005" ? 1 : a.ticker.localeCompare(b.ticker)));
+  const featuredId = supportedStocks[0]?.catalogId;
+  return [...groups.values()].sort((a, b) => (a.id === featuredId ? -1 : b.id === featuredId ? 1 : a.ticker.localeCompare(b.ticker)));
 }
 
 export const catalog = normalizeCatalog([
@@ -50,8 +52,9 @@ export const catalog = normalizeCatalog([
   ...verifiedBstocks.map(asset => ({ ...asset, verifiedAt: "2026-11-28" })),
 ]);
 
-function verifiedAppleMint(product: CatalogProduct) {
-  if (product.underlying.isin !== "US0378331005") return null;
+function verifiedQuoteMint(product: CatalogProduct) {
+  const stock = supportedStocks.find(item => item.isin === product.underlying.isin);
+  if (!stock) return null;
   if (product.issuer === "xstocks") return tokenRegistry.AAPLx.solanaMainnet.mint;
   if (product.issuer === "ondo") return tokenRegistry.AAPLon.solanaMainnet.mint;
   return null;
@@ -61,7 +64,7 @@ export function catalogAvailability(product: CatalogProduct, now = Date.now()) {
   if (product.halted) return "restricted";
   if (!(Date.parse(product.verifiedAt) + 30 * 86_400_000 > now)) return "stale";
   if (!product.deployments.some(deployment => deployment.chain === SOLANA_MAINNET)) return "unsupported-chain";
-  const mint = verifiedAppleMint(product);
+  const mint = verifiedQuoteMint(product);
   if (product.deployments.some(deployment => deployment.chain === SOLANA_MAINNET && deployment.address === mint?.address)) {
     return "quote-only";
   }
@@ -69,7 +72,7 @@ export function catalogAvailability(product: CatalogProduct, now = Date.now()) {
 }
 
 export function catalogDeployments(product: CatalogProduct, now = Date.now()) {
-  const mint = verifiedAppleMint(product);
+  const mint = verifiedQuoteMint(product);
   const availability = catalogAvailability(product, now);
 
   return product.deployments.map(deployment => {

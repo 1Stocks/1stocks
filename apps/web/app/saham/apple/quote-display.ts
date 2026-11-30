@@ -1,6 +1,6 @@
-import type { AppleQuoteResult, QuoteErrorCode } from "@1stocks/shared";
+import type { StockQuoteResult, QuoteErrorCode } from "@1stocks/shared";
 
-export type QuotedApple = Extract<AppleQuoteResult, { status: "quoted" }>;
+export type QuotedToken = Extract<StockQuoteResult, { status: "quoted" }>;
 
 const integer = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
 
@@ -20,7 +20,7 @@ export function formatAtomic(amount: string, decimals: number) {
   return fraction ? `${whole},${fraction}` : whole;
 }
 
-export function isCurrentQuote(quote: Pick<QuotedApple, "expiresAt">, now: number) {
+export function isCurrentQuote(quote: Pick<QuotedToken, "expiresAt">, now: number) {
   return Date.parse(quote.expiresAt) > now;
 }
 

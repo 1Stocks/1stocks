@@ -1,20 +1,21 @@
 import {
-  apple, tokenRegistry, type AppleBuyToken, type AppleIssuerEvaluation, type AppleIssuerSelection,
-  type AppleIssuerToken, type AppleQuoteResult, type IssuerComparisonGap, type PurchaseRoute,
+  quotedStock, tokenRegistry, type BuyToken, type IssuerEvaluation, type IssuerSelection,
+  type IssuerToken, type StockQuoteResult, type IssuerComparisonGap, type PurchaseRoute,
 } from "@1stocks/shared";
 import { catalog } from "@1stocks/asset-catalog/catalog";
+import { findSupportedStock, type SupportedSymbol } from "@1stocks/asset-catalog/supported-stocks";
 import { catalogDeploymentId, SOLANA_MAINNET, SOLANA_MAINNET_CHAIN_ID } from "@1stocks/asset-catalog/networks";
 import { eligibilityRouteKey, evaluatePurchaseEligibility, type EligibilityContext, type EligibilityEvidence } from "./purchase-eligibility";
 import { formatIdrx, rankPurchaseOffers, type PurchaseOffer } from "./purchase-ranking";
 
-type Quoted = Extract<AppleQuoteResult, { status: "quoted" }>;
-type Quotable = Extract<AppleIssuerEvaluation, { status: "quotable" }>;
+type Quoted = Extract<StockQuoteResult, { status: "quoted" }>;
+type Quotable = Extract<IssuerEvaluation, { status: "quotable" }>;
 
 export type IssuerEvidence = {
   investor?: EligibilityContext["investor"];
   eligibility?: EligibilityEvidence;
   exposure?: {
-    underlying: typeof apple.ticker;
+    underlying: typeof quotedStock.ticker;
     deploymentId: string;
     equivalenceGroup: string;
     sharesNumerator: string;
@@ -29,18 +30,22 @@ export type IssuerEvidence = {
     maxPriceImpactBps: number;
   };
 };
-export type AppleIssuerEvidence = Partial<Record<AppleBuyToken, IssuerEvidence>>;
+export type IssuerEvidenceByToken = Partial<Record<BuyToken, IssuerEvidence>>;
 
-const appleIsin = "US0378331005";
-const appleProducts = catalog.find(asset => asset.id === appleIsin.toLowerCase())?.products ?? [];
 const issuerNames = { AAPLx: "xstocks", AAPLon: "ondo", AAPLB: "bstocks" } as const;
 const idrx = tokenRegistry.IDRX.solanaMainnet.mint;
 
-function productFor(token: AppleIssuerToken) {
-  return appleProducts.find(product => product.issuer === issuerNames[token] && product.symbol === token);
+function productsFor(symbol: SupportedSymbol) {
+  const stock = findSupportedStock(symbol);
+  if (!stock || stock.symbol !== quotedStock.ticker) return [];
+  return catalog.find(asset => asset.id === stock.catalogId)?.products ?? [];
 }
 
-export function applePreviewRoute(token: AppleBuyToken, id: string, tool: string | null): PurchaseRoute {
+function productFor(token: IssuerToken, symbol: SupportedSymbol) {
+  return productsFor(symbol).find(product => product.issuer === issuerNames[token] && product.symbol === token);
+}
+
+export function previewRoute(token: BuyToken, id: string, tool: string | null): PurchaseRoute {
   return {
     id, issuer: issuerNames[token], provider: "LI.FI", tool,
     funding: { chainId: SOLANA_MAINNET_CHAIN_ID, address: idrx.address },
@@ -48,17 +53,17 @@ export function applePreviewRoute(token: AppleBuyToken, id: string, tool: string
   };
 }
 
-function supportsApplePreview(token: AppleIssuerToken): token is AppleBuyToken {
+function supportsQuotePreview(token: IssuerToken, symbol: SupportedSymbol): token is BuyToken {
   const registry = tokenRegistry[token];
-  return registry.supportsAppleQuotePreview && registry.solanaMainnet.status === "verified" &&
-    productFor(token)?.deployments.some(deployment =>
+  return registry.supportsQuotePreview && registry.solanaMainnet.status === "verified" &&
+    productFor(token, symbol)?.deployments.some(deployment =>
       deployment.chain === SOLANA_MAINNET && deployment.address === registry.solanaMainnet.mint?.address
     ) === true;
 }
 
-function contextFor(token: AppleIssuerToken, evidence?: IssuerEvidence, route?: PurchaseRoute): EligibilityContext {
+function contextFor(token: IssuerToken, symbol: SupportedSymbol, evidence?: IssuerEvidence, route?: PurchaseRoute): EligibilityContext {
   const registry = tokenRegistry[token].solanaMainnet;
-  const deployment = productFor(token)?.deployments.find(item =>
+  const deployment = productFor(token, symbol)?.deployments.find(item =>
     registry.status === "verified" ? item.chain === SOLANA_MAINNET && item.address === registry.mint.address : true
   );
   return {
@@ -71,7 +76,7 @@ function contextFor(token: AppleIssuerToken, evidence?: IssuerEvidence, route?: 
 
 function verifiedExposure(context: EligibilityContext, evidence: IssuerEvidence | undefined, now: number) {
   const exposure = evidence?.exposure;
-  if (!exposure || !(exposure.expiresAt > now) || exposure.underlying !== apple.ticker ||
+  if (!exposure || !(exposure.expiresAt > now) || exposure.underlying !== quotedStock.ticker ||
       exposure.deploymentId !== context.deploymentId || !exposure.equivalenceGroup.trim() ||
       URL.parse(exposure.source)?.protocol !== "https:" ||
       !/^[1-9]\d{0,29}$/.test(exposure.sharesNumerator) ||
@@ -91,24 +96,27 @@ function totalIdrxCost(input: string, quote: Quoted) {
   return total;
 }
 
-export async function selectAppleIssuer(
+export async function selectIssuer(
   amount: string,
-  getQuote: (token: AppleBuyToken) => Promise<AppleQuoteResult>,
+  getQuote: (token: BuyToken) => Promise<StockQuoteResult>,
   now: () => number,
-  evidence: AppleIssuerEvidence = {},
-): Promise<{ quotes: AppleQuoteResult[]; selection: AppleIssuerSelection }> {
+  evidence: IssuerEvidenceByToken = {},
+  symbol: SupportedSymbol = "AAPL",
+): Promise<{ quotes: StockQuoteResult[]; selection: IssuerSelection }> {
+  const stock = findSupportedStock(symbol);
+  if (!stock || stock.symbol !== quotedStock.ticker) throw new Error("unsupported-symbol");
   const beforeFetch = now();
-  const requested: AppleBuyToken[] = [];
-  const excluded = new Map<AppleIssuerToken, Extract<AppleIssuerEvaluation, { status: "excluded" }>["reason"]>();
+  const requested: BuyToken[] = [];
+  const excluded = new Map<IssuerToken, Extract<IssuerEvaluation, { status: "excluded" }>["reason"]>();
 
-  for (const token of apple.issuerTokens) {
+  for (const token of quotedStock.issuerTokens) {
     const attestation = token === "AAPLB" ? undefined : evidence[token];
-    const eligibility = evaluatePurchaseEligibility(contextFor(token, attestation), beforeFetch, attestation?.eligibility);
+    const eligibility = evaluatePurchaseEligibility(contextFor(token, symbol, attestation), beforeFetch, attestation?.eligibility);
     if (eligibility.reason === "ISSUER_RESTRICTS_INDONESIA") {
       excluded.set(token, "JURISDICTION_RESTRICTED");
-    } else if (eligibility.status === "RESTRICTED" || productFor(token)?.halted) {
+    } else if (eligibility.status === "RESTRICTED" || productFor(token, symbol)?.halted) {
       excluded.set(token, "PRODUCT_RESTRICTED");
-    } else if (supportsApplePreview(token)) {
+    } else if (supportsQuotePreview(token, symbol)) {
       requested.push(token);
     } else {
       excluded.set(token, "UNSUPPORTED_SOLANA");
@@ -117,10 +125,10 @@ export async function selectAppleIssuer(
 
   const quotes = await Promise.all(requested.map(getQuote));
   const current = now();
-  const candidates: AppleIssuerEvaluation[] = [];
+  const candidates: IssuerEvaluation[] = [];
   const offers: PurchaseOffer[] = [];
 
-  for (const token of apple.issuerTokens) {
+  for (const token of quotedStock.issuerTokens) {
     const reason = excluded.get(token);
     if (reason || token === "AAPLB") {
       candidates.push({ token, status: "excluded", reason: reason ?? "UPSTREAM_ERROR" });
@@ -136,9 +144,9 @@ export async function selectAppleIssuer(
       continue;
     }
 
-    const route = applePreviewRoute(token, quote.quoteId, quote.router);
+    const route = previewRoute(token, quote.quoteId, quote.router);
     const attestation = evidence[token];
-    const context = contextFor(token, attestation, route);
+    const context = contextFor(token, symbol, attestation, route);
     const eligibility = evaluatePurchaseEligibility(context, current, attestation?.eligibility);
     if (eligibility.status === "RESTRICTED") {
       candidates.push({ token, status: "excluded", reason: "PRODUCT_RESTRICTED" });
@@ -170,7 +178,7 @@ export async function selectAppleIssuer(
         totalCostAtomic: cost.toString(),
         outputAtomic: quote.output.amountAtomic, minimumAtomic: quote.minimumOutputAtomic, outputDecimals: quote.output.decimals,
         priceImpactBps: verifiedCosts.priceImpactBps, maxPriceImpactBps: verifiedCosts.maxPriceImpactBps,
-        issuerExposure: { instrument: appleIsin, equivalenceGroup: exposure.equivalenceGroup,
+        issuerExposure: { instrument: stock.isin, equivalenceGroup: exposure.equivalenceGroup,
           numerator: exposure.sharesNumerator, denominator: exposure.sharesDenominator },
       } : null,
     });
@@ -180,7 +188,7 @@ export async function selectAppleIssuer(
   const shownQuotes = quotes.filter(quote => !candidates.some(candidate =>
     candidate.token === quote.token && candidate.status === "excluded" && candidate.reason === "PRODUCT_RESTRICTED"
   ));
-  const unavailable = (reason: Extract<AppleIssuerSelection["decision"], { status: "unavailable" }>["reason"]) =>
+  const unavailable = (reason: Extract<IssuerSelection["decision"], { status: "unavailable" }>["reason"]) =>
     ({ quotes: shownQuotes, selection: { candidates, decision: { status: "unavailable", reason } } }) as const;
   if (quotable.length === 0) return unavailable("NO_FRESH_ROUTES");
   if (quotable.length === 1) {

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { SOLANA_MAINNET_LIFI_CHAIN_ID as solana, tokenRegistry, type AppleQuotesResponse } from "@1stocks/shared";
-import { createAppleMultichainQuotePreview } from "../src/apple-multichain-quotes";
-import { normalizeXstocksExposure, readXstocksExposure } from "../src/apple-share-exposure";
+import { SOLANA_MAINNET_LIFI_CHAIN_ID as solana, tokenRegistry, type StockQuotesResponse } from "@1stocks/shared";
+import { createMultichainQuotePreview } from "../src/multichain-quotes";
+import { normalizeXstocksExposure, readXstocksExposure } from "../src/share-exposure";
 import { analysisEvidence, explainIssuers } from "../src/issuer-analysis";
 
 const timestamp = Date.parse("2026-11-28T04:00:00Z");
@@ -61,7 +61,7 @@ function setup(replay = (params: RequestData) => lifiFixture(params)) {
     }
     return Response.json({ routes: [replay(params)] });
   };
-  return { sent, get: createAppleMultichainQuotePreview({ fetcher, now: () => timestamp, rateLimit: { until: 0 } }) };
+  return { sent, get: createMultichainQuotePreview({ fetcher, now: () => timestamp, rateLimit: { until: 0 } }) };
 }
 
 test("multichain quote preview binds all routes to the conversion benchmark and labels prefunded fallbacks", async () => {
@@ -125,7 +125,7 @@ test("rejects wrong output units, funding amount, or chain and marks incomplete 
 
 test("binds AI explanations to current quotes from distinct destination chains", async () => {
   const preview = await setup().get(amount);
-  const data: AppleQuotesResponse = {
+  const data: StockQuotesResponse = {
     cluster: "solana-mainnet", mode: "quote-only", source: "LI.FI",
     input: { symbol: "IDRX", mint: idrx, decimals: 2, amountAtomic: amount }, quotes: [],
     selection: { candidates: [], decision: { status: "unavailable", reason: "NO_FRESH_ROUTES" } },

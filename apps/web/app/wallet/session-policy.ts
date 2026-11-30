@@ -1,6 +1,6 @@
 import type { WalletSession } from "./session";
 
-export function canPreviewApple(status: WalletSession["status"]) {
+export function canPreviewStock(status: WalletSession["status"]) {
   return status === "signed-in" || status === "unconfigured";
 }
 

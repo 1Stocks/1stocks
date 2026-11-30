@@ -1,4 +1,4 @@
-import type { AppleShareExposure } from "@1stocks/shared";
+import type { ShareExposure } from "@1stocks/shared";
 
 const multiplierEndpoint = "https://api.xstocks.fi/api/v2/public/assets/AAPLx/multiplier";
 const basisSource = "https://docs.xstocks.fi/developers/multipliers";
@@ -30,7 +30,7 @@ export async function readXstocksExposure(network: "Solana" | "Ethereum", fetche
 export function normalizeXstocksExposure(
   network: "Solana" | "Ethereum", estimateAtomic: string, minimumAtomic: string, decimals: number,
   snapshot: Snapshot | null,
-): AppleShareExposure | null {
+): ShareExposure | null {
   if (!snapshot) return null;
   // ERC-20 transfers on the verified xStocks deployment already use equity-adjusted units.
   const convert = network === "Ethereum" ? (amount: string) => amount

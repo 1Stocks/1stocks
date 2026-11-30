@@ -1,8 +1,8 @@
-import type { AppleFundingBasis, AppleMultichainOffer, AppleMultichainPreview, QuoteFee } from "@1stocks/shared";
+import type { FundingBasis, MultichainOffer, MultichainPreview, QuoteFee } from "@1stocks/shared";
 import { formatAtomic } from "./quote-display";
 import styles from "./preview.module.css";
 
-const fundingLabels: Record<AppleFundingBasis, string> = {
+const fundingLabels: Record<FundingBasis, string> = {
   "solana-usdc": "Dana acuan · USDC Solana",
   "ethereum-prefunded-usdc": "Skenario terpisah · USDC tersedia di Ethereum",
   "bnb-prefunded-binance-peg-usdc": "Skenario terpisah · Binance-Peg USDC tersedia di BNB",
@@ -24,7 +24,7 @@ function feeItems(items: QuoteFee[], kind: "fee" | "gas") {
   );
 }
 
-type Offer = Extract<AppleMultichainOffer, { status: "quoted" }>;
+type Offer = Extract<MultichainOffer, { status: "quoted" }>;
 
 function NetworkOffer({ offer }: { offer: Offer }) {
   const requirements = offer.walletRequirements;
@@ -52,7 +52,7 @@ function NetworkOffer({ offer }: { offer: Offer }) {
   );
 }
 
-export function AppleMultichainComparison({ preview, now }: { preview: AppleMultichainPreview; now: number }) {
+export function AppleMultichainComparison({ preview, now }: { preview: MultichainPreview; now: number }) {
   const benchmark = preview.benchmark;
   const current = benchmark && Date.parse(benchmark.expiresAt) > now;
   const quoted = preview.offers.filter(offer => offer.status === "quoted");
@@ -68,7 +68,7 @@ export function AppleMultichainComparison({ preview, now }: { preview: AppleMult
           <>
             <p>Anggaran Rp{formatAtomic(benchmark.idrBudgetAtomic, 2)}. Acuan LI.FI IDRX → USDC di Solana memakai minimum {formatAtomic(benchmark.minimumUsdcAtomic, 6)} USDC pada <time dateTime={benchmark.fetchedAt}>{localTime.format(new Date(benchmark.fetchedAt))} WIB</time>.</p>
             <p>Kurs minimum indikatif {benchmark.minimumRateUsdcPerIdrx.replace(".", ",")} USDC per IDRX. Setiap skenario mengasumsikan saldo hipotetis. Dana lintas skenario belum dapat disetarakan.</p>
-            {(Object.keys(fundingLabels) as AppleFundingBasis[]).map(basis => {
+            {(Object.keys(fundingLabels) as FundingBasis[]).map(basis => {
               const offers = quoted.filter(offer => offer.fundingBasis === basis);
               if (!offers.length) return null;
               return (

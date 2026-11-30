@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { SOLANA_MAINNET_LIFI_CHAIN_ID as chain, tokenRegistry } from "@1stocks/shared";
-import { createAppleQuoteService, isSolanaPublicAddress, readIdrxAmount } from "../src";
+import { createStockQuoteService, isSolanaPublicAddress, readIdrxAmount } from "../src";
 
 const fromAddress = "28FQ5wVeihjGnZw93RctyAtUdtBdd6vGXWUkke49mEAw";
 const idrx = tokenRegistry.IDRX.solanaMainnet.mint;
@@ -41,8 +41,9 @@ test("IDRX user input preserves atomic amounts without floating point", () => {
   assert.equal(isSolanaPublicAddress("1".repeat(33)), false);
 });
 
-test("quotes both Apple tokens for the same input, with prices and fees but without transaction data", async () => {
-  const service = createAppleQuoteService({
+test("quotes both listed tokens for the same input, with prices and fees but without transaction data", async () => {
+  const service = createStockQuoteService({
+    symbol: "AAPL",
     fromAddress,
     apiKey: "test-key",
     now: () => 0,
@@ -58,7 +59,7 @@ test("quotes both Apple tokens for the same input, with prices and fees but with
       return success(url);
     },
   });
-  const response = await service.getAppleQuotes(amount);
+  const response = await service.getStockQuotes(amount);
   assert.equal(response.source, "LI.FI");
   assert.equal(response.mode, "quote-only");
   assert.equal(response.multichain, undefined);
@@ -79,19 +80,21 @@ test("quotes both Apple tokens for the same input, with prices and fees but with
 });
 
 test("preserves an available quote when the other token has no route", async () => {
-  const service = createAppleQuoteService({
+  const service = createStockQuoteService({
+    symbol: "AAPL",
     fromAddress,
     fetcher: async (url) => new URL(String(url)).searchParams.get("toToken") === aaplx.address
       ? success(url)
       : Response.json({ code: 1002, message: "No available quotes for the requested transfer" }, { status: 404 }),
   });
-  const { quotes } = await service.getAppleQuotes(amount);
+  const { quotes } = await service.getStockQuotes(amount);
   assert.equal(quotes[0].status, "quoted");
   assert.deepEqual(quotes[1], { status: "unavailable", token: "AAPLon", code: "NO_ROUTE" });
 });
 
 test("rejects a quote returned for a different amount", async () => {
-  const service = createAppleQuoteService({
+  const service = createStockQuoteService({
+    symbol: "AAPL",
     fromAddress,
     fetcher: async (url) => {
       const body = await success(url).json();
@@ -99,49 +102,52 @@ test("rejects a quote returned for a different amount", async () => {
       return Response.json(body);
     },
   });
-  const { quotes } = await service.getAppleQuotes(amount);
+  const { quotes } = await service.getStockQuotes(amount);
   assert.ok(quotes.every((row) => row.status === "unavailable" && row.code === "UPSTREAM_ERROR"));
 });
 
 test("classifies upstream timeouts", async () => {
-  const service = createAppleQuoteService({
+  const service = createStockQuoteService({
+    symbol: "AAPL",
     fromAddress,
     fetcher: async () => { throw new DOMException("quote timed out", "TimeoutError"); },
   });
-  const { quotes } = await service.getAppleQuotes(amount);
+  const { quotes } = await service.getStockQuotes(amount);
   assert.ok(quotes.every((row) => row.status === "unavailable" && row.code === "TIMEOUT"));
 });
 
 test("rate-limit response holds new quote requests until cooldown", async () => {
   let calls = 0;
-  const service = createAppleQuoteService({
+  const service = createStockQuoteService({
+    symbol: "AAPL",
     fromAddress,
     fetcher: async () => {
       calls++;
       return new Response(null, { status: 429, headers: { "retry-after": "10" } });
     },
   });
-  const { quotes } = await service.getAppleQuotes(amount);
+  const { quotes } = await service.getStockQuotes(amount);
   assert.ok(quotes.every((row) => row.status === "unavailable" && row.code === "RATE_LIMITED"));
-  await service.getAppleQuotes("20000000");
+  await service.getStockQuotes("20000000");
   assert.equal(calls, 2);
 });
 
 test("deduplicates concurrent requests, caches both quotes and refreshes expired entries", async () => {
   let calls = 0;
   let time = 0;
-  const service = createAppleQuoteService({
+  const service = createStockQuoteService({
+    symbol: "AAPL",
     fromAddress,
     now: () => time,
     fetcher: async (url) => { calls++; return success(url); },
   });
-  const [first, concurrent] = await Promise.all([service.getAppleQuotes(amount), service.getAppleQuotes(amount)]);
+  const [first, concurrent] = await Promise.all([service.getStockQuotes(amount), service.getStockQuotes(amount)]);
   assert.deepEqual(first, concurrent);
   time = 29_999;
-  assert.deepEqual(await service.getAppleQuotes(amount), first);
+  assert.deepEqual(await service.getStockQuotes(amount), first);
   assert.equal(calls, 2);
   time = 30_000;
-  const refreshed = await service.getAppleQuotes(amount);
+  const refreshed = await service.getStockQuotes(amount);
   assert.equal(calls, 4);
   assert.notDeepEqual(refreshed, first);
 });

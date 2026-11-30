@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { issuerJurisdictionPolicy } from "@1stocks/asset-catalog/issuer-policies";
-import { appleIssuerProfiles } from "@1stocks/shared";
+import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
+import { issuerProfiles } from "@1stocks/shared";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useWalletSession } from "../../wallet/session";
 
@@ -34,8 +35,8 @@ function evidenceLabel(id: string) {
 }
 
 const documents: Record<string, string> = {
-  "profile-AAPLx": appleIssuerProfiles.AAPLx.documentUrl,
-  "profile-AAPLon": appleIssuerProfiles.AAPLon.documentUrl,
+  "profile-AAPLx": issuerProfiles.AAPLx.documentUrl,
+  "profile-AAPLon": issuerProfiles.AAPLon.documentUrl,
   "policy-xstocks": issuerJurisdictionPolicy("xstocks", "ID").source,
   "policy-ondo": issuerJurisdictionPolicy("ondo", "ID").source,
   "policy-bstocks": issuerJurisdictionPolicy("bstocks", "ID").source,
@@ -55,7 +56,7 @@ export function IssuerAnalysis({ amount }: { amount: string }) {
         setState("session-expired");
         return;
       }
-      const response = await fetch(`/api/analysis/apple?amountIdrx=${encodeURIComponent(amount)}`, {
+      const response = await fetch(`/api/analysis/AAPL?amountIdrx=${encodeURIComponent(amount)}`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         signal: AbortSignal.timeout(32_000),
@@ -91,7 +92,7 @@ export function IssuerAnalysis({ amount }: { amount: string }) {
                       {documents[id] ? (
                         <a href={documents[id]} target="_blank" rel="noreferrer" className="text-landing-accent underline!">{evidenceLabel(id)}</a>
                       ) : id.startsWith("catalog-") && sources[id] ? (
-                        <Link href="/saham/us0378331005" className="text-landing-accent underline!">{evidenceLabel(id)}</Link>
+                        <Link href={`/saham/${findSupportedStock("AAPL")?.catalogId}`} className="text-landing-accent underline!">{evidenceLabel(id)}</Link>
                       ) : evidenceLabel(id)}
                     </span>
                   ))}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { availabilityLabels, catalog, catalogAvailability, catalogDeployments, issuers } from "@1stocks/asset-catalog/catalog";
 import { issuerJurisdictionPolicy } from "@1stocks/asset-catalog/issuer-policies";
+import { supportedStocks } from "@1stocks/asset-catalog/supported-stocks";
 import { pageTitle, panel } from "../../_components/styles";
 
 export default async function CatalogDetail({ params }: { params: Promise<{ asset: string }> }) {
@@ -12,7 +13,7 @@ export default async function CatalogDetail({ params }: { params: Promise<{ asse
     <div className="grid max-w-4xl gap-4">
       <Link href="/pasar" className="text-sm text-landing-accent">← Pasar</Link>
       <h1 className={pageTitle}>{item.name} ({item.ticker})</h1>
-      {item.id === "us0378331005" && <Link href="/saham/apple" className="text-landing-accent">Buka pratinjau Apple →</Link>}
+      {supportedStocks.some(stock => stock.catalogId === item.id) && <Link href="/saham/apple" className="text-landing-accent">Buka pratinjau Apple →</Link>}
       <p className="text-sm text-landing-muted">Katalog resmi. Kelayakan pengguna, hak ekonomi dan likuiditas perlu diverifikasi sebelum penerbit dapat dibandingkan.</p>
       {Object.entries(issuers).map(([id, issuer]) => {
         const products = item.products.filter(product => product.issuer === id);

@@ -1,10 +1,11 @@
 import {
   SOLANA_MAINNET_LIFI_CHAIN_ID, tokenRegistry,
-  type AppleBuyToken, type AppleQuoteResult, type AppleQuotesResponse, type QuoteErrorCode,
+  type BuyToken, type StockQuoteResult, type StockQuotesResponse, type QuoteErrorCode,
 } from "@1stocks/shared";
-import { createAppleMultichainQuotePreview } from "./apple-multichain-quotes";
+import { findSupportedStock, type SupportedSymbol } from "@1stocks/asset-catalog/supported-stocks";
+import { createMultichainQuotePreview } from "./multichain-quotes";
 import { isAtomic, normalizeLifiFees } from "./lifi-quote-data";
-import { applePreviewRoute, selectAppleIssuer, type AppleIssuerEvidence } from "./issuer-selection";
+import { previewRoute, selectIssuer, type IssuerEvidenceByToken } from "./issuer-selection";
 
 const QUOTE_URL = "https://li.quest/v1/quote";
 const IDRX = tokenRegistry.IDRX.solanaMainnet.mint;
@@ -41,10 +42,17 @@ type LifiQuote = {
   action?: { fromToken?: LifiToken; toToken?: LifiToken; fromAmount?: string };
   estimate?: { toAmount?: string; toAmountMin?: string; feeCosts?: unknown; gasCosts?: unknown };
 };
-type Options = { fromAddress: string; apiKey?: string; multichainPreview?: boolean; fetcher?: typeof fetch; now?: () => number };
-type CacheEntry = { result: AppleQuoteResult; until: number };
+type Options = {
+  symbol: SupportedSymbol;
+  fromAddress: string;
+  apiKey?: string;
+  multichainPreview?: boolean;
+  fetcher?: typeof fetch;
+  now?: () => number;
+};
+type CacheEntry = { result: StockQuoteResult; until: number };
 
-function normalizeQuote(raw: unknown, token: AppleBuyToken, amount: string, timestamp: number): AppleQuoteResult {
+function normalizeQuote(raw: unknown, token: BuyToken, amount: string, timestamp: number): StockQuoteResult {
   const mint = tokenRegistry[token].solanaMainnet.mint;
   const quote = raw as LifiQuote | null;
   const action = quote?.action;
@@ -74,7 +82,7 @@ function normalizeQuote(raw: unknown, token: AppleBuyToken, amount: string, time
     fetchedAt: new Date(timestamp).toISOString(),
     expiresAt: new Date(timestamp + QUOTE_TTL_MS).toISOString(),
     router: tool,
-    route: applePreviewRoute(token, quote.id, tool),
+    route: previewRoute(token, quote.id, tool),
     output: { symbol: token, mint: mint.address, decimals: mint.decimals, amountAtomic: estimated.toAmount },
     minimumOutputAtomic: estimated.toAmountMin,
     idrxPerToken: price,
@@ -84,13 +92,18 @@ function normalizeQuote(raw: unknown, token: AppleBuyToken, amount: string, time
   };
 }
 
-export function createAppleQuoteService({ fromAddress, apiKey, multichainPreview = false, fetcher = fetch, now = Date.now }: Options) {
+export function createStockQuoteService({ symbol, fromAddress, apiKey, multichainPreview = false, fetcher = fetch, now = Date.now }: Options) {
+  const stock = findSupportedStock(symbol);
+  if (!stock) throw new Error("unsupported-symbol");
+  const quotedSymbol = stock.symbol;
   const cache = new Map<string, CacheEntry>();
-  const inFlight = new Map<string, Promise<AppleQuoteResult>>();
+  const inFlight = new Map<string, Promise<StockQuoteResult>>();
   const rateLimit = { until: 0 };
-  const getMultichainPreview = multichainPreview ? createAppleMultichainQuotePreview({ apiKey, fetcher, now, rateLimit }) : null;
+  const getMultichainPreview = multichainPreview
+    ? createMultichainQuotePreview({ symbol: quotedSymbol, apiKey, fetcher, now, rateLimit })
+    : null;
 
-  async function request(token: AppleBuyToken, amount: string): Promise<AppleQuoteResult> {
+  async function request(token: BuyToken, amount: string): Promise<StockQuoteResult> {
     const params = new URLSearchParams({
       fromChain: String(SOLANA_MAINNET_LIFI_CHAIN_ID),
       toChain: String(SOLANA_MAINNET_LIFI_CHAIN_ID),
@@ -100,7 +113,7 @@ export function createAppleQuoteService({ fromAddress, apiKey, multichainPreview
       fromAddress,
     });
     const signal = AbortSignal.timeout(7_000);
-    const unavailable = (code: QuoteErrorCode): AppleQuoteResult => ({ status: "unavailable", token, code });
+    const unavailable = (code: QuoteErrorCode): StockQuoteResult => ({ status: "unavailable", token, code });
     try {
       const response = await fetcher(`${QUOTE_URL}?${params}`, {
         signal,
@@ -124,7 +137,7 @@ export function createAppleQuoteService({ fromAddress, apiKey, multichainPreview
     }
   }
 
-  function getQuote(token: AppleBuyToken, amount: string): Promise<AppleQuoteResult> {
+  function getQuote(token: BuyToken, amount: string): Promise<StockQuoteResult> {
     const key = `${token}:${amount}`;
     const hit = cache.get(key);
     if (hit && hit.until > now()) return Promise.resolve(hit.result);
@@ -147,9 +160,9 @@ export function createAppleQuoteService({ fromAddress, apiKey, multichainPreview
     return pending;
   }
 
-  async function getAppleQuotes(amount: string, evidence?: AppleIssuerEvidence): Promise<AppleQuotesResponse> {
+  async function getStockQuotes(amount: string, evidence?: IssuerEvidenceByToken): Promise<StockQuotesResponse> {
     const [evaluation, multichain] = await Promise.all([
-      selectAppleIssuer(amount, (token) => getQuote(token, amount), now, evidence),
+      selectIssuer(amount, (token) => getQuote(token, amount), now, evidence, quotedSymbol),
       getMultichainPreview?.(amount),
     ]);
     return {
@@ -162,5 +175,5 @@ export function createAppleQuoteService({ fromAddress, apiKey, multichainPreview
     };
   }
 
-  return { getAppleQuotes };
+  return { getStockQuotes };
 }

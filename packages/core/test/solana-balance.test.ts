@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import test, { type TestContext } from "node:test";
 import { address } from "@solana/kit";
 import { tokenRegistry } from "@1stocks/shared";
-import { readOfficialAppleHoldings } from "../src/solana-apple-holdings";
+import { readOfficialHoldings } from "../src/solana-official-holdings";
 import { readSolanaBalance, SolanaBalanceRateLimit } from "../src/solana-balance";
 
 const wallet = address("28FQ5wVeihjGnZw93RctyAtUdtBdd6vGXWUkke49mEAw");
@@ -43,21 +43,21 @@ test("classifies RPC rate limits", async (context) => {
   await assert.rejects(readSolanaBalance(url, wallet), SolanaBalanceRateLimit);
 });
 
-const appleMint = tokenRegistry.AAPLx.solanaMainnet.mint;
+const quoteMint = tokenRegistry.AAPLx.solanaMainnet.mint;
 const ondoMint = tokenRegistry.AAPLon.solanaMainnet.mint;
 const tokenAccount = "11111111111111111111111111111111";
 const tokenProgram = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
 
 function holdingsResponse(id: string, params: unknown[], owner = wallet.toString()) {
-  const includeApple = JSON.stringify(params[1]) === JSON.stringify({ mint: appleMint.address });
+  const includeQuotedMint = JSON.stringify(params[1]) === JSON.stringify({ mint: quoteMint.address });
   return JSON.stringify({
     jsonrpc: "2.0", id, result: {
       context: { slot: 1 },
-      value: includeApple ? [{
+      value: includeQuotedMint ? [{
         pubkey: tokenAccount, account: {
           owner: tokenProgram, lamports: 1, executable: false, rentEpoch: 0, space: 165,
           data: { program: "spl-token-2022", space: 165, parsed: { type: "account", info: {
-            owner, mint: appleMint.address, tokenAmount: {
+            owner, mint: quoteMint.address, tokenAmount: {
               amount: "9007199254740993", decimals: 8, uiAmountString: "99079191.802151", uiAmount: 99079191.802151,
             },
           } } },
@@ -67,15 +67,15 @@ function holdingsResponse(id: string, params: unknown[], owner = wallet.toString
   });
 }
 
-test("reads only official Apple mints and keeps the RPC display amount as a string", async context => {
+test("reads only official quoted mints and keeps the RPC display amount as a string", async context => {
   const { url, calls } = await rpcFixture(context, 200, holdingsResponse);
 
-  assert.deepEqual(await readOfficialAppleHoldings(wallet, url), [{
+  assert.deepEqual(await readOfficialHoldings({ symbol: "AAPL", owner: wallet }, url), [{
     token: "AAPLx", account: tokenAccount, amountAtomic: "9007199254740993", amountDisplay: "99079191.802151",
   }]);
   const options = { commitment: "confirmed", encoding: "jsonParsed" };
   assert.equal(calls.length, 2);
-  for (const mint of [appleMint.address, ondoMint.address]) {
+  for (const mint of [quoteMint.address, ondoMint.address]) {
     assert.ok(calls.some(call => JSON.stringify(call) === JSON.stringify({
       method: "getTokenAccountsByOwner", params: [wallet, { mint }, options],
     })));
@@ -84,7 +84,7 @@ test("reads only official Apple mints and keeps the RPC display amount as a stri
 
 test("rejects inconsistent token ownership and distinguishes throttling from a zero balance", async context => {
   const badOwner = await rpcFixture(context, 200, (id, params) => holdingsResponse(id, params, tokenAccount));
-  await assert.rejects(readOfficialAppleHoldings(wallet, badOwner.url), /Invalid official Solana token account/);
+  await assert.rejects(readOfficialHoldings({ symbol: "AAPL", owner: wallet }, badOwner.url), /Invalid official Solana token account/);
   const limited = await rpcFixture(context, 429, () => "{}");
-  await assert.rejects(readOfficialAppleHoldings(wallet, limited.url), SolanaBalanceRateLimit);
+  await assert.rejects(readOfficialHoldings({ symbol: "AAPL", owner: wallet }, limited.url), SolanaBalanceRateLimit);
 });

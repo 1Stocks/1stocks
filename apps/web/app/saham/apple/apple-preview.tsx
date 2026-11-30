@@ -4,13 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import {
-  apple, appleIssuerProfiles, tokenRegistry, type AppleIssuerEvaluation, type AppleIssuerSelection,
-  type AppleQuotesResponse, type QuoteAmount, type QuoteFee,
+  issuerProfiles, quotedStock, tokenRegistry, type IssuerEvaluation, type IssuerSelection,
+  type StockQuotesResponse, type QuoteAmount, type QuoteFee,
 } from "@1stocks/shared";
-import { formatAtomic, isCurrentQuote, quoteErrors, readRupiah, type QuotedApple } from "./quote-display";
+import { formatAtomic, isCurrentQuote, quoteErrors, readRupiah, type QuotedToken } from "./quote-display";
 import { SignInControl } from "../../wallet/account";
 import { useWalletSession } from "../../wallet/session";
-import { canPreviewApple } from "../../wallet/session-policy";
+import { canPreviewStock } from "../../wallet/session-policy";
+import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
 import { IssuerAnalysis } from "./issuer-analysis";
 import { AppleMultichainComparison } from "./multichain-comparison";
 import styles from "./preview.module.css";
@@ -28,8 +29,8 @@ const formatTime = (iso: string) => `${time.format(new Date(iso))} WIB`;
 const rupiah = (amount: string) => `Rp${formatAtomic(amount, 0)}`;
 const quantity = ({ amountAtomic, decimals, symbol }: QuoteAmount<string>) =>
   `${formatAtomic(amountAtomic, decimals)} ${symbol}`;
-const minimum = (quote: QuotedApple) => quantity({ ...quote.output, amountAtomic: quote.minimumOutputAtomic });
-const route = (quote: QuotedApple) => quote.router ? `LI.FI via ${quote.router}` : "LI.FI";
+const minimum = (quote: QuotedToken) => quantity({ ...quote.output, amountAtomic: quote.minimumOutputAtomic });
+const route = (quote: QuotedToken) => quote.router ? `LI.FI via ${quote.router}` : "LI.FI";
 const costPerShare = (value: string) => formatAtomic(value.replace(".", ""), 2);
 const feeNames = new Map([
   ["LIFI Fixed Fee", "Biaya LI.FI"],
@@ -37,11 +38,11 @@ const feeNames = new Map([
   ["SEND", "Biaya kirim jaringan"],
 ]);
 
-type QuoteSet = { amount: string; data: AppleQuotesResponse };
-type Review = { set: QuoteSet; quote: QuotedApple };
+type QuoteSet = { amount: string; data: StockQuotesResponse };
+type Review = { set: QuoteSet; quote: QuotedToken };
 type Step =
   | { name: "detail"; offer?: QuoteSet }
-  | { name: "compare"; set: QuoteSet; selected: QuotedApple | null }
+  | { name: "compare"; set: QuoteSet; selected: QuotedToken | null }
   | { name: "review" | "result"; review: Review };
 
 const gapLabels = {
@@ -52,7 +53,7 @@ const gapLabels = {
   PRICE_IMPACT_EXCEEDED: "Dampak harga melebihi batas",
 };
 
-function describeDecision(decision: AppleIssuerSelection["decision"]) {
+function describeDecision(decision: IssuerSelection["decision"]) {
   if (decision.status === "recommended") return {
     title: "Rekomendasi untuk nominal ini",
     detail: "Dipilih dari penawaran dengan kelayakan, eksposur, dan biaya dalam anggaran yang terverifikasi.",
@@ -71,7 +72,7 @@ function describeDecision(decision: AppleIssuerSelection["decision"]) {
   return messages[decision.reason];
 }
 
-function explainExclusion(reason: Extract<AppleIssuerEvaluation, { status: "excluded" }>["reason"]) {
+function explainExclusion(reason: Extract<IssuerEvaluation, { status: "excluded" }>["reason"]) {
   switch (reason) {
     case "UNSUPPORTED_SOLANA": return "Deployment ini belum didukung oleh adapter pratinjau.";
     case "JURISDICTION_RESTRICTED": return "Penerbit membatasi akses AAPLB untuk pengguna Indonesia.";
@@ -81,12 +82,12 @@ function explainExclusion(reason: Extract<AppleIssuerEvaluation, { status: "excl
   }
 }
 
-function findQuote(set: QuoteSet, quoteId: string, token: QuotedApple["token"]) {
-  return set.data.quotes.find((quote): quote is QuotedApple =>
+function findQuote(set: QuoteSet, quoteId: string, token: QuotedToken["token"]) {
+  return set.data.quotes.find((quote): quote is QuotedToken =>
     quote.status === "quoted" && quote.token === token && quote.quoteId === quoteId);
 }
 
-function summarizeOffer(set: QuoteSet, now: number): { title: string; detail: string; quote?: QuotedApple } {
+function summarizeOffer(set: QuoteSet, now: number): { title: string; detail: string; quote?: QuotedToken } {
   const { decision, candidates } = set.data.selection;
   if (decision.status === "recommended" && !candidates.every((candidate) =>
     candidate.status === "excluded" || isCurrentCandidate(set, candidate, now))) {
@@ -104,7 +105,7 @@ function summarizeOffer(set: QuoteSet, now: number): { title: string; detail: st
   return describeDecision(decision);
 }
 
-function isCurrentCandidate(set: QuoteSet, candidate: Extract<AppleIssuerEvaluation, { status: "quotable" }>, now: number) {
+function isCurrentCandidate(set: QuoteSet, candidate: Extract<IssuerEvaluation, { status: "quotable" }>, now: number) {
   const quote = findQuote(set, candidate.quoteId, candidate.token);
   return quote !== undefined && isCurrentQuote(quote, now);
 }
@@ -131,11 +132,11 @@ function Fees({ title, costs }: { title: string; costs: QuoteFee[] }) {
 }
 
 function IssuerTerms({ set }: { set: QuoteSet }) {
-  const columns = apple.buyTokens.map((token) => {
+  const columns = quotedStock.buyTokens.map((token) => {
     const candidate = set.data.selection.candidates.find((entry) => entry.token === token);
     const quotable = candidate?.status === "quotable" ? candidate : undefined;
     return {
-      token, profile: appleIssuerProfiles[token], evaluation: quotable,
+      token, profile: issuerProfiles[token], evaluation: quotable,
       quote: quotable ? findQuote(set, quotable.quoteId, token) : undefined,
     };
   });
@@ -189,7 +190,7 @@ function IssuerTerms({ set }: { set: QuoteSet }) {
 export function ApplePreview() {
   const session = useWalletSession();
   const sessionKey = session.status === "signed-in" ? session.userId : session.status;
-  return <ApplePurchase key={sessionKey} canQuote={canPreviewApple(session.status)} />;
+  return <ApplePurchase key={sessionKey} canQuote={canPreviewStock(session.status)} />;
 }
 
 function ApplePurchase({ canQuote }: { canQuote: boolean }) {
@@ -261,7 +262,7 @@ function ApplePurchase({ canQuote }: { canQuote: boolean }) {
       const query = new URLSearchParams({ amountIdrx: nominal });
       const timeout = AbortSignal.timeout(12_000);
       const signal = AbortSignal.any([controller.signal, timeout]);
-      const response = await fetch(`/api/quotes/apple?${query}`, { signal, cache: "no-store" });
+      const response = await fetch(`/api/quotes/AAPL?${query}`, { signal, cache: "no-store" });
       if (!response.ok) {
         const problem = await response.json().catch(() => null);
         if (request.current !== controller || controller.signal.aborted) return;
@@ -270,7 +271,7 @@ function ApplePurchase({ canQuote }: { canQuote: boolean }) {
               : response.status === 429 ? quoteErrors.RATE_LIMITED : quoteErrors.UPSTREAM_ERROR);
         return;
       }
-      const data: AppleQuotesResponse = await response.json();
+      const data: StockQuotesResponse = await response.json();
       if (request.current !== controller || controller.signal.aborted) return;
       const now = Date.now();
       setQuoteNow(now);
@@ -297,7 +298,7 @@ function ApplePurchase({ canQuote }: { canQuote: boolean }) {
     else input.current?.focus();
   }
 
-  function validForReview(quote: QuotedApple, now: number) {
+  function validForReview(quote: QuotedToken, now: number) {
     setQuoteNow(now);
     return !request.current && isCurrentQuote(quote, now);
   }
@@ -315,9 +316,9 @@ function ApplePurchase({ canQuote }: { canQuote: boolean }) {
       <div className={styles.detailGrid}>
         <header className={styles.assetHeading}>
           <Link href="/pasar" className="mb-2 inline-block text-sm text-landing-muted hover:text-landing-accent">← Pasar</Link>
-          <Link href="/saham/us0378331005" className="ml-4 text-sm text-landing-muted hover:text-landing-accent">Katalog penerbit</Link>
+          <Link href={`/saham/${findSupportedStock("AAPL")?.catalogId}`} className="ml-4 text-sm text-landing-muted hover:text-landing-accent">Katalog penerbit</Link>
           <h1>Apple Inc.</h1>
-          <p>{apple.ticker} · {apple.buyTokens.length} produk token saham</p>
+          <p>{quotedStock.ticker} · {quotedStock.buyTokens.length} produk token saham</p>
         </header>
 
           <div className={`${styles.assetPanels} ${styles.stockPanels}`}>
@@ -329,7 +330,7 @@ function ApplePurchase({ canQuote }: { canQuote: boolean }) {
               <h2 id="apple-terms">Tentang token Apple</h2>
               <p className="text-landing-muted">1Stocks memeriksa penawaran xStocks dan Ondo untuk nominal yang kamu masukkan. Ketentuan hukum, hak pemegang, dan risiko mengikuti dokumen masing-masing penerbit.</p>
               <div className={styles.termsLinks}>
-                {apple.buyTokens.map((token) => <a key={token} href={appleIssuerProfiles[token].documentUrl} target="_blank" rel="noreferrer">{token} <span aria-hidden="true">↗</span></a>)}
+                {quotedStock.buyTokens.map((token) => <a key={token} href={issuerProfiles[token].documentUrl} target="_blank" rel="noreferrer">{token} <span aria-hidden="true">↗</span></a>)}
               </div>
             </section>
             <section className="grid gap-3" aria-labelledby="apple-market">
@@ -475,7 +476,7 @@ function ApplePurchase({ canQuote }: { canQuote: boolean }) {
             <div><dt>Nominal rupiah</dt><dd className={styles.figure}>{rupiah(review.set.amount)}</dd></div>
             <div><dt>Token</dt><dd>{review.quote.token}</dd></div>
             <div><dt>Penerbit</dt><dd>{tokenRegistry[review.quote.token].issuer}</dd></div>
-            <div><dt>Instrumen</dt><dd>{appleIssuerProfiles[review.quote.token].instrument}</dd></div>
+            <div><dt>Instrumen</dt><dd>{issuerProfiles[review.quote.token].instrument}</dd></div>
             <div><dt>Estimasi diterima</dt><dd className={styles.figure}><strong>{quantity(review.quote.output)}</strong></dd></div>
             <div><dt>Minimum diterima</dt><dd className={styles.figure}>{minimum(review.quote)}</dd></div>
             <div><dt>Status estimasi</dt><dd className={reviewCurrent ? styles.available : styles.expired}>{reviewCurrent ? `Berlaku hingga ${formatTime(review.quote.expiresAt)}` : "Kedaluwarsa"}</dd></div>
@@ -484,8 +485,8 @@ function ApplePurchase({ canQuote }: { canQuote: boolean }) {
           <Fees title="Biaya jaringan" costs={review.quote.gasCosts} />
           <div className={styles.fees}>
             <h3>Risiko dan ketentuan</h3>
-            <p>{appleIssuerProfiles[review.quote.token].restriction} Harga dapat berubah, dan produk membawa risiko penerbit.</p>
-            <a href={appleIssuerProfiles[review.quote.token].documentUrl} target="_blank" rel="noreferrer">Dokumen penerbit ↗</a>
+            <p>{issuerProfiles[review.quote.token].restriction} Harga dapat berubah, dan produk membawa risiko penerbit.</p>
+            <a href={issuerProfiles[review.quote.token].documentUrl} target="_blank" rel="noreferrer">Dokumen penerbit ↗</a>
           </div>
           <details className={styles.resultFees}>
             <summary>Rincian sumber estimasi</summary>

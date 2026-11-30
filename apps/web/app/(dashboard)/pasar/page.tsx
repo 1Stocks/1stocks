@@ -4,6 +4,7 @@ import Link from "next/link";
 import { MarketSearch } from "../_components/market-search";
 import { pageTitle, panel } from "../_components/styles";
 import { issuers, searchCatalog } from "@1stocks/asset-catalog/catalog";
+import { supportedStocks } from "@1stocks/asset-catalog/supported-stocks";
 
 export const metadata: Metadata = { title: "Pasar | 1Stocks" };
 
@@ -43,7 +44,7 @@ export default async function PasarPage({ searchParams }: {
             </thead>
             <tbody>
               {stocks.map((stock) => {
-                const available = stock.id === "us0378331005";
+                const available = supportedStocks.some(item => item.catalogId === stock.id);
                 const issuerNames = [...new Set(stock.products.map(product => issuers[product.issuer].name))].join(", ");
                 const label = (
                   <>

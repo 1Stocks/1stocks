@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { apple, tokenRegistry } from "../src";
+import { quotedStock, tokenRegistry } from "../src";
 
-test("only verified Solana Apple candidates are offered for a buy quote", () => {
-  assert.deepEqual(apple.buyTokens, ["AAPLx", "AAPLon"]);
-  for (const symbol of apple.buyTokens) {
+test("only verified Solana quote candidates are offered for a buy quote", () => {
+  assert.deepEqual(quotedStock.buyTokens, ["AAPLx", "AAPLon"]);
+  for (const symbol of quotedStock.buyTokens) {
     const token = tokenRegistry[symbol];
-    assert.equal(token.supportsAppleQuotePreview, true);
+    assert.equal(token.supportsQuotePreview, true);
     assert.equal(token.solanaMainnet.status, "verified");
     assert.match(token.solanaMainnet.mint.sourceUrl, /^https:\/\//);
     assert.deepEqual(token.solanaDevnet, { status: "unverified", mint: null });
   }
-  assert.equal(tokenRegistry.AAPLB.supportsAppleQuotePreview, false);
+  assert.equal(tokenRegistry.AAPLB.supportsQuotePreview, false);
   assert.equal(tokenRegistry.AAPLB.solanaMainnet.mint, null);
 });
 

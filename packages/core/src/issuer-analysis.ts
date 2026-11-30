@@ -1,13 +1,14 @@
 import { catalog, catalogAvailability } from "@1stocks/asset-catalog/catalog";
+import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
 import { issuerJurisdictionPolicy } from "@1stocks/asset-catalog/issuer-policies";
-import { appleIssuerProfiles, type AppleQuotesResponse } from "@1stocks/shared";
+import { issuerProfiles, type StockQuotesResponse } from "@1stocks/shared";
 
 const maxPoints = 3;
 const maxCitations = 3;
 
 export type IssuerExplanation = { points: Array<{ text: string; evidence: string[] }> };
 
-export function analysisEvidence(data: AppleQuotesResponse, now: number) {
+export function analysisEvidence(data: StockQuotesResponse, now: number) {
   const fresh = data.quotes.filter(quote => quote.status === "quoted" && Date.parse(quote.expiresAt) > now);
   const jurisdiction = "ID";
   const multichain = data.multichain?.offers.flatMap(offer =>
@@ -57,7 +58,7 @@ export function analysisEvidence(data: AppleQuotesResponse, now: number) {
         symbol: fee.amount.symbol, amount: fee.amount.amountAtomic, decimals: fee.amount.decimals, included: fee.included,
       })),
     }] : []),
-    officialCatalog: (catalog.find(asset => asset.id === "us0378331005")?.products ?? []).map(product => ({
+    officialCatalog: (catalog.find(asset => asset.id === findSupportedStock("AAPL")?.catalogId)?.products ?? []).map(product => ({
       id: `catalog-${product.issuer}`, issuer: product.issuer, symbol: product.symbol, source: product.source,
       verifiedAt: product.verifiedAt, status: catalogAvailability(product, now),
       deployments: product.deployments,
@@ -70,7 +71,7 @@ export function analysisEvidence(data: AppleQuotesResponse, now: number) {
           symbol: fee.amount.symbol, amount: fee.amount.amountAtomic, decimals: fee.amount.decimals, included: fee.included,
         })) };
     }),
-    profiles: Object.entries(appleIssuerProfiles).map(([token, profile]) => ({ id: `profile-${token}`, ...profile })),
+    profiles: Object.entries(issuerProfiles).map(([token, profile]) => ({ id: `profile-${token}`, ...profile })),
     eligibility: { id: "eligibility", ...data.selection },
   };
 }
@@ -88,7 +89,7 @@ export function parseExplanation(raw: unknown, allowed: ReadonlySet<string>): Is
   return { points };
 }
 
-export async function explainIssuers(data: AppleQuotesResponse, key: string, model: string, request = fetch) {
+export async function explainIssuers(data: StockQuotesResponse, key: string, model: string, request = fetch) {
   const evidence = analysisEvidence(data, Date.now());
   if (!evidence.quotes.length && !evidence.multichain.length) return { status: "NO_FRESH_QUOTES" } as const;
   const multipleNetworks = new Set(evidence.multichain.map(quote => quote.destinationChain)).size > 1;

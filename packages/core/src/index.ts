@@ -1,4 +1,4 @@
-export { createAppleQuoteService, readIdrxAmount, isSolanaPublicAddress } from "./apple-quotes";
-export { readOfficialAppleHoldings } from "./solana-apple-holdings";
+export { createStockQuoteService, readIdrxAmount, isSolanaPublicAddress } from "./stock-quotes";
+export { readOfficialHoldings } from "./solana-official-holdings";
 export { readSolanaBalance, SolanaBalanceRateLimit } from "./solana-balance";
 export { explainIssuers } from "./issuer-analysis";

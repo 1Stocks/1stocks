@@ -4,11 +4,11 @@ import { catalog, catalogDeployments, normalizeCatalog, type CatalogProduct } fr
 import { catalogDeploymentId, SOLANA_MAINNET_CHAIN_ID } from "@1stocks/asset-catalog/networks";
 
 const current = Date.parse("2026-11-29T00:00:00Z");
-const apple = catalog.find(item => item.id === "us0378331005");
-assert.ok(apple);
+const quoted = catalog.find(item => item.id === "us0378331005");
+assert.ok(quoted);
 
 test("identical EVM addresses on separate networks remain separate deployments", () => {
-  const xstocks = apple.products.find(product => product.issuer === "xstocks");
+  const xstocks = quoted.products.find(product => product.issuer === "xstocks");
   assert.ok(xstocks);
   const deployments = catalogDeployments(xstocks, current);
   const eth = deployments.find(token => token.network.id === "eip155:1");
@@ -25,8 +25,8 @@ test("identical EVM addresses on separate networks remain separate deployments",
   assert.ok(normalized[0].products.some(product => product.deployments.some(token => token.chain === bnb.chain)));
 });
 
-test("only exact, fresh Solana Apple deployments have application quote availability", () => {
-  for (const product of apple.products) {
+test("only exact, fresh Solana quote deployments have application quote availability", () => {
+  for (const product of quoted.products) {
     const deployments = catalogDeployments(product, current);
     assert.equal(deployments.filter(token => token.quoteMode).length, product.issuer === "bstocks" ? 0 : 1);
     for (const token of deployments) {
