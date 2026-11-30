@@ -10,6 +10,7 @@ import {
 } from "@privy-io/react-auth";
 import { useCreateWallet, useWallets } from "@privy-io/react-auth/solana";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   type ReactNode,
   useCallback,
@@ -22,23 +23,6 @@ import {
 import { brandColors } from "@/lib/brand-colors";
 import { type WalletSession, WalletSessionContext } from "./use-wallet-session";
 import { embeddedSolanaAddress, isPrivyAppIdValid } from "./session-policy";
-
-const config: PrivyClientConfig = {
-  loginMethods: ["google"],
-  appearance: {
-    walletChainType: "solana-only",
-    theme: brandColors.background,
-    accentColor: brandColors.primary,
-    logo: "/brand/logo-dark.svg",
-    landingHeader: "Selamat datang di OneStocks",
-    loginMessage: "Masuk untuk menjelajahi saham dan melihat estimasi token.",
-  },
-  embeddedWallets: {
-    showWalletUIs: false,
-    solana: { createOnLogin: "off" },
-  },
-  externalWallets: { disableAllExternalWallets: true },
-};
 
 const appId = process.env.NEXT_PUBLIC_PRIVY_APP_ID || undefined;
 const clientId = process.env.NEXT_PUBLIC_PRIVY_CLIENT_ID || undefined;
@@ -54,10 +38,30 @@ const subscribeOrigin = () => () => {};
 const getServerOriginStatus = () => "loading" as const;
 
 export function PrivySessionProvider({ children }: { children: ReactNode }) {
+  const t = useTranslations("account");
   const origin = useSyncExternalStore<"loading" | "ready" | "misconfigured">(
     subscribeOrigin,
     getOriginStatus,
     getServerOriginStatus,
+  );
+  const config = useMemo<PrivyClientConfig>(
+    () => ({
+      loginMethods: ["google"],
+      appearance: {
+        walletChainType: "solana-only",
+        theme: brandColors.background,
+        accentColor: brandColors.primary,
+        logo: "/brand/logo-dark.svg",
+        landingHeader: t("privy.landingHeader"),
+        loginMessage: t("privy.loginMessage"),
+      },
+      embeddedWallets: {
+        showWalletUIs: false,
+        solana: { createOnLogin: "off" },
+      },
+      externalWallets: { disableAllExternalWallets: true },
+    }),
+    [t],
   );
   if (!appId) return children;
   const status = isPrivyAppIdValid(appId) ? origin : "misconfigured";

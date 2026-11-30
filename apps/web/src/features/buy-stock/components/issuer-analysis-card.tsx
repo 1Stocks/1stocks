@@ -1,31 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { issuerJurisdictionPolicy } from "@1stocks/asset-catalog/issuer-policies";
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
 import { issuerProfiles } from "@1stocks/shared";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useWalletSession } from "@/features/account/use-wallet-session";
 import { useIssuerAnalysis } from "@/features/buy-stock/use-issuer-analysis";
-
-const sources: Record<string, string> = {
-  "quote-AAPLx": "Kuotasi LI.FI AAPLx",
-  "quote-AAPLon": "Kuotasi LI.FI AAPLon",
-  "profile-AAPLx": "Dokumen xStocks",
-  "profile-AAPLon": "Dokumen Ondo",
-  "catalog-xstocks": "Katalog xStocks",
-  "catalog-ondo": "Katalog Ondo",
-  "catalog-bstocks": "Katalog bStocks",
-  "route-AAPLx": "Rute AAPLx",
-  "route-AAPLon": "Rute AAPLon",
-  "policy-xstocks": "Kebijakan xStocks",
-  "policy-ondo": "Kebijakan Ondo",
-  "policy-bstocks": "Pembatasan bStocks",
-  eligibility: "Pemeriksaan deterministik",
-};
-function evidenceLabel(id: string) {
-  return sources[id] ?? (id.startsWith("multi:") ? id.slice(6).replace(":", " · ") : id);
-}
+import { useActiveLocale } from "@/i18n/use-locale";
+import { formatDateTime } from "@/lib/formatters";
 
 const documents: Record<string, string> = {
   "profile-AAPLx": issuerProfiles.AAPLx.documentUrl,
@@ -34,12 +18,47 @@ const documents: Record<string, string> = {
   "policy-ondo": issuerJurisdictionPolicy("ondo", "ID").source,
   "policy-bstocks": issuerJurisdictionPolicy("bstocks", "ID").source,
 };
-const time = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", timeStyle: "medium" });
+
+function evidenceLabel(id: string, t: ReturnType<typeof useTranslations<"buyStock">>) {
+  switch (id) {
+    case "quote-AAPLx":
+      return t("analysis.sources.quoteAAPLx");
+    case "quote-AAPLon":
+      return t("analysis.sources.quoteAAPLon");
+    case "profile-AAPLx":
+      return t("analysis.sources.profileAAPLx");
+    case "profile-AAPLon":
+      return t("analysis.sources.profileAAPLon");
+    case "catalog-xstocks":
+      return t("analysis.sources.catalogXstocks");
+    case "catalog-ondo":
+      return t("analysis.sources.catalogOndo");
+    case "catalog-bstocks":
+      return t("analysis.sources.catalogBstocks");
+    case "route-AAPLx":
+      return t("analysis.sources.routeAAPLx");
+    case "route-AAPLon":
+      return t("analysis.sources.routeAAPLon");
+    case "policy-xstocks":
+      return t("analysis.sources.policyXstocks");
+    case "policy-ondo":
+      return t("analysis.sources.policyOndo");
+    case "policy-bstocks":
+      return t("analysis.sources.policyBstocks");
+    case "eligibility":
+      return t("analysis.sources.eligibility");
+    default:
+      return id.startsWith("multi:") ? id.slice(6).replace(":", " · ") : id;
+  }
+}
 
 export function IssuerAnalysis({ amount }: { amount: string }) {
+  const t = useTranslations("buyStock");
+  const locale = useActiveLocale();
   const session = useWalletSession();
   const analysis = useIssuerAnalysis("AAPL");
   const state = analysis.state;
+  const clock = { timeStyle: "medium" } as const;
 
   async function load() {
     if (session.status !== "signed-in") return;
@@ -47,16 +66,26 @@ export function IssuerAnalysis({ amount }: { amount: string }) {
     await analysis.request(amount, token);
   }
 
+  const freshness =
+    typeof state === "object"
+      ? state.freshness
+          .map((quote) =>
+            t("analysis.freshnessItem", {
+              label: evidenceLabel(quote.id, t),
+              fetched: formatDateTime(quote.fetchedAt, locale, clock),
+              expires: formatDateTime(quote.expiresAt, locale, clock),
+            }),
+          )
+          .join(" · ")
+      : "";
+
   return (
     <section
       className="grid justify-items-start gap-3 rounded-xl border border-solid border-landing-border bg-landing-card p-4"
-      aria-label="Analisis AI"
+      aria-label={t("analysis.label")}
     >
-      <h2>Analisis AI penerbit</h2>
-      <p className="text-sm text-landing-muted">
-        Penjelasan model berdasarkan kuotasi dan dokumen penerbit. Keputusan kelayakan tetap
-        mengikuti pemeriksaan di atas.
-      </p>
+      <h2>{t("analysis.title")}</h2>
+      <p className="text-sm text-landing-muted">{t("analysis.intro")}</p>
       {typeof state === "object" && (
         <>
           <ul className="m-0 grid gap-3 pl-5 text-sm">
@@ -74,17 +103,19 @@ export function IssuerAnalysis({ amount }: { amount: string }) {
                           rel="noreferrer"
                           className="text-landing-accent underline!"
                         >
-                          {evidenceLabel(id)}
+                          {evidenceLabel(id, t)}
                         </a>
-                      ) : id.startsWith("catalog-") && sources[id] ? (
+                      ) : id === "catalog-xstocks" ||
+                        id === "catalog-ondo" ||
+                        id === "catalog-bstocks" ? (
                         <Link
                           href={`/markets/${findSupportedStock("AAPL")?.catalogId}`}
                           className="text-landing-accent underline!"
                         >
-                          {evidenceLabel(id)}
+                          {evidenceLabel(id, t)}
                         </Link>
                       ) : (
-                        evidenceLabel(id)
+                        evidenceLabel(id, t)
                       )}
                     </span>
                   ))}
@@ -93,38 +124,28 @@ export function IssuerAnalysis({ amount }: { amount: string }) {
             ))}
           </ul>
           <p className="text-xs text-landing-muted">
-            OpenAI {state.model} ·{" "}
-            {state.freshness
-              .map(
-                (quote) =>
-                  `${evidenceLabel(quote.id)} ${time.format(new Date(quote.fetchedAt))} WIB (berlaku hingga ${time.format(new Date(quote.expiresAt))} WIB)`,
-              )
-              .join(" · ")}
-            . Penjelasan ini tidak menjadi dasar nasihat investasi.
+            {t("analysis.freshnessNote", { model: state.model, items: freshness })}
           </p>
         </>
       )}
       {state === "error" && (
         <p role="alert" className="text-sm">
-          Analisis AI belum tersedia. Kamu tetap bisa membandingkan kuotasi.
+          {t("analysis.unavailable")}
         </p>
       )}
       {state === "session-expired" && (
         <p role="alert" className="text-sm">
-          Sesi masuk perlu diperbarui. Masuk ulang dengan Google untuk memakai analisis AI.
+          {t("analysis.sessionExpired")}
         </p>
       )}
       {state === "rate-limited" && (
         <p role="status" className="text-sm">
-          Batas analisis tercapai. Coba lagi sebentar.
+          {t("analysis.rateLimited")}
         </p>
       )}
       {session.status !== "signed-in" ? (
         <Alert variant="info" role="status">
-          <AlertDescription>
-            Analisis AI tersedia setelah masuk dengan Google. Kuotasi tetap bisa dibandingkan dalam
-            mode tamu.
-          </AlertDescription>
+          <AlertDescription>{t("analysis.signIn")}</AlertDescription>
         </Alert>
       ) : (
         <button
@@ -134,10 +155,10 @@ export function IssuerAnalysis({ amount }: { amount: string }) {
           className="rounded-lg border border-solid border-landing-border bg-landing-badge px-3 py-2 text-sm text-landing-accent!"
         >
           {state === "loading"
-            ? "Meminta analisis…"
+            ? t("analysis.loading")
             : typeof state === "object"
-              ? "Perbarui analisis"
-              : "Minta analisis AI"}
+              ? t("analysis.refresh")
+              : t("analysis.request")}
         </button>
       )}
     </section>

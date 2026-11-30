@@ -54,9 +54,6 @@ export type IssuerComparisonGap =
 
 export type IssuerProfile = {
   documentUrl: string;
-  instrument: string;
-  dividendTreatment: string;
-  restriction: string;
 };
 
 export type IssuerEvaluation =

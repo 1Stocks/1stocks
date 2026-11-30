@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { SignInControl } from "@/features/account/components/account-menu";
 import { useWalletSession } from "@/features/account/use-wallet-session";
 
@@ -8,6 +9,7 @@ const entryStyle =
   "inline-flex cursor-pointer items-center justify-center rounded-full border-0 bg-landing-accent px-4 text-center font-medium text-landing-action no-underline hover:bg-landing-accent-hover disabled:cursor-wait disabled:opacity-70";
 
 export function LandingEntry({ compact = false }: { compact?: boolean }) {
+  const t = useTranslations("landing");
   const { status } = useWalletSession();
   const className = compact
     ? `${entryStyle} min-h-10 min-w-[110px] text-sm/5 lg:min-h-[38px]`
@@ -16,7 +18,7 @@ export function LandingEntry({ compact = false }: { compact?: boolean }) {
   if (status === "signed-in" || status === "unconfigured") {
     return (
       <Link className={className} href="/home">
-        {status === "signed-in" ? "Buka Beranda" : compact ? "Coba demo" : "Coba pratinjau"}
+        {status === "signed-in" ? t("openHome") : compact ? t("tryDemo") : t("tryPreview")}
       </Link>
     );
   }
@@ -24,7 +26,7 @@ export function LandingEntry({ compact = false }: { compact?: boolean }) {
   if (compact && status !== "signed-out") {
     return (
       <a className={className} href="#mulai">
-        Masuk
+        {t("signIn")}
       </a>
     );
   }
@@ -32,8 +34,8 @@ export function LandingEntry({ compact = false }: { compact?: boolean }) {
   return (
     <SignInControl
       className={className}
-      label="Masuk"
-      pendingLabel={compact ? "Memuat…" : undefined}
+      label={t("signIn")}
+      pendingLabel={compact ? t("loading") : undefined}
       showError={!compact}
     />
   );

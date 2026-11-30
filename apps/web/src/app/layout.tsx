@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Inter, JetBrains_Mono, Sora } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { Providers } from "@/app/providers";
 import "./globals.css";
 
@@ -23,17 +25,27 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "1Stocks | Beli token saham pakai rupiah",
-  description: "Coba estimasi pembelian token saham Apple dari rupiah di 1Stocks.",
-  icons: { icon: { url: "/brand/favicon.svg", type: "image/svg+xml" } },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("metadata");
+  return {
+    title: t("rootTitle"),
+    description: t("rootDescription"),
+    icons: { icon: { url: "/brand/favicon.svg", type: "image/svg+xml" } },
+  };
+}
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const locale = await getLocale();
+  const messages = await getMessages();
   return (
-    <html lang="id" className={`dark ${inter.variable} ${sora.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang={locale}
+      className={`dark ${inter.variable} ${sora.variable} ${jetbrainsMono.variable}`}
+    >
       <body>
-        <Providers>{children}</Providers>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <Providers>{children}</Providers>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

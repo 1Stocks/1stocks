@@ -35,6 +35,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sym
   if (now - budget.started >= 60_000) budget = { started: now, used: 0 };
   if (budget.used >= 4) return Response.json({ status: "RATE_LIMITED" }, { status: 429, headers });
   budget.used++;
+  // TODO: The active locale is not yet passed into the model prompt.
   const result = await explainIssuers(
     await service.getStockQuotes(amount),
     key,
