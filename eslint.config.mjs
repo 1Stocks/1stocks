@@ -12,7 +12,7 @@ export default defineConfig([
     ignores: ["apps/web/src/components/ui/**"],
     rules: {
       "no-restricted-syntax": [
-        "warn",
+        "error",
         {
           selector: "JSXOpeningElement[name.name=/^(button|table|select|details)$/]",
           message: "Use the shadcn component from @/components/ui instead.",
@@ -24,6 +24,28 @@ export default defineConfig([
         {
           selector: "TemplateElement[value.raw=/#[0-9a-fA-F]{3,8}\\b/]",
           message: "No hex colors. Use a theme token class like bg-primary.",
+        },
+      ],
+    },
+  },
+  {
+    files: ["apps/web/src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@/components/layout/legacy-styles",
+              message: "legacy-styles was removed. Use theme tokens and shadcn components.",
+            },
+          ],
+          patterns: [
+            {
+              regex: "/legacy/",
+              message: "Do not import from a legacy path.",
+            },
+          ],
         },
       ],
     },

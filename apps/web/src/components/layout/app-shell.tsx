@@ -28,7 +28,7 @@ export function AppShell({
 }) {
   return (
     <TooltipProvider>
-      <SidebarProvider defaultOpen={defaultOpen} className="dashboard min-h-svh">
+      <SidebarProvider defaultOpen={defaultOpen} className="min-h-svh">
         <SkipLink />
         <CloseMobileSidebarOnNavigate />
         <AppSidebar />

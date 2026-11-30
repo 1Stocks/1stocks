@@ -15,9 +15,9 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Primary — accent fill, accent-ink label
+        // Primary — primary fill, primary-foreground label
         default: "bg-primary text-primary-foreground hover:bg-primary-hover",
-        // Secondary — panel fill + line border, fg label
+        // Secondary — secondary fill and border, foreground label
         secondary:
           "border-border bg-secondary text-secondary-foreground hover:bg-secondary-hover aria-expanded:bg-secondary-hover active:bg-secondary-hover",
         // Outline mirrors Secondary (Figcraft has no separate outline)
@@ -30,17 +30,17 @@ const buttonVariants = cva(
       size: {
         // Md — 42px / 14px / px-18
         default:
-          "h-[42px] gap-2 px-[18px] text-sm has-data-[icon=inline-end]:pr-3.5 has-data-[icon=inline-start]:pl-3.5",
+          "h-10.5 gap-2 px-4.5 text-sm has-data-[icon=inline-end]:pr-3.5 has-data-[icon=inline-start]:pl-3.5",
         // Sm — 32px / 13px / px-12
         sm: "h-8 gap-1.5 px-3 text-[13px] leading-5 has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5 [&_svg:not([class*='size-'])]:size-3.5",
         xs: "h-7 gap-1 rounded-[min(var(--radius-md),10px)] px-2.5 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
         lg: "h-11 gap-2 px-5 text-[15px] font-semibold has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
         xl: "h-12 gap-2 px-6 text-[15px] font-semibold",
-        icon: "size-[42px]",
+        icon: "size-10.5",
         "icon-xs":
           "size-7 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-8",
-        "icon-lg": "size-[42px]",
+        "icon-lg": "size-10.5",
       },
       shape: {
         default: "rounded-lg",
