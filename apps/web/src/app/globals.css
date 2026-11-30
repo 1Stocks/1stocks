@@ -245,21 +245,6 @@
     font-family: var(--font-sora), "Sora", ui-sans-serif, system-ui, sans-serif;
   }
 
-  .landing-page :where(h1, h2, h3, p, dl, dd, ol) {
-    margin: 0;
-  }
-  .landing-page :where(button, input) {
-    font: inherit;
-  }
-  .landing-page a {
-    color: inherit;
-    text-decoration: none;
-  }
-  .landing-page :focus-visible {
-    outline: 2px solid var(--color-landing-accent);
-    outline-offset: 3px;
-  }
-
   .dashboard :where(*) {
     border-width: 0;
   }

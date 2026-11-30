@@ -2,44 +2,68 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 import { SignInButton } from "@/features/account/components/sign-in-button";
 import { useWalletSession } from "@/features/account/use-wallet-session";
 
-const entryStyle =
-  "inline-flex cursor-pointer items-center justify-center rounded-full border-0 bg-landing-accent px-4 text-center font-medium text-landing-action no-underline hover:bg-landing-accent-hover disabled:cursor-wait disabled:opacity-70";
+function EntryLink({ compact, label }: { compact: boolean; label: string }) {
+  return (
+    <Button
+      shape="pill"
+      size={compact ? "default" : "xl"}
+      className={compact ? "min-w-[110px]" : "w-full sm:w-[220px]"}
+      nativeButton={false}
+      render={<Link href="/home" />}
+    >
+      {label}
+    </Button>
+  );
+}
 
-export function LandingEntry({ compact = false }: { compact?: boolean }) {
+function EntrySignIn({ compact }: { compact: boolean }) {
   const t = useTranslations("landing");
-  const { status } = useWalletSession();
-  const className = compact
-    ? `${entryStyle} min-h-10 min-w-[110px] text-sm/5 lg:min-h-[38px]`
-    : `${entryStyle} min-h-12 w-full text-[15px]/5 sm:w-[220px]`;
-
-  if (status === "signed-in" || status === "unconfigured") {
-    return (
-      <Link className={className} href="/home">
-        {status === "signed-in" ? t("openHome") : compact ? t("tryDemo") : t("tryPreview")}
-      </Link>
-    );
-  }
-
-  if (compact && status !== "signed-out") {
-    return (
-      <a className={className} href="#mulai">
-        {t("signIn")}
-      </a>
-    );
-  }
-
   return (
     <SignInButton
       variant="default"
-      size={compact ? "default" : "lg"}
+      size={compact ? "default" : "xl"}
       shape="pill"
-      className={className}
+      className={compact ? "min-w-[110px]" : "w-full sm:w-[220px]"}
       label={t("signIn")}
       pendingLabel={compact ? t("loading") : undefined}
       showError={!compact}
     />
   );
+}
+
+export function LandingEntry({ compact = false }: { compact?: boolean }) {
+  const t = useTranslations("landing");
+  const { status } = useWalletSession();
+
+  switch (status) {
+    case "signed-in":
+      return <EntryLink compact={compact} label={t("openHome")} />;
+    case "unconfigured":
+      return <EntryLink compact={compact} label={compact ? t("tryDemo") : t("tryPreview")} />;
+    case "loading":
+    case "misconfigured":
+    case "unavailable":
+      if (!compact) return <EntrySignIn compact={false} />;
+      return (
+        <Button
+          shape="pill"
+          size="default"
+          className="min-w-[110px]"
+          nativeButton={false}
+          render={<a href="#mulai" />}
+        >
+          {t("signIn")}
+        </Button>
+      );
+    case "signed-out":
+      return <EntrySignIn compact={compact} />;
+    default: {
+      const unreachable: never = status;
+      return unreachable;
+    }
+  }
 }

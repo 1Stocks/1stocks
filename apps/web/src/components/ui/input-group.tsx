@@ -75,11 +75,13 @@ function InputGroupAddon({
       data-slot="input-group-addon"
       data-align={align}
       className={cn(inputGroupAddonVariants({ align }), className)}
-      onClick={(e) => {
-        if ((e.target as HTMLElement).closest("button")) {
+      onClick={(event) => {
+        const target = event.target;
+        if (target instanceof Element && target.closest("button")) {
           return;
         }
-        e.currentTarget.parentElement?.querySelector("input")?.focus();
+        const input = event.currentTarget.parentElement?.getElementsByTagName("input").item(0);
+        input?.focus();
       }}
       {...props}
     />

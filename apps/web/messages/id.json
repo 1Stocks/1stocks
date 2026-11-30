@@ -142,7 +142,16 @@
       "doneDetail": "Pratinjau ini tidak menarik rupiah atau mengirim token."
     },
     "disclaimerBody": "Harga di beranda hanya ilustrasi. Pratinjau tidak menerima setoran, mendebit rupiah, atau mengirim token. AAPLB tidak tersedia untuk dibeli melalui OneStocks. Estimasi dan hak pemegang token bergantung pada penawaran serta ketentuan masing-masing penerbit.",
-    "viewAppleEstimate": "Lihat estimasi Apple"
+    "viewAppleEstimate": "Lihat estimasi Apple",
+    "brandName": "OneStocks",
+    "snapshotCompany": "APPLE INC. (AAPL)",
+    "backedToken": "AAPLB",
+    "xstocksToken": "AAPLx · xStocks",
+    "ondoToken": "AAPLon · Ondo",
+    "calculator": {
+      "invalidAmount": "Masukkan nominal antara Rp10.000 dan Rp100.000.000.",
+      "emptyValue": "—"
+    }
   },
   "home": {
     "title": "Beranda",
