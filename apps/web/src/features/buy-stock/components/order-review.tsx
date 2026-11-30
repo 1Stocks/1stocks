@@ -1,0 +1,116 @@
+"use client";
+
+import type { RefObject } from "react";
+import { ArrowLeft } from "lucide-react";
+import { issuerProfiles, tokenRegistry } from "@1stocks/shared";
+import { useTranslations } from "next-intl";
+import { DetailList, DetailRow } from "@/components/common/detail-list";
+import { ExternalLink } from "@/components/common/external-link";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { useActiveLocale } from "@/i18n/use-locale";
+import type { QuoteProblem, Review } from "../buy-types";
+import { issuerField, reviewRisk } from "../issuer-copy";
+import { formatIdr, formatMinimum, formatQuantity, formatQuoteTime } from "../quote-format";
+import { FeeBreakdown } from "./fee-breakdown";
+import { RequestError } from "./request-error";
+
+export function OrderReview({
+  review,
+  isCurrent,
+  isRequesting,
+  requestError,
+  headingRef,
+  onBack,
+  onConfirm,
+}: {
+  review: Review;
+  isCurrent: boolean;
+  isRequesting: boolean;
+  requestError: QuoteProblem | null;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+  onBack: () => void;
+  onConfirm: () => void;
+}) {
+  const t = useTranslations("buyStock");
+  const locale = useActiveLocale();
+  const quote = review.quote;
+  const route = quote.router ? t("routeVia", { router: quote.router }) : t("routeDirect");
+  return (
+    <Card className="mx-auto w-full max-w-lg" aria-busy={isRequesting}>
+      <CardHeader>
+        <Button variant="link" type="button" disabled={isRequesting} onClick={onBack}>
+          <ArrowLeft />
+          {t("backToTokens")}
+        </Button>
+        <CardTitle>
+          <h1
+            tabIndex={-1}
+            ref={headingRef}
+            className="text-2xl font-semibold tracking-tight outline-none"
+          >
+            {t("reviewTitle")}
+          </h1>
+        </CardTitle>
+        <CardDescription>{t("reviewIntro")}</CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-4">
+        <DetailList>
+          <DetailRow label={t("rupiahAmount")} value={formatIdr(review.set.amount, locale)} mono />
+          <DetailRow label={t("token")} value={quote.token} />
+          <DetailRow label={t("issuer")} value={tokenRegistry[quote.token].issuer} />
+          <DetailRow label={t("instrument")} value={issuerField(quote.token, "instrument", t)} />
+          <DetailRow
+            label={t("estimatedReceived")}
+            value={<strong>{formatQuantity(quote.output, locale)}</strong>}
+            mono
+          />
+          <DetailRow label={t("minimumReceived")} value={formatMinimum(quote, locale)} mono />
+          <DetailRow
+            label={t("estimateStatus")}
+            value={
+              <span className={isCurrent ? "text-primary" : "text-destructive"}>
+                {isCurrent
+                  ? t("validUntil", { time: formatQuoteTime(quote.expiresAt, locale) })
+                  : t("expired")}
+              </span>
+            }
+          />
+        </DetailList>
+        <FeeBreakdown title={t("routeFees")} costs={quote.feeCosts} />
+        <FeeBreakdown title={t("networkFees")} costs={quote.gasCosts} />
+        <div className="grid gap-2 border-t pt-3">
+          <h3 className="text-sm font-medium">{t("riskTitle")}</h3>
+          <p className="text-sm text-muted-foreground">{reviewRisk(quote.token, t)}</p>
+          <ExternalLink href={issuerProfiles[quote.token].documentUrl}>
+            {t("issuerDocument")}
+          </ExternalLink>
+        </div>
+        <Collapsible>
+          <CollapsibleTrigger className="text-sm text-muted-foreground">
+            {t("sourceDetails")}
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <p className="pt-2 text-sm text-muted-foreground">
+              {t("routeDetail", {
+                route,
+                input: formatQuantity(review.set.data.input, locale),
+              })}
+            </p>
+          </CollapsibleContent>
+        </Collapsible>
+        <p className="text-sm text-muted-foreground">{t("orderNote")}</p>
+        {!isCurrent ? (
+          <p className="text-sm text-destructive" role="alert">
+            {t("expiredContinue")}
+          </p>
+        ) : null}
+        <RequestError problem={requestError} />
+        <Button type="button" className="w-full" disabled={isRequesting} onClick={onConfirm}>
+          {isRequesting ? t("refreshing") : isCurrent ? t("finishPreview") : t("refreshEstimate")}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
