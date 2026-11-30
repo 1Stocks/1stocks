@@ -1,4 +1,4 @@
-import type { WalletSession } from "./session-context";
+import type { WalletSession } from "./use-wallet-session";
 
 export function canPreviewStock(status: WalletSession["status"]) {
   return status === "signed-in" || status === "unconfigured";

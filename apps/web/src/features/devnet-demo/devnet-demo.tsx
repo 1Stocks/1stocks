@@ -6,7 +6,7 @@ import { isAddress, type Address, type Signature } from "@solana/kit";
 import { useRef, useState } from "react";
 import { formatAtomic } from "@/features/buy-stock/quote-display";
 import { SignInControl } from "@/features/account/components/account-menu";
-import { useWalletSession } from "@/features/account/session-context";
+import { useWalletSession } from "@/features/account/use-wallet-session";
 import { panel, primaryButton, secondaryButton } from "@/components/layout/legacy-styles";
 import {
   checkTransfer,

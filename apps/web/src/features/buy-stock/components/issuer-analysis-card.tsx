@@ -1,19 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { issuerJurisdictionPolicy } from "@1stocks/asset-catalog/issuer-policies";
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
 import { issuerProfiles } from "@1stocks/shared";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { useWalletSession } from "@/features/account/session-context";
-
-type Analysis = {
-  status: "OK";
-  model: string;
-  points: { text: string; evidence: string[] }[];
-  freshness: { id: string; fetchedAt: string; expiresAt: string }[];
-};
+import { useWalletSession } from "@/features/account/use-wallet-session";
+import { useIssuerAnalysis } from "@/features/buy-stock/use-issuer-analysis";
 
 const sources: Record<string, string> = {
   "quote-AAPLx": "Kuotasi LI.FI AAPLx",
@@ -45,37 +38,13 @@ const time = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", timeSt
 
 export function IssuerAnalysis({ amount }: { amount: string }) {
   const session = useWalletSession();
-  const [state, setState] = useState<
-    "idle" | "loading" | "error" | "session-expired" | "rate-limited" | Analysis
-  >("idle");
+  const analysis = useIssuerAnalysis("AAPL");
+  const state = analysis.state;
 
   async function load() {
     if (session.status !== "signed-in") return;
-    setState("loading");
-    try {
-      const token = await session.getAccessToken();
-      if (!token) {
-        setState("session-expired");
-        return;
-      }
-      const response = await fetch(`/api/analysis/AAPL?amountIdrx=${encodeURIComponent(amount)}`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-        signal: AbortSignal.timeout(32_000),
-      });
-      if (response.status === 401) {
-        setState("session-expired");
-        return;
-      }
-      const data = await response.json();
-      if (response.status === 429 || data.status === "RATE_LIMITED") {
-        setState("rate-limited");
-        return;
-      }
-      setState(data.status === "OK" ? data : "error");
-    } catch {
-      setState("error");
-    }
+    const token = await session.getAccessToken();
+    await analysis.request(amount, token);
   }
 
   return (

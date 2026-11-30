@@ -21,7 +21,7 @@ import {
   type QuotedToken,
 } from "./quote-display";
 import { SignInControl } from "@/features/account/components/account-menu";
-import { useWalletSession } from "@/features/account/session-context";
+import { useWalletSession } from "@/features/account/use-wallet-session";
 import { canPreviewStock } from "@/features/account/session-policy";
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
 import { IssuerAnalysis } from "./components/issuer-analysis-card";
