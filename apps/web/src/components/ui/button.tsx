@@ -1,14 +1,17 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 
 /**
  * OneStock Button — shadcn base-nova, restyled from Figcraft
  * Variants: Primary / Secondary / Ghost (+ Disabled via `disabled`)
  * Sizes: Md (42px) / Sm (32px)
+ *
+ * Links that look like buttons use Base UI's render prop, not Radix asChild:
+ * <Button render={<Link href="/deposit" />} nativeButton={false}>Deposit</Button>
  */
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-clip-padding font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:border-transparent disabled:bg-border disabled:text-muted-foreground disabled:opacity-100 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center border border-transparent bg-clip-padding font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:border-transparent disabled:bg-border disabled:text-muted-foreground disabled:opacity-100 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-[current=page]:border-primary aria-[current=page]:text-primary data-[pressed]:border-primary data-[pressed]:text-primary [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -20,7 +23,7 @@ const buttonVariants = cva(
           "border-border bg-secondary text-secondary-foreground hover:bg-panel2",
         // Outline mirrors Secondary (Figcraft has no separate outline)
         outline:
-          "border-border bg-secondary text-secondary-foreground hover:bg-panel2",
+          "border-input bg-transparent text-foreground hover:bg-muted",
         // Ghost — muted label, no fill
         ghost:
           "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -35,12 +38,17 @@ const buttonVariants = cva(
         // Sm — 32px / 13px / px-12
         sm: "h-8 gap-1.5 px-3 text-[13px] leading-5 has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5 [&_svg:not([class*='size-'])]:size-3.5",
         xs: "h-7 gap-1 rounded-[min(var(--radius-md),10px)] px-2.5 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        lg: "h-[42px] gap-2 px-5 text-[15px] font-semibold has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
+        lg: "h-11 gap-2 px-5 text-[15px] font-semibold has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
+        xl: "h-12 gap-2 px-6 text-[15px] font-semibold",
         icon: "size-[42px]",
         "icon-xs":
           "size-7 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-8",
         "icon-lg": "size-[42px]",
+      },
+      shape: {
+        default: "rounded-lg",
+        pill: "rounded-full",
       },
     },
     compoundVariants: [
@@ -54,6 +62,7 @@ const buttonVariants = cva(
     defaultVariants: {
       variant: "default",
       size: "default",
+      shape: "default",
     },
   }
 )
@@ -62,12 +71,13 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  shape = "default",
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(buttonVariants({ variant, size, shape, className }))}
       {...props}
     />
   )

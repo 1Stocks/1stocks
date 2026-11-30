@@ -4,7 +4,11 @@
   "engines": {
     "node": ">=22"
   },
-  "workspaces": ["apps/*", "packages/*", "contracts/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "contracts/*"
+  ],
   "scripts": {
     "dev": "npm run dev -w apps/web",
     "start": "npm run start -w apps/web",
@@ -12,7 +16,9 @@
     "test": "npm run test -w packages/core -w packages/shared -w apps/web",
     "typecheck": "npm run typecheck -w packages/core -w packages/shared -w apps/web",
     "build": "npm run typecheck && npm run build -w apps/web",
-    "check": "npm run lint && npm test && npm run build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run lint && npm test && npm run build",
     "verify": "npm ci && npm run check"
   },
   "dependencies": {
@@ -29,6 +35,8 @@
     "eslint": "^9.39.0",
     "eslint-config-next": "16.4.6",
     "postcss": "8.5.34",
+    "prettier": "^3.10.1",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.5",
     "tsx": "^4.21.0"
   }

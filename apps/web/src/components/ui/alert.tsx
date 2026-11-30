@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 
 /**
  * OneStock Alert — shadcn base, restyled from Figcraft Inputs & Notes
@@ -16,6 +16,7 @@ const alertVariants = cva(
         warning: "border-alert-warning-border bg-alert-warning text-alert-warning-foreground *:data-[slot=alert-description]:text-alert-warning-foreground",
         destructive: "border-alert-destructive-border bg-alert-destructive text-alert-destructive-foreground *:data-[slot=alert-description]:text-alert-destructive-foreground",
         info: "border-alert-info-border bg-alert-info text-alert-info-foreground *:data-[slot=alert-description]:text-alert-info-foreground",
+        highlight: "border-l-2 border-l-primary bg-muted",
       },
     },
     defaultVariants: {
