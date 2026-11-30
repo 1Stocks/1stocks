@@ -1,36 +1,74 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { StockLogo } from "@/components/common/stock-logo";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useWalletSession } from "@/features/account/use-wallet-session";
 import { useOfficialHoldings } from "@/features/portfolio/use-official-holdings";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatDecimalPoint } from "@/lib/formatters";
+
+function HoldingSkeleton({ label }: { label: string }) {
+  return (
+    <div role="status" className="grid w-full gap-2">
+      <span className="sr-only">{label}</span>
+      <Skeleton className="h-14 w-full" />
+      <Skeleton className="h-14 w-full" />
+    </div>
+  );
+}
 
 function Holdings({ address, symbol }: { address: string; symbol: string }) {
   const t = useTranslations("portfolio");
   const locale = useActiveLocale();
   const holdings = useOfficialHoldings(symbol, address);
 
-  if (holdings.isPending) return <p role="status">{t("loading")}</p>;
-  if (holdings.isError) return <p role="alert">{t("loadFailed")}</p>;
-  if (holdings.data.holdings.length === 0) return <p>{t("empty")}</p>;
+  if (holdings.isPending) return <HoldingSkeleton label={t("loading")} />;
+  if (holdings.isError) {
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>{t("loadFailed")}</AlertDescription>
+      </Alert>
+    );
+  }
+  if (holdings.data.holdings.length === 0) {
+    return (
+      <Empty className="w-full border">
+        <EmptyHeader>
+          <EmptyTitle>{t("empty")}</EmptyTitle>
+        </EmptyHeader>
+      </Empty>
+    );
+  }
 
   return (
-    <ul className="grid w-full gap-2 text-sm">
+    <ItemGroup className="w-full">
       {holdings.data.holdings.map((holding) => (
-        <li
-          key={holding.account}
-          className="grid gap-1 border-t border-landing-border py-2 wrap-anywhere"
-        >
-          <strong>{holding.token}</strong>
-          <span>
-            {holding.amountDisplay
-              ? formatDecimalPoint(holding.amountDisplay, locale)
-              : t("atomicUnits", { amount: holding.amountAtomic })}
-          </span>
-        </li>
+        <Item key={holding.account} variant="outline" role="listitem">
+          <ItemMedia>
+            <StockLogo symbol={holding.token} />
+          </ItemMedia>
+          <ItemContent>
+            <ItemTitle>{holding.token}</ItemTitle>
+            <ItemDescription>
+              {holding.amountDisplay
+                ? formatDecimalPoint(holding.amountDisplay, locale)
+                : t("atomicUnits", { amount: holding.amountAtomic })}
+            </ItemDescription>
+          </ItemContent>
+        </Item>
       ))}
-    </ul>
+    </ItemGroup>
   );
 }
 
@@ -42,7 +80,7 @@ export function OfficialHoldings({ symbol }: { symbol: string }) {
     session.status === "loading" ||
     (session.status === "signed-in" && session.wallet.status === "loading")
   ) {
-    return <p role="status">{account("preparingWallet")}</p>;
+    return <HoldingSkeleton label={account("preparingWallet")} />;
   }
   if (session.status === "signed-in") {
     if (session.wallet.status === "ready") {

@@ -1,97 +1,116 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Compass, Inbox } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { AccountGreeting } from "@/features/account/components/account-details";
+import { PageHeader } from "@/components/common/page-header";
+import { StatCard } from "@/components/common/stat-card";
+import { StockLogo } from "@/components/common/stock-logo";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import {
-  pageTitle,
-  panel,
-  primaryButton,
-  secondaryButton,
-} from "@/components/layout/legacy-styles";
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemFooter,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item";
+import { AccountGreeting } from "@/features/account/components/account-details";
 
 export async function HomePage() {
   const t = await getTranslations("home");
   const common = await getTranslations("common");
   return (
-    <div className="grid gap-[18px]">
-      <header className="grid gap-1">
-        <AccountGreeting />
-        <h1 className={pageTitle}>{t("title")}</h1>
-      </header>
-      <p className="rounded-[10px] border border-solid border-landing-badge-border bg-landing-card px-4 py-3 text-sm">
-        {t("previewNote")}
-      </p>
+    <div className="grid gap-4.5">
+      <PageHeader eyebrow={<AccountGreeting />} title={t("title")} />
+      <Alert variant="highlight">
+        <AlertDescription>{t("previewNote")}</AlertDescription>
+      </Alert>
 
-      <div className="grid items-start gap-[18px] xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <section
-          className={`${panel} grid min-h-80 gap-5 bg-linear-to-br from-brand-subtle via-landing-card to-landing-card`}
+      <div className="grid items-start gap-4.5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <Card
+          className="min-h-80 border border-border bg-linear-to-br from-brand-subtle via-card to-card"
           aria-labelledby="total-aset"
         >
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="grid gap-1">
-              <h2
-                id="total-aset"
-                className="text-xs font-medium tracking-wider text-landing-muted uppercase"
-              >
-                {t("totalAssets")}
-              </h2>
-              <p className="text-[24px]/8 font-semibold text-foreground">{t("noAssets")}</p>
+          <CardHeader className="gap-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="grid gap-1">
+                <CardDescription>
+                  <h2 id="total-aset" className="text-xs font-medium tracking-wider uppercase">
+                    {t("totalAssets")}
+                  </h2>
+                </CardDescription>
+                <CardTitle className="text-2xl font-semibold">{t("noAssets")}</CardTitle>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" nativeButton={false} render={<Link href="/deposit" />}>
+                  {t("deposit")}
+                </Button>
+                <Button
+                  variant="secondary"
+                  nativeButton={false}
+                  render={<Link href="/stocks/aapl" />}
+                >
+                  {t("buyApple")}
+                </Button>
+                <Button variant="secondary" nativeButton={false} render={<Link href="/withdraw" />}>
+                  {t("withdraw")}
+                </Button>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/deposit" className={secondaryButton}>
-                {t("deposit")}
-              </Link>
-              <Link href="/stocks/aapl" className={secondaryButton}>
-                {t("buyApple")}
-              </Link>
-              <Link href="/withdraw" className={secondaryButton}>
-                {t("withdraw")}
-              </Link>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <Empty className="border">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <Compass />
+                </EmptyMedia>
+                <EmptyTitle>{t("exploreTitle")}</EmptyTitle>
+                <EmptyDescription>{t("exploreBody")}</EmptyDescription>
+              </EmptyHeader>
+              <EmptyContent>
+                <Button variant="link" nativeButton={false} render={<Link href="/markets" />}>
+                  {t("openMarkets")}
+                </Button>
+              </EmptyContent>
+            </Empty>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <StatCard label={t("rupiahBalance")} value={common("notAvailable")} />
+              <StatCard label={t("stockValue")} value="—" />
+              <StatCard label={t("appleHeld")} value="—" />
             </div>
-          </div>
-          <div className="grid min-h-30 content-center gap-2 rounded-[10px] border border-dashed border-landing-border p-4">
-            <p className="font-medium text-foreground">{t("exploreTitle")}</p>
-            <p className="text-sm text-landing-muted">{t("exploreBody")}</p>
-            <Link
-              href="/markets"
-              className="mt-1 w-fit text-sm font-medium text-landing-accent hover:underline"
-            >
-              {t("openMarkets")}
-            </Link>
-          </div>
-          <dl className="grid gap-3 text-sm sm:grid-cols-3">
-            <div>
-              <dt className="text-landing-muted">{t("rupiahBalance")}</dt>
-              <dd>{common("notAvailable")}</dd>
-            </div>
-            <div>
-              <dt className="text-landing-muted">{t("stockValue")}</dt>
-              <dd>—</dd>
-            </div>
-            <div>
-              <dt className="text-landing-muted">{t("appleHeld")}</dt>
-              <dd>—</dd>
-            </div>
-          </dl>
-        </section>
+          </CardContent>
+        </Card>
 
         <div className="grid gap-3">
-          <section className={`${panel} grid gap-4`} aria-labelledby="apple-beranda">
-            <header className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span
-                  aria-hidden="true"
-                  className="grid size-10 place-items-center rounded-full bg-avatar font-semibold text-landing-action"
-                >
-                  A
-                </span>
-                <div className="grid gap-0.5">
-                  <h2 id="apple-beranda" className="text-[15px] font-semibold text-foreground">
-                    Apple
-                  </h2>
-                  <p className="text-xs text-landing-muted">{t("appleSubtitle")}</p>
-                </div>
-              </div>
+          <Item variant="outline" aria-labelledby="apple-beranda">
+            <ItemMedia>
+              <StockLogo symbol="AAPL" />
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle>
+                <h2 id="apple-beranda">Apple</h2>
+              </ItemTitle>
+              <ItemDescription>{t("appleSubtitle")}</ItemDescription>
+            </ItemContent>
+            <ItemActions>
               <figure className="m-0 grid gap-1 text-right">
                 <Image
                   src="/app-ui/home-apple-sparkline.svg"
@@ -101,29 +120,39 @@ export async function HomePage() {
                   loading="eager"
                   unoptimized
                 />
-                <figcaption className="text-[10px] text-landing-muted">
+                <figcaption className="text-xs text-muted-foreground">
                   {t("chartCaption")}
                 </figcaption>
               </figure>
-            </header>
-            <Link href="/stocks/aapl" className={primaryButton}>
-              {t("viewApple")}
-            </Link>
-          </section>
-          <section
-            className={`${panel} grid min-h-39 content-start gap-4`}
-            aria-labelledby="aktivitas-terbaru"
-          >
-            <header className="flex items-center justify-between gap-3">
-              <h2 id="aktivitas-terbaru" className="text-[15px] font-semibold text-foreground">
-                {t("recentActivity")}
-              </h2>
-              <Link href="/history" className="text-sm text-primary hover:underline">
-                {t("all")}
-              </Link>
-            </header>
-            <p className="text-sm text-landing-muted">{t("noTransactions")}</p>
-          </section>
+            </ItemActions>
+            <ItemFooter>
+              <Button className="w-full" nativeButton={false} render={<Link href="/stocks/aapl" />}>
+                {t("viewApple")}
+              </Button>
+            </ItemFooter>
+          </Item>
+          <Card className="border border-border" aria-labelledby="aktivitas-terbaru">
+            <CardHeader>
+              <CardTitle>
+                <h2 id="aktivitas-terbaru">{t("recentActivity")}</h2>
+              </CardTitle>
+              <CardAction>
+                <Button variant="link" nativeButton={false} render={<Link href="/history" />}>
+                  {t("all")}
+                </Button>
+              </CardAction>
+            </CardHeader>
+            <CardContent>
+              <Empty className="border">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <Inbox />
+                  </EmptyMedia>
+                  <EmptyDescription>{t("noTransactions")}</EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
