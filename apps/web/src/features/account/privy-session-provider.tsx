@@ -4,6 +4,7 @@ import { PrivyProvider, useLogin, useModalStatus, usePrivy, type PrivyClientConf
 import { useCreateWallet, useWallets } from "@privy-io/react-auth/solana";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { brandColors } from "@/lib/brand-colors";
 import { type WalletSession, WalletSessionContext } from "./session-context";
 import { embeddedSolanaAddress, isPrivyAppIdValid } from "./session-policy";
 
@@ -11,8 +12,8 @@ const config: PrivyClientConfig = {
   loginMethods: ["google"],
   appearance: {
     walletChainType: "solana-only",
-    theme: "#0B100A",
-    accentColor: "#B3DC62",
+    theme: brandColors.background,
+    accentColor: brandColors.primary,
     logo: "/brand/logo-dark.svg",
     landingHeader: "Selamat datang di OneStocks",
     loginMessage: "Masuk untuk menjelajahi saham dan melihat estimasi token.",

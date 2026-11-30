@@ -1,25 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
-import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { AccountMenu } from "@/features/account/components/account-menu";
 import { AppNavigation } from "@/components/layout/app-navigation";
 import { MarketSearch } from "@/features/markets/components/market-search";
 import { primaryButton, secondaryButton } from "@/components/layout/legacy-styles";
 
-const inter = localFont({
-  src: "../fonts/InterVariable.woff2",
-  weight: "100 900",
-  display: "swap",
-});
-
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
-    <div className={`${inter.className} dashboard grid min-h-svh bg-landing-canvas text-landing-text scheme-dark lg:grid-cols-[232px_minmax(0,1fr)]`}>
+    <div className="dashboard grid min-h-svh bg-landing-canvas text-landing-text scheme-dark lg:grid-cols-[232px_minmax(0,1fr)]">
       <a href="#konten-aplikasi" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-20 focus:bg-landing-accent focus:p-3 focus:text-landing-action">
         Ke konten utama
       </a>
-      <aside className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-solid border-landing-border bg-[#100e0d] p-3 lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col lg:items-stretch lg:gap-3 lg:border-r lg:border-b-0 lg:p-3.5">
+      <aside className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-solid border-landing-border bg-sidebar p-3 lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col lg:items-stretch lg:gap-3 lg:border-r lg:border-b-0 lg:p-3.5">
         <Link href="/home" aria-label="1Stocks, Beranda" className="col-start-1 row-start-1 flex w-fit items-center gap-2.5 px-2 py-2 text-lg font-semibold lg:py-2.5">
           <Image src="/app-ui/brand.svg" alt="" width={26} height={26} unoptimized />
           One<span className="text-landing-accent">Stocks</span>

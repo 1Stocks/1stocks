@@ -15,11 +15,11 @@ export function HomePage() {
       </p>
 
       <div className="grid items-start gap-[18px] xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <section className={`${panel} grid min-h-80 gap-5 bg-linear-to-br from-[#26351a] via-landing-card to-landing-card`} aria-labelledby="total-aset">
+        <section className={`${panel} grid min-h-80 gap-5 bg-linear-to-br from-brand-subtle via-landing-card to-landing-card`} aria-labelledby="total-aset">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="grid gap-1">
               <h2 id="total-aset" className="text-xs font-medium tracking-wider text-landing-muted uppercase">Total aset</h2>
-              <p className="text-[24px]/8 font-semibold text-white">Belum ada aset tercatat</p>
+              <p className="text-[24px]/8 font-semibold text-foreground">Belum ada aset tercatat</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Link href="/deposit" className={secondaryButton}>Deposit</Link>
@@ -28,7 +28,7 @@ export function HomePage() {
             </div>
           </div>
           <div className="grid min-h-30 content-center gap-2 rounded-[10px] border border-dashed border-landing-border p-4">
-            <p className="font-medium text-white">Jelajahi saham Apple</p>
+            <p className="font-medium text-foreground">Jelajahi saham Apple</p>
             <p className="text-sm text-landing-muted">Coba estimasi pembelian dalam rupiah dan lihat perbandingan penerbit di Pasar.</p>
             <Link href="/markets" className="mt-1 w-fit text-sm font-medium text-landing-accent hover:underline">Buka Pasar →</Link>
           </div>
@@ -43,9 +43,9 @@ export function HomePage() {
           <section className={`${panel} grid gap-4`} aria-labelledby="apple-beranda">
             <header className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-[#f4f1ec] font-semibold text-landing-action">A</span>
+                <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-avatar font-semibold text-landing-action">A</span>
                 <div className="grid gap-0.5">
-                  <h2 id="apple-beranda" className="text-[15px] font-semibold text-white">Apple</h2>
+                  <h2 id="apple-beranda" className="text-[15px] font-semibold text-foreground">Apple</h2>
                   <p className="text-xs text-landing-muted">AAPL · Token saham</p>
                 </div>
               </div>
@@ -58,8 +58,8 @@ export function HomePage() {
           </section>
           <section className={`${panel} grid min-h-39 content-start gap-4`} aria-labelledby="aktivitas-terbaru">
             <header className="flex items-center justify-between gap-3">
-              <h2 id="aktivitas-terbaru" className="text-[15px] font-semibold text-white">Aktivitas terbaru</h2>
-              <Link href="/history" className="text-sm text-landing-ondo hover:underline">Semua</Link>
+              <h2 id="aktivitas-terbaru" className="text-[15px] font-semibold text-foreground">Aktivitas terbaru</h2>
+              <Link href="/history" className="text-sm text-primary hover:underline">Semua</Link>
             </header>
             <p className="text-sm text-landing-muted">Belum ada transaksi.</p>
           </section>

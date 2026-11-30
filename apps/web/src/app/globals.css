@@ -4,122 +4,58 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* ─── OneStock design tokens (from Figcraft) → shadcn semantic slots ─── */
-:root {
-  /* Surfaces */
-  --background: #0a0908;
-  --foreground: #f1ede8;
-  --card: #121110;
-  --card-foreground: #f1ede8;
-  --popover: #121110;
-  --popover-foreground: #f1ede8;
-
-  /* Brand / actions — accent orange */
-  --primary: #ff7a1a;
-  --primary-foreground: #1a0d03;
-  --primary-active: #ffb067;
-  --secondary: #121110;
-  --secondary-foreground: #f1ede8;
-  --muted: #191715;
-  --muted-foreground: #9a938a;
-  --accent: #191715;
-  --accent-foreground: #f1ede8;
-  --destructive: #f2554f;
-
-  /* Lines */
-  --border: #262320;
-  --input: #262320;
-  --ring: #ff7a1a;
-
-  /* Brand extras (no shadcn slot) */
-  --panel: #121110;
-  --panel2: #191715;
-  --line: #262320;
-  --line2: #34302b;
-  --dim: #6d675f;
-  --accent2: #ffb067;
-  --accent-ink: #1a0d03;
-  --up: #2bd08f;
-  --down: #f2554f;
-  --warn: #f3b544;
-  --info: #6fa8ff;
-  --success: #2bd08f;
-  --success-foreground: #0a0908;
-  --warning: #f3b544;
-  --warning-foreground: #1a0d03;
-  --info-foreground: #0a0908;
-
-  /* Alert / note surfaces (Figcraft Inputs & Notes) */
-  --alert-success: #0d1a14;
-  --alert-success-border: #1d4a37;
-  --alert-success-foreground: #bfeedb;
-  --alert-warning: #1c160a;
-  --alert-warning-border: #4d3a14;
-  --alert-warning-foreground: #f3d9a8;
-  --alert-destructive: #1d0e0d;
-  --alert-destructive-border: #55211f;
-  --alert-destructive-foreground: #f6c6c3;
-  --alert-info: #0d121a;
-  --alert-info-border: #1f3555;
-  --alert-info-foreground: #c3d9f6;
-
-  /* Charts */
-  --chart-1: #ff7a1a;
-  --chart-2: #2bd08f;
-  --chart-3: #6fa8ff;
-  --chart-4: #f3b544;
-  --chart-5: #ffb067;
-
-  /* Sidebar */
-  --sidebar: #0a0908;
-  --sidebar-foreground: #f1ede8;
-  --sidebar-primary: #ff7a1a;
-  --sidebar-primary-foreground: #1a0d03;
-  --sidebar-accent: #121110;
-  --sidebar-accent-foreground: #f1ede8;
-  --sidebar-border: #262320;
-  --sidebar-ring: #ff7a1a;
-
-  /* Geometry — buttons in Figcraft use 10px radius */
-  --radius: 0.625rem;
-}
-
+/* OneStock design tokens */
+:root,
 .dark {
-  --background: #0a0908;
-  --foreground: #f1ede8;
-  --card: #121110;
-  --card-foreground: #f1ede8;
-  --popover: #121110;
-  --popover-foreground: #f1ede8;
-  --primary: #ff7a1a;
-  --primary-foreground: #1a0d03;
-  --primary-active: #ffb067;
-  --secondary: #121110;
-  --secondary-foreground: #f1ede8;
-  --muted: #191715;
-  --muted-foreground: #9a938a;
-  --accent: #191715;
-  --accent-foreground: #f1ede8;
-  --destructive: #f2554f;
-  --border: #262320;
-  --input: #262320;
-  --ring: #ff7a1a;
-  --panel: #121110;
-  --panel2: #191715;
-  --line: #262320;
-  --line2: #34302b;
-  --dim: #6d675f;
-  --accent2: #ffb067;
-  --accent-ink: #1a0d03;
-  --up: #2bd08f;
-  --down: #f2554f;
+  --background: #0b100a;
+  --foreground: #eaefed;
+  --card: #121a10;
+  --card-foreground: #eaefed;
+  --popover: #121a10;
+  --popover-foreground: #eaefed;
+
+  --primary: #b3dc62;
+  --primary-foreground: #0d1608;
+  --primary-hover: #7fae2c;
+  --primary-active: #7fae2c;
+  --secondary: #192417;
+  --secondary-foreground: #eaefed;
+  --muted: #192417;
+  --muted-foreground: #8fa18c;
+  --accent: #192417;
+  --accent-foreground: #eaefed;
+  --destructive: #ffaaa1;
+  --destructive-foreground: #0d1608;
+
+  --border: #233020;
+  --input: #3c6f63;
+  --ring: #b3dc62;
+
+  /* Names still used by the PR #8 components */
+  --panel: #121a10;
+  --panel2: #192417;
+  --line: #233020;
+  --line2: #3c6f63;
+  --dim: #8fa18c;
+  --accent2: #7fae2c;
+  --accent-ink: #0d1608;
+
+  --up: #b3dc62;
+  --down: #ffaaa1;
   --warn: #f3b544;
   --info: #6fa8ff;
-  --success: #2bd08f;
-  --success-foreground: #0a0908;
+  --success: #b3dc62;
+  --success-foreground: #0d1608;
   --warning: #f3b544;
-  --warning-foreground: #1a0d03;
-  --info-foreground: #0a0908;
+  --warning-foreground: #0d1608;
+  --info-foreground: #0b100a;
+  --brand-subtle: #26351a;
+  --avatar: #f4f1ec;
+  --issuer-ondo: #dda071;
+  --issuer-ondo-bg: #322112;
+  --issuer-ondo-border: #573b23;
+
+  /* Alert surfaces: keep the existing values */
   --alert-success: #0d1a14;
   --alert-success-border: #1d4a37;
   --alert-success-foreground: #bfeedb;
@@ -132,19 +68,23 @@
   --alert-info: #0d121a;
   --alert-info-border: #1f3555;
   --alert-info-foreground: #c3d9f6;
-  --chart-1: #ff7a1a;
-  --chart-2: #2bd08f;
+
+  --chart-1: #b3dc62;
+  --chart-2: #dda071;
   --chart-3: #6fa8ff;
   --chart-4: #f3b544;
-  --chart-5: #ffb067;
-  --sidebar: #0a0908;
-  --sidebar-foreground: #f1ede8;
-  --sidebar-primary: #ff7a1a;
-  --sidebar-primary-foreground: #1a0d03;
-  --sidebar-accent: #121110;
-  --sidebar-accent-foreground: #f1ede8;
-  --sidebar-border: #262320;
-  --sidebar-ring: #ff7a1a;
+  --chart-5: #c5ea7e;
+
+  --sidebar: #0b100a;
+  --sidebar-foreground: #eaefed;
+  --sidebar-primary: #b3dc62;
+  --sidebar-primary-foreground: #0d1608;
+  --sidebar-accent: #192417;
+  --sidebar-accent-foreground: #eaefed;
+  --sidebar-border: #233020;
+  --sidebar-ring: #b3dc62;
+
+  --radius: 0.625rem;
 }
 
 @theme inline {
@@ -156,6 +96,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-active: var(--primary-active);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -164,6 +105,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -181,7 +123,7 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Figcraft brand aliases */
+  /* Brand aliases used by existing components */
   --color-panel: var(--panel);
   --color-panel2: var(--panel2);
   --color-line: var(--line);
@@ -198,6 +140,11 @@
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-info-foreground: var(--info-foreground);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-avatar: var(--avatar);
+  --color-issuer-ondo: var(--issuer-ondo);
+  --color-issuer-ondo-bg: var(--issuer-ondo-bg);
+  --color-issuer-ondo-border: var(--issuer-ondo-border);
 
   --color-alert-success: var(--alert-success);
   --color-alert-success-border: var(--alert-success-border);
@@ -217,7 +164,7 @@
   --font-display: var(--font-sora), "Sora", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
 
-  /* Type scale from Figcraft (02 · Typography) */
+  /* Type scale */
   --text-display-1: 1.75rem;
   --text-display-1--line-height: 2.625rem;
   --text-display-1--letter-spacing: -0.01em;
@@ -255,28 +202,21 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  /* Legacy landing palette (existing pages) */
-  --color-landing-canvas: #0b100a;
-  --color-landing-card: #121a10;
-  --color-landing-border: #233020;
-  --color-landing-badge: #192417;
-  --color-landing-badge-border: #2c5e54;
-  --color-landing-text: #eaefed;
-  --color-landing-muted: #8fa18c;
-  --color-landing-accent: #b3dc62;
-  --color-landing-accent-hover: #c5ea7e;
-  --color-landing-action: #0d1608;
-  --color-landing-ondo: #dda071;
+  /* TEMPORARY: removed in the cleanup issue. Do not use in new code. */
+  --color-landing-canvas: var(--background);
+  --color-landing-card: var(--card);
+  --color-landing-border: var(--border);
+  --color-landing-badge: var(--secondary);
+  --color-landing-badge-border: var(--input);
+  --color-landing-text: var(--foreground);
+  --color-landing-muted: var(--muted-foreground);
+  --color-landing-accent: var(--primary);
+  --color-landing-accent-hover: var(--primary-hover);
+  --color-landing-action: var(--primary-foreground);
+  --color-landing-ondo: var(--issuer-ondo);
 }
 
-@font-face {
-  font-family: "Instrument Sans";
-  src: url("/brand/instrument-sans.ttf") format("truetype");
-  font-weight: 400 700;
-  font-display: swap;
-}
-
-#privy-dialog { font-family: var(--font-1stocks-privy), system-ui, sans-serif; }
+#privy-dialog { font-family: var(--font-inter), system-ui, sans-serif; }
 [hidden] { display: none !important; }
 
 @layer base {

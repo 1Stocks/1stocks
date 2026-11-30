@@ -28,7 +28,7 @@ export function AppNavigation() {
             key={item.href}
             href={item.href}
             aria-current={exact ? "page" : active ? "location" : undefined}
-            className="flex min-h-10 items-center gap-1.5 rounded-[9px] px-2 text-[13px] text-landing-muted hover:bg-landing-badge hover:text-white aria-[current]:bg-landing-badge aria-[current]:text-white lg:gap-2.5 lg:px-2.5 lg:text-[15px] lg:last:mt-auto"
+            className="flex min-h-10 items-center gap-1.5 rounded-[9px] px-2 text-[13px] text-landing-muted hover:bg-landing-badge hover:text-foreground aria-[current]:bg-landing-badge aria-[current]:text-foreground lg:gap-2.5 lg:px-2.5 lg:text-[15px] lg:last:mt-auto"
           >
             <Image src={`/app-ui/${icon}.svg`} alt="" width={18} height={18} unoptimized className="hidden sm:block" />
             {item.label}

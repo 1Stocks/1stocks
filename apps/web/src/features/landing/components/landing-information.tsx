@@ -19,10 +19,10 @@ const sampleAction =
 function SampleCalculator() {
   return (
     <details id="estimasi" className="mt-7 rounded-2xl border border-solid border-landing-border bg-landing-card">
-      <summary className="cursor-pointer px-5 py-4 font-medium text-white">Coba kalkulator dengan harga contoh</summary>
+      <summary className="cursor-pointer px-5 py-4 font-medium text-foreground">Coba kalkulator dengan harga contoh</summary>
       <div className="grid max-w-xl gap-4 px-5 pb-5">
         <header>
-          <h3 id="order-title" className="text-lg font-semibold text-white">Contoh kalkulator Apple</h3>
+          <h3 id="order-title" className="text-lg font-semibold text-foreground">Contoh kalkulator Apple</h3>
           <p className="mt-1 text-sm text-landing-muted">Simulasi dengan harga Rp4.000.000 per token.</p>
         </header>
 
@@ -32,9 +32,9 @@ function SampleCalculator() {
             <span aria-hidden="true">Rp</span>
             <input id="nominal" name="amount" type="text" inputMode="numeric" autoComplete="off" maxLength={12}
               defaultValue="250.000" aria-describedby="amount-help"
-              className="min-w-0 flex-1 border-0 bg-transparent text-white aria-invalid:text-red-300" />
+              className="min-w-0 flex-1 border-0 bg-transparent text-foreground aria-invalid:text-destructive" />
           </div>
-          <p id="amount-help" className="text-sm text-red-300 empty:hidden" />
+          <p id="amount-help" className="text-sm text-destructive empty:hidden" />
           <div role="group" aria-label="Pilihan nominal" className="flex flex-wrap gap-2">
             {presets.map(([amount, label]) => (
               <button key={amount} type="button" data-amount={amount} aria-pressed={amount === 250000}
@@ -52,7 +52,7 @@ function SampleCalculator() {
         </form>
 
         <section id="order-review" className="grid gap-3" aria-labelledby="review-title" hidden>
-          <h3 id="review-title" tabIndex={-1} className="text-lg font-semibold text-white">Tinjau estimasi Apple</h3>
+          <h3 id="review-title" tabIndex={-1} className="text-lg font-semibold text-foreground">Tinjau estimasi Apple</h3>
           <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 text-sm">
             <dt>Nominal rupiah</dt><dd id="review-amount" />
             <dt>Biaya dalam nominal</dt><dd id="review-fee" />
@@ -69,7 +69,7 @@ function SampleCalculator() {
         </section>
 
         <section id="portofolio" aria-labelledby="portfolio-title" className="border-0 border-t border-solid border-landing-border pt-4">
-          <h3 id="portfolio-title" tabIndex={-1} className="text-base font-semibold text-white">Hasil simulasi</h3>
+          <h3 id="portfolio-title" tabIndex={-1} className="text-base font-semibold text-foreground">Hasil simulasi</h3>
           <div className="mt-1 text-sm text-landing-muted" aria-live="polite">
             <p id="portfolio-state-title">Belum ada pratinjau.</p>
             <p id="portfolio-state-detail">Selesaikan simulasi untuk melihat ringkasannya.</p>
@@ -85,7 +85,7 @@ export function LandingInformation() {
   return (
     <>
       <section id="cara-kerja" aria-labelledby="cara-kerja-judul" className="border-0 border-t border-solid border-landing-border py-10 sm:py-14">
-        <h2 id="cara-kerja-judul" className="text-2xl font-semibold text-white">Cara kerja</h2>
+        <h2 id="cara-kerja-judul" className="text-2xl font-semibold text-foreground">Cara kerja</h2>
         <ol className="mt-5 grid list-none gap-3 p-0 sm:grid-cols-3">
           {steps.map((step, index) => (
             <li key={step} className="flex items-baseline gap-3 rounded-xl border border-solid border-landing-border bg-landing-card p-4 text-sm/6">
@@ -97,7 +97,7 @@ export function LandingInformation() {
         <SampleCalculator />
       </section>
       <section id="disclaimer" aria-labelledby="disclaimer-judul" className="border-0 border-t border-solid border-landing-border py-10 sm:py-14">
-        <h2 id="disclaimer-judul" className="text-2xl font-semibold text-white">Disclaimer</h2>
+        <h2 id="disclaimer-judul" className="text-2xl font-semibold text-foreground">Disclaimer</h2>
         <p className="mt-3 max-w-2xl text-sm/6 text-landing-muted">
           Harga di beranda hanya ilustrasi. Pratinjau tidak menerima setoran, mendebit rupiah, atau mengirim token.
           AAPLB tidak tersedia untuk dibeli melalui OneStocks. Estimasi dan hak pemegang token bergantung pada penawaran serta ketentuan masing-masing penerbit.

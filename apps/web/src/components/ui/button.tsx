@@ -14,7 +14,7 @@ const buttonVariants = cva(
       variant: {
         // Primary — accent fill, accent-ink label
         default:
-          "bg-primary text-primary-foreground hover:bg-primary-active",
+          "bg-primary text-primary-foreground hover:bg-primary-hover",
         // Secondary — panel fill + line border, fg label
         secondary:
           "border-border bg-secondary text-secondary-foreground hover:bg-panel2",
@@ -25,7 +25,7 @@ const buttonVariants = cva(
         ghost:
           "text-muted-foreground hover:bg-muted hover:text-foreground",
         destructive:
-          "bg-destructive text-white hover:bg-destructive/90",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         link: "text-primary underline-offset-4 hover:underline disabled:bg-transparent",
       },
       size: {

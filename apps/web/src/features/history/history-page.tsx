@@ -29,7 +29,7 @@ export async function HistoryPage({ searchParams }: {
         ))}
       </nav>
       <section className={`${panel} grid min-h-48 content-center justify-items-center gap-2 text-center`}>
-        <h2 className="text-lg font-semibold text-white">{active.value === "semua" ? "Belum ada transaksi" : `Belum ada transaksi ${active.label.toLowerCase()}`}</h2>
+        <h2 className="text-lg font-semibold text-foreground">{active.value === "semua" ? "Belum ada transaksi" : `Belum ada transaksi ${active.label.toLowerCase()}`}</h2>
         <p className="text-sm text-landing-muted">Pratinjau estimasi tidak tercatat sebagai transaksi.</p>
       </section>
     </div>

@@ -31,7 +31,7 @@ export function HelpPage() {
       <section aria-label="Pertanyaan umum" className={panel}>
         {questions.map(({ question, answer }) => (
           <details key={question} className="border-b border-solid border-landing-border last:border-0">
-            <summary className="min-h-11 cursor-pointer py-3 font-medium text-white marker:text-landing-accent">{question}</summary>
+            <summary className="min-h-11 cursor-pointer py-3 font-medium text-foreground marker:text-landing-accent">{question}</summary>
             <p className="max-w-[70ch] pb-4 pl-4 text-sm text-landing-muted">{answer}</p>
           </details>
         ))}
