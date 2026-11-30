@@ -216,8 +216,12 @@
   --color-landing-ondo: var(--issuer-ondo);
 }
 
-#privy-dialog { font-family: var(--font-inter), system-ui, sans-serif; }
-[hidden] { display: none !important; }
+#privy-dialog {
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+[hidden] {
+  display: none !important;
+}
 
 @layer base {
   * {
@@ -225,7 +229,7 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background font-sans text-foreground antialiased;
   }
 
   button:not(:disabled),

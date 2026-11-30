@@ -18,10 +18,12 @@ type LinkedAccount = {
 };
 
 export function embeddedSolanaAddress(accounts: readonly LinkedAccount[]) {
-  const wallets = accounts.filter((account) =>
-    account.type === "wallet" && account.chainType === "solana" &&
-    (account.walletClientType === "privy" || account.walletClientType === "privy-v2") &&
-    Boolean(account.address),
+  const wallets = accounts.filter(
+    (account) =>
+      account.type === "wallet" &&
+      account.chainType === "solana" &&
+      (account.walletClientType === "privy" || account.walletClientType === "privy-v2") &&
+      Boolean(account.address),
   );
   return (wallets.find((wallet) => wallet.walletIndex === 0) ?? wallets[0])?.address;
 }

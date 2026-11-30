@@ -18,8 +18,7 @@ type TokenMint = {
 };
 
 type TokenDeployment =
-  | { status: "verified"; mint: TokenMint }
-  | { status: "unverified" | "not-listed"; mint: null };
+  { status: "verified"; mint: TokenMint } | { status: "unverified" | "not-listed"; mint: null };
 
 type TokenRecord = {
   symbol: TokenSymbol;
@@ -42,7 +41,8 @@ export const tokenRegistry = {
     issuer: "IDRX",
     supportsQuotePreview: false,
     solanaMainnet: verified(
-      "idrxZcP8xiKkYk6XGD4uz1dxEYCWSgKDHqgjsBbwDur", 2,
+      "idrxZcP8xiKkYk6XGD4uz1dxEYCWSgKDHqgjsBbwDur",
+      2,
       "https://docs.idrx.co/introduction/supported-chain-and-contract-address",
     ),
     solanaDevnet: unverified,
@@ -59,7 +59,8 @@ export const tokenRegistry = {
     issuer: "Backed Assets (JE) Limited",
     supportsQuotePreview: true,
     solanaMainnet: verified(
-      "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp", 8,
+      "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
+      8,
       "https://assets.backed.fi/products/apple-xstock",
     ),
     solanaDevnet: unverified,
@@ -69,7 +70,8 @@ export const tokenRegistry = {
     issuer: "Ondo Global Markets (BVI) Limited",
     supportsQuotePreview: true,
     solanaMainnet: verified(
-      "123mYEnRLM2LLYsJW3K6oyYh8uP1fngj732iG638ondo", 9,
+      "123mYEnRLM2LLYsJW3K6oyYh8uP1fngj732iG638ondo",
+      9,
       "https://github.com/ondoprotocol/gm-solana-simulator#token-list",
     ),
     solanaDevnet: unverified,

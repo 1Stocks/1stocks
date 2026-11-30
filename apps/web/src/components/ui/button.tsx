@@ -1,6 +1,6 @@
-import { Button as ButtonPrimitive } from "@base-ui/react/button"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@/lib/utils"
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
 
 /**
  * OneStock Button — shadcn base-nova, restyled from Figcraft
@@ -16,19 +16,14 @@ const buttonVariants = cva(
     variants: {
       variant: {
         // Primary — accent fill, accent-ink label
-        default:
-          "bg-primary text-primary-foreground hover:bg-primary-hover",
+        default: "bg-primary text-primary-foreground hover:bg-primary-hover",
         // Secondary — panel fill + line border, fg label
-        secondary:
-          "border-border bg-secondary text-secondary-foreground hover:bg-panel2",
+        secondary: "border-border bg-secondary text-secondary-foreground hover:bg-panel2",
         // Outline mirrors Secondary (Figcraft has no separate outline)
-        outline:
-          "border-input bg-transparent text-foreground hover:bg-muted",
+        outline: "border-input bg-transparent text-foreground hover:bg-muted",
         // Ghost — muted label, no fill
-        ghost:
-          "text-muted-foreground hover:bg-muted hover:text-foreground",
-        destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         link: "text-primary underline-offset-4 hover:underline disabled:bg-transparent",
       },
       size: {
@@ -64,8 +59,8 @@ const buttonVariants = cva(
       size: "default",
       shape: "default",
     },
-  }
-)
+  },
+);
 
 function Button({
   className,
@@ -80,7 +75,7 @@ function Button({
       className={cn(buttonVariants({ variant, size, shape, className }))}
       {...props}
     />
-  )
+  );
 }
 
-export { Button, buttonVariants }
+export { Button, buttonVariants };

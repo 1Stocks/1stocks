@@ -37,9 +37,27 @@ export function setupEstimator(form: HTMLFormElement) {
   const portfolioState = portfolio?.querySelector("#portfolio-state-title");
   const portfolioDetail = portfolio?.querySelector("#portfolio-state-detail");
 
-  if (!input || !help || !tokenOutput || !feeOutput || !announcements || !reviewButton ||
-      !review || !reviewTitle || !reviewAmount || !reviewFee || !reviewTotal || !reviewTokens ||
-      !editOrder || !finishPreview || !portfolio || !portfolioTitle || !portfolioState || !portfolioDetail) return;
+  if (
+    !input ||
+    !help ||
+    !tokenOutput ||
+    !feeOutput ||
+    !announcements ||
+    !reviewButton ||
+    !review ||
+    !reviewTitle ||
+    !reviewAmount ||
+    !reviewFee ||
+    !reviewTotal ||
+    !reviewTokens ||
+    !editOrder ||
+    !finishPreview ||
+    !portfolio ||
+    !portfolioTitle ||
+    !portfolioState ||
+    !portfolioDetail
+  )
+    return;
 
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
@@ -58,11 +76,18 @@ export function setupEstimator(form: HTMLFormElement) {
     feeOutput.textContent = quote ? rupiah(quote.fee) : "—";
     reviewButton.disabled = !quote;
     for (const button of amountButtons) {
-      button.setAttribute("aria-pressed", String(button.dataset.amount === quote?.amount.toString()));
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.amount === quote?.amount.toString()),
+      );
     }
-    const message = quote ? `Estimasi ${quote.tokens} token. Biaya ${rupiah(quote.fee)}.` : help.textContent;
+    const message = quote
+      ? `Estimasi ${quote.tokens} token. Biaya ${rupiah(quote.fee)}.`
+      : help.textContent;
     window.clearTimeout(announcementTimer);
-    announcementTimer = window.setTimeout(() => { announcements.textContent = message; }, 350);
+    announcementTimer = window.setTimeout(() => {
+      announcements.textContent = message;
+    }, 350);
   };
 
   const showInput = () => {
@@ -73,50 +98,70 @@ export function setupEstimator(form: HTMLFormElement) {
   for (const button of amountButtons) {
     const preset = button.dataset.amount;
     if (!preset || !/^\d+$/.test(preset)) continue;
-    button.addEventListener("click", () => {
-      input.value = number.format(BigInt(preset));
-      update();
-    }, options);
+    button.addEventListener(
+      "click",
+      () => {
+        input.value = number.format(BigInt(preset));
+        update();
+      },
+      options,
+    );
   }
 
   input.addEventListener("input", () => update(), options);
-  input.addEventListener("blur", () => {
-    const quote = estimateSample(input.value);
-    if (quote) input.value = number.format(quote.amount);
-    else if (input.value.trim() === "") update(true);
-  }, options);
+  input.addEventListener(
+    "blur",
+    () => {
+      const quote = estimateSample(input.value);
+      if (quote) input.value = number.format(quote.amount);
+      else if (input.value.trim() === "") update(true);
+    },
+    options,
+  );
 
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const quote = estimateSample(input.value);
+  form.addEventListener(
+    "submit",
+    (event) => {
+      event.preventDefault();
+      const quote = estimateSample(input.value);
 
-    if (!quote) {
-      update(true);
+      if (!quote) {
+        update(true);
+        input.focus();
+        return;
+      }
+
+      window.clearTimeout(announcementTimer);
+      reviewAmount.textContent = rupiah(quote.amount);
+      reviewFee.textContent = rupiah(quote.fee);
+      reviewTotal.textContent = rupiah(quote.amount);
+      reviewTokens.textContent = quote.tokens;
+      form.hidden = true;
+      review.hidden = false;
+      reviewTitle.focus();
+    },
+    options,
+  );
+
+  editOrder.addEventListener(
+    "click",
+    () => {
+      showInput();
       input.focus();
-      return;
-    }
-
-    window.clearTimeout(announcementTimer);
-    reviewAmount.textContent = rupiah(quote.amount);
-    reviewFee.textContent = rupiah(quote.fee);
-    reviewTotal.textContent = rupiah(quote.amount);
-    reviewTokens.textContent = quote.tokens;
-    form.hidden = true;
-    review.hidden = false;
-    reviewTitle.focus();
-  }, options);
-
-  editOrder.addEventListener("click", () => {
-    showInput();
-    input.focus();
-  }, options);
-  finishPreview.addEventListener("click", () => {
-    portfolioState.textContent = "Pratinjau selesai";
-    portfolioDetail.textContent = "Pratinjau ini tidak menarik rupiah atau mengirim token.";
-    showInput();
-    portfolioTitle.focus({ preventScroll: true });
-    portfolio.scrollIntoView({ block: "start" });
-  }, options);
+    },
+    options,
+  );
+  finishPreview.addEventListener(
+    "click",
+    () => {
+      portfolioState.textContent = "Pratinjau selesai";
+      portfolioDetail.textContent = "Pratinjau ini tidak menarik rupiah atau mengirim token.";
+      showInput();
+      portfolioTitle.focus({ preventScroll: true });
+      portfolio.scrollIntoView({ block: "start" });
+    },
+    options,
+  );
 
   if (input.value !== input.defaultValue) update();
 

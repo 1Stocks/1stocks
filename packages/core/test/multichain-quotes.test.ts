@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { SOLANA_MAINNET_LIFI_CHAIN_ID as solana, tokenRegistry, type StockQuotesResponse } from "@1stocks/shared";
+import {
+  SOLANA_MAINNET_LIFI_CHAIN_ID as solana,
+  tokenRegistry,
+  type StockQuotesResponse,
+} from "@1stocks/shared";
 import { createMultichainQuotePreview } from "../src/multichain-quotes";
 import { normalizeXstocksExposure, readXstocksExposure } from "../src/share-exposure";
 import { analysisEvidence, explainIssuers } from "../src/issuer-analysis";
@@ -17,27 +21,65 @@ const minimum = "10500000";
 const budget = minimum;
 
 type RequestData = {
-  fromChainId: number; toChainId: number;
-  fromTokenAddress: string; toTokenAddress: string; fromAmount: string;
+  fromChainId: number;
+  toChainId: number;
+  fromTokenAddress: string;
+  toTokenAddress: string;
+  fromAmount: string;
 };
 
 function lifiFixture(params: RequestData) {
   const { fromChainId, toChainId, fromTokenAddress, toTokenAddress, fromAmount } = params;
-  const fromToken = { chainId: fromChainId, address: fromTokenAddress,
-    decimals: fromTokenAddress === idrx ? 2 : fromTokenAddress === usdcBnb ? 18 : 6 };
-  const toToken = { chainId: toChainId, address: toTokenAddress, decimals: toChainId === solana
-    ? toTokenAddress === usdcSol ? 6 : toTokenAddress === tokenRegistry.AAPLx.solanaMainnet.mint.address ? 8 : 9
-    : 18 };
+  const fromToken = {
+    chainId: fromChainId,
+    address: fromTokenAddress,
+    decimals: fromTokenAddress === idrx ? 2 : fromTokenAddress === usdcBnb ? 18 : 6,
+  };
+  const toToken = {
+    chainId: toChainId,
+    address: toTokenAddress,
+    decimals:
+      toChainId === solana
+        ? toTokenAddress === usdcSol
+          ? 6
+          : toTokenAddress === tokenRegistry.AAPLx.solanaMainnet.mint.address
+            ? 8
+            : 9
+        : 18,
+  };
   const action = { fromChainId, toChainId, fromToken, toToken };
-  const fee = { type: "fee", name: "LI.FI", included: true, amount: "5000",
-    amountUSD: "0.005", token: { ...fromToken, symbol: "USDC" } };
+  const fee = {
+    type: "fee",
+    name: "LI.FI",
+    included: true,
+    amount: "5000",
+    amountUSD: "0.005",
+    token: { ...fromToken, symbol: "USDC" },
+  };
   return {
-    id: "fixture-" + toTokenAddress, ...action, fromAmount, toAmount: "11000000", toAmountMin: minimum,
-    steps: [{
-      tool: "fixture-router", action, estimate: { feeCosts: [fee], gasCosts: [{
-        type: "SEND", amount: "5000", amountUSD: "0.009", token: { ...fromToken, symbol: "GAS" },
-      }] }, includedSteps: [{ action, estimate: { feeCosts: [fee] } }],
-    }],
+    id: "fixture-" + toTokenAddress,
+    ...action,
+    fromAmount,
+    toAmount: "11000000",
+    toAmountMin: minimum,
+    steps: [
+      {
+        tool: "fixture-router",
+        action,
+        estimate: {
+          feeCosts: [fee],
+          gasCosts: [
+            {
+              type: "SEND",
+              amount: "5000",
+              amountUSD: "0.009",
+              token: { ...fromToken, symbol: "GAS" },
+            },
+          ],
+        },
+        includedSteps: [{ action, estimate: { feeCosts: [fee] } }],
+      },
+    ],
     transactionRequest: { data: "must-not-return-calldata" },
   };
 }
@@ -61,7 +103,10 @@ function setup(replay = (params: RequestData) => lifiFixture(params)) {
     }
     return Response.json({ routes: [replay(params)] });
   };
-  return { sent, get: createMultichainQuotePreview({ fetcher, now: () => timestamp, rateLimit: { until: 0 } }) };
+  return {
+    sent,
+    get: createMultichainQuotePreview({ fetcher, now: () => timestamp, rateLimit: { until: 0 } }),
+  };
 }
 
 test("multichain quote preview binds all routes to the conversion benchmark and labels prefunded fallbacks", async () => {
@@ -77,12 +122,27 @@ test("multichain quote preview binds all routes to the conversion benchmark and 
   assert.equal(preview.financialComparison, "ABSTAIN");
   assert.equal(preview.offers.length, 5);
   assert.equal(sent.length, 8);
-  assert.ok(sent.filter(item => item.fromTokenAddress === usdcSol).every(item => item.fromAmount === budget));
-  assert.ok(sent.some(item => item.fromTokenAddress === usdcEth && item.fromAmount === budget));
-  assert.ok(sent.some(item => item.fromTokenAddress === usdcBnb && item.fromAmount === "10500000000000000000"));
-  assert.deepEqual(preview.offers.map(offer => offer.status === "quoted" ? offer.fundingBasis : null), [
-    "solana-usdc", "ethereum-prefunded-usdc", "solana-usdc", "solana-usdc", "bnb-prefunded-binance-peg-usdc",
-  ]);
+  assert.ok(
+    sent
+      .filter((item) => item.fromTokenAddress === usdcSol)
+      .every((item) => item.fromAmount === budget),
+  );
+  assert.ok(sent.some((item) => item.fromTokenAddress === usdcEth && item.fromAmount === budget));
+  assert.ok(
+    sent.some(
+      (item) => item.fromTokenAddress === usdcBnb && item.fromAmount === "10500000000000000000",
+    ),
+  );
+  assert.deepEqual(
+    preview.offers.map((offer) => (offer.status === "quoted" ? offer.fundingBasis : null)),
+    [
+      "solana-usdc",
+      "ethereum-prefunded-usdc",
+      "solana-usdc",
+      "solana-usdc",
+      "bnb-prefunded-binance-peg-usdc",
+    ],
+  );
   for (const offer of preview.offers) {
     assert.equal(offer.status, "quoted");
     assert.equal(offer.walletRequirements.balance, "hypothetical");
@@ -97,15 +157,16 @@ test("multichain quote preview binds all routes to the conversion benchmark and 
   assert.equal(ethereumXstocks.status, "quoted");
   assert.equal(ethereumXstocks.shareExposure?.minimumAtomic, ethereumXstocks.minimumOutputAtomic);
   assert.equal(ethereumXstocks.walletRequirements.sourceGasAsset, "ETH");
-  assert.ok(ondoOffers.every(offer => offer.status === "quoted" && offer.shareExposure === null));
+  assert.ok(ondoOffers.every((offer) => offer.status === "quoted" && offer.shareExposure === null));
   assert.doesNotMatch(JSON.stringify(preview), /must-not-return-calldata/);
 });
 
 test("rejects wrong output units, funding amount, or chain and marks incomplete fees", async () => {
-  const { get } = setup(params => {
+  const { get } = setup((params) => {
     const route = lifiFixture(params);
     if (params.toTokenAddress === aaplxEth) route.toToken.decimals = 17;
-    if (params.toTokenAddress === tokenRegistry.AAPLon.solanaMainnet.mint.address) route.fromAmount = "1";
+    if (params.toTokenAddress === tokenRegistry.AAPLon.solanaMainnet.mint.address)
+      route.fromAmount = "1";
     if (params.toTokenAddress === aaplonBnb) route.steps[0].action.toChainId = 1;
     if (params.toTokenAddress === tokenRegistry.AAPLx.solanaMainnet.mint.address) {
       route.steps[0].estimate.feeCosts[0].amount = "13.4";
@@ -126,30 +187,65 @@ test("rejects wrong output units, funding amount, or chain and marks incomplete 
 test("binds AI explanations to current quotes from distinct destination chains", async () => {
   const preview = await setup().get(amount);
   const data: StockQuotesResponse = {
-    cluster: "solana-mainnet", mode: "quote-only", source: "LI.FI",
-    input: { symbol: "IDRX", mint: idrx, decimals: 2, amountAtomic: amount }, quotes: [],
+    cluster: "solana-mainnet",
+    mode: "quote-only",
+    source: "LI.FI",
+    input: { symbol: "IDRX", mint: idrx, decimals: 2, amountAtomic: amount },
+    quotes: [],
     selection: { candidates: [], decision: { status: "unavailable", reason: "NO_FRESH_ROUTES" } },
     multichain: {
-      ...preview, offers: preview.offers.map(offer => offer.status === "quoted"
-        ? { ...offer, expiresAt: new Date(Date.now() + 60_000).toISOString() }
-        : offer),
+      ...preview,
+      offers: preview.offers.map((offer) =>
+        offer.status === "quoted"
+          ? { ...offer, expiresAt: new Date(Date.now() + 60_000).toISOString() }
+          : offer,
+      ),
     },
   };
   const evidence = analysisEvidence(data, Date.now());
   assert.equal(evidence.multichain.length, 5);
-  assert.ok(evidence.multichain.every(route => route.priceImpact === "unknown" && route.productionEligibility === "UNKNOWN"));
-  assert.ok(evidence.multichain.some(route => route.type === "cross-chain"));
-  assert.ok(evidence.multichain.every(route => route.comparison === "ABSTAIN"));
+  assert.ok(
+    evidence.multichain.every(
+      (route) => route.priceImpact === "unknown" && route.productionEligibility === "UNKNOWN",
+    ),
+  );
+  assert.ok(evidence.multichain.some((route) => route.type === "cross-chain"));
+  assert.ok(evidence.multichain.every((route) => route.comparison === "ABSTAIN"));
   assert.equal(evidence.fundingBenchmark?.idrBudgetAtomic, amount);
-  const response = (evidence: string[]): typeof fetch => async () => Response.json({
-    status: "completed", output: [{ type: "message", content: [{ type: "output_text", text: JSON.stringify({
-      points: [{ text: "Ethereum dan Solana memiliki sumber dana dan biaya yang perlu diperiksa.", evidence }],
-    }) }] }],
-  });
+  const response =
+    (evidence: string[]): typeof fetch =>
+    async () =>
+      Response.json({
+        status: "completed",
+        output: [
+          {
+            type: "message",
+            content: [
+              {
+                type: "output_text",
+                text: JSON.stringify({
+                  points: [
+                    {
+                      text: "Ethereum dan Solana memiliki sumber dana dan biaya yang perlu diperiksa.",
+                      evidence,
+                    },
+                  ],
+                }),
+              },
+            ],
+          },
+        ],
+      });
   const solQuote = "multi:AAPLx:Solana";
   const ethQuote = "multi:AAPLon:Ethereum";
-  assert.equal((await explainIssuers(data, "unused", "fixture", response([solQuote]))).status, "INVALID_MODEL_OUTPUT");
-  assert.equal((await explainIssuers(data, "unused", "fixture", response([solQuote, ethQuote]))).status, "OK");
+  assert.equal(
+    (await explainIssuers(data, "unused", "fixture", response([solQuote]))).status,
+    "INVALID_MODEL_OUTPUT",
+  );
+  assert.equal(
+    (await explainIssuers(data, "unused", "fixture", response([solQuote, ethQuote]))).status,
+    "OK",
+  );
   assert.equal(analysisEvidence(data, Date.now() + 61_000).multichain.length, 0);
 });
 
@@ -160,7 +256,12 @@ test("rejects missing or pending multiplier evidence before showing share exposu
     { currentMultiplier: 1.1, newMultiplier: 2, activationDateTime: 1_795_000_000 },
     { currentMultiplier: 0, newMultiplier: 0, activationDateTime: 0 },
   ]) {
-    const proof = await readXstocksExposure("Solana", async () => Response.json(payload), signal, () => timestamp);
+    const proof = await readXstocksExposure(
+      "Solana",
+      async () => Response.json(payload),
+      signal,
+      () => timestamp,
+    );
     assert.equal(proof, null);
     assert.equal(normalizeXstocksExposure("Solana", "100", "90", 8, proof), null);
   }

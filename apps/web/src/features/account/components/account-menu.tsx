@@ -5,7 +5,12 @@ import { useEffect, useState } from "react";
 import { formatAtomic } from "@/features/buy-stock/quote-display";
 import { type Wallet, useWalletSession } from "../session-context";
 
-export function SignInControl({ className, label = "Masuk dengan Google", pendingLabel = "Menghubungkan ke Google…", showError = true }: {
+export function SignInControl({
+  className,
+  label = "Masuk dengan Google",
+  pendingLabel = "Menghubungkan ke Google…",
+  showError = true,
+}: {
   className: string;
   label?: string;
   pendingLabel?: string;
@@ -22,16 +27,25 @@ export function SignInControl({ className, label = "Masuk dengan Google", pendin
       return (
         <>
           <p role="alert">Layanan masuk belum bisa dimuat.</p>
-          <button className={className} type="button" onClick={() => window.location.reload()}>Muat ulang</button>
+          <button className={className} type="button" onClick={() => window.location.reload()}>
+            Muat ulang
+          </button>
         </>
       );
     case "signed-out":
       return (
         <>
-          <button className={className} type="button" onClick={session.login} disabled={session.pending}>
+          <button
+            className={className}
+            type="button"
+            onClick={session.login}
+            disabled={session.pending}
+          >
             {session.pending ? pendingLabel : label}
           </button>
-          {showError && session.failed && <p role="alert">Google belum bisa terhubung. Coba lagi.</p>}
+          {showError && session.failed && (
+            <p role="alert">Google belum bisa terhubung. Coba lagi.</p>
+          )}
         </>
       );
     default:
@@ -55,9 +69,11 @@ function PublicBalance({ address }: { address: string }) {
         if (response.ok && typeof payload.lamports === "string" && /^\d+$/.test(payload.lamports)) {
           setMessage(`Saldo devnet ${formatAtomic(payload.lamports, 9)} SOL`);
         } else {
-          setMessage(payload.code === "RPC_NOT_CONFIGURED"
-            ? "Saldo devnet belum dikonfigurasi."
-            : "Saldo devnet belum bisa dimuat.");
+          setMessage(
+            payload.code === "RPC_NOT_CONFIGURED"
+              ? "Saldo devnet belum dikonfigurasi."
+              : "Saldo devnet belum bisa dimuat.",
+          );
         }
       } catch {
         if (!request.signal.aborted) setMessage("Saldo devnet belum bisa dimuat.");
@@ -79,8 +95,14 @@ export function AccountMenu({ buttonClass }: { buttonClass: string }) {
 
   return (
     <details className="relative text-sm" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary aria-label="Akun" className="flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-[10px] border border-solid border-landing-border bg-landing-card px-2.5 py-1.5 hover:bg-landing-badge">
-        <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-landing-badge text-landing-accent">
+      <summary
+        aria-label="Akun"
+        className="flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-[10px] border border-solid border-landing-border bg-landing-card px-2.5 py-1.5 hover:bg-landing-badge"
+      >
+        <span
+          aria-hidden="true"
+          className="grid size-8 shrink-0 place-items-center rounded-full bg-landing-badge text-landing-accent"
+        >
           {label.slice(0, 1).toLocaleUpperCase("id")}
         </span>
         <span className="min-w-0">
@@ -91,7 +113,9 @@ export function AccountMenu({ buttonClass }: { buttonClass: string }) {
         </span>
       </summary>
       <div className="absolute top-full right-0 z-10 mt-2 grid w-[min(285px,calc(100vw-32px))] gap-3 rounded-[10px] border border-solid border-landing-border bg-landing-card p-3 shadow-lg lg:inset-[auto_auto_100%_0] lg:mt-0 lg:mb-2">
-        {session.status === "unconfigured" && <p>Mode tamu. Pratinjau pembelian tersedia tanpa akun.</p>}
+        {session.status === "unconfigured" && (
+          <p>Mode tamu. Pratinjau pembelian tersedia tanpa akun.</p>
+        )}
         <SignInControl className={buttonClass} />
         {signedIn && (
           <>
@@ -99,14 +123,22 @@ export function AccountMenu({ buttonClass }: { buttonClass: string }) {
             <SignOutControl className={buttonClass} />
           </>
         )}
-        <Link href="/settings" className="text-landing-accent hover:underline">Pengaturan akun</Link>
-        <Link href="/" className="text-landing-muted hover:underline">Ke halaman awal</Link>
+        <Link href="/settings" className="text-landing-accent hover:underline">
+          Pengaturan akun
+        </Link>
+        <Link href="/" className="text-landing-muted hover:underline">
+          Ke halaman awal
+        </Link>
       </div>
     </details>
   );
 }
 
-export function WalletDetails({ wallet, buttonClass, showBalance = false }: {
+export function WalletDetails({
+  wallet,
+  buttonClass,
+  showBalance = false,
+}: {
   wallet: Wallet;
   buttonClass: string;
   showBalance?: boolean;
@@ -116,7 +148,9 @@ export function WalletDetails({ wallet, buttonClass, showBalance = false }: {
     return (
       <>
         <p role="alert">Dompet Solana belum bisa disiapkan.</p>
-        <button className={buttonClass} type="button" onClick={wallet.retry}>Coba lagi</button>
+        <button className={buttonClass} type="button" onClick={wallet.retry}>
+          Coba lagi
+        </button>
       </>
     );
   }
@@ -124,7 +158,9 @@ export function WalletDetails({ wallet, buttonClass, showBalance = false }: {
     <>
       <dl>
         <dt className="text-landing-muted">Alamat publik Solana</dt>
-        <dd className="mt-1! wrap-anywhere"><code>{wallet.address}</code></dd>
+        <dd className="mt-1! wrap-anywhere">
+          <code>{wallet.address}</code>
+        </dd>
       </dl>
       {showBalance && <PublicBalance key={wallet.address} address={wallet.address} />}
     </>
@@ -136,7 +172,12 @@ export function SignOutControl({ className }: { className: string }) {
   if (session.status !== "signed-in") return null;
   return (
     <>
-      <button className={className} type="button" onClick={session.logout} disabled={session.pending}>
+      <button
+        className={className}
+        type="button"
+        onClick={session.logout}
+        disabled={session.pending}
+      >
         {session.pending ? "Keluar…" : "Keluar"}
       </button>
       {session.failed && <p role="alert">Sesi belum bisa diakhiri. Coba lagi.</p>}

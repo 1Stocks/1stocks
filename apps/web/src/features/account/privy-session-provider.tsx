@@ -1,6 +1,13 @@
 "use client";
 
-import { PrivyProvider, useLogin, useModalStatus, usePrivy, type PrivyClientConfig, type User } from "@privy-io/react-auth";
+import {
+  PrivyProvider,
+  useLogin,
+  useModalStatus,
+  usePrivy,
+  type PrivyClientConfig,
+  type User,
+} from "@privy-io/react-auth";
 import { useCreateWallet, useWallets } from "@privy-io/react-auth/solana";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -31,7 +38,8 @@ const clientId = process.env.NEXT_PUBLIC_PRIVY_CLIENT_ID?.trim() || undefined;
 function getOriginStatus() {
   const { protocol, hostname } = window.location;
   return protocol === "https:" || hostname === "localhost" || hostname === "127.0.0.1"
-    ? "ready" : "misconfigured";
+    ? "ready"
+    : "misconfigured";
 }
 
 const subscribeOrigin = () => () => {};
@@ -39,12 +47,16 @@ const getServerOriginStatus = () => "loading" as const;
 
 export function PrivySessionProvider({ children }: { children: ReactNode }) {
   const origin = useSyncExternalStore<"loading" | "ready" | "misconfigured">(
-    subscribeOrigin, getOriginStatus, getServerOriginStatus,
+    subscribeOrigin,
+    getOriginStatus,
+    getServerOriginStatus,
   );
   if (!appId) return children;
   const status = isPrivyAppIdValid(appId) ? origin : "misconfigured";
   if (status !== "ready") {
-    return <WalletSessionContext.Provider value={{ status }}>{children}</WalletSessionContext.Provider>;
+    return (
+      <WalletSessionContext.Provider value={{ status }}>{children}</WalletSessionContext.Provider>
+    );
   }
 
   return (
@@ -92,10 +104,14 @@ function SessionBridge({ children }: { children: ReactNode }) {
 
   if (sessionReady && authenticated && user) {
     return (
-      <AuthenticatedSession key={user.id} user={user} logout={async () => {
-        await logout();
-      setLoginFailed(false);
-      }}>
+      <AuthenticatedSession
+        key={user.id}
+        user={user}
+        logout={async () => {
+          await logout();
+          setLoginFailed(false);
+        }}
+      >
         {children}
       </AuthenticatedSession>
     );
@@ -112,7 +128,11 @@ function SessionBridge({ children }: { children: ReactNode }) {
   return <WalletSessionContext.Provider value={session}>{children}</WalletSessionContext.Provider>;
 }
 
-function AuthenticatedSession({ user, logout, children }: {
+function AuthenticatedSession({
+  user,
+  logout,
+  children,
+}: {
   user: User;
   logout: () => Promise<void>;
   children: ReactNode;
@@ -161,8 +181,10 @@ function AuthenticatedSession({ user, logout, children }: {
     logout: endSession,
     pending: logoutAction === "pending",
     failed: logoutAction === "failed",
-    wallet: address ? { status: "ready", address }
-      : result || timedOut ? { status: "unavailable", retry }
+    wallet: address
+      ? { status: "ready", address }
+      : result || timedOut
+        ? { status: "unavailable", retry }
         : { status: "loading" },
   };
   return <WalletSessionContext.Provider value={session}>{children}</WalletSessionContext.Provider>;

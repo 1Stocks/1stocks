@@ -14,12 +14,7 @@ export type QuoteFee = {
   reportedUsd?: string;
 };
 
-export type QuoteErrorCode =
-  | "NO_ROUTE"
-  | "TIMEOUT"
-  | "RATE_LIMITED"
-  | "UPSTREAM_ERROR"
-  | "BUSY";
+export type QuoteErrorCode = "NO_ROUTE" | "TIMEOUT" | "RATE_LIMITED" | "UPSTREAM_ERROR" | "BUSY";
 
 type RouteAsset = { chainId: string; address: string };
 
@@ -50,7 +45,12 @@ export type StockQuoteResult =
     }
   | { status: "unavailable"; token: BuyToken; code: QuoteErrorCode };
 
-export type IssuerComparisonGap = "ELIGIBILITY_UNVERIFIED" | "EXPOSURE_UNVERIFIED" | "COST_INCOMPLETE" | "BUDGET_EXCEEDED" | "PRICE_IMPACT_EXCEEDED";
+export type IssuerComparisonGap =
+  | "ELIGIBILITY_UNVERIFIED"
+  | "EXPOSURE_UNVERIFIED"
+  | "COST_INCOMPLETE"
+  | "BUDGET_EXCEEDED"
+  | "PRICE_IMPACT_EXCEEDED";
 
 export type IssuerProfile = {
   documentUrl: string;
@@ -63,7 +63,12 @@ export type IssuerEvaluation =
   | {
       token: IssuerToken;
       status: "excluded";
-      reason: "UNSUPPORTED_SOLANA" | "JURISDICTION_RESTRICTED" | "PRODUCT_RESTRICTED" | "QUOTE_EXPIRED" | QuoteErrorCode;
+      reason:
+        | "UNSUPPORTED_SOLANA"
+        | "JURISDICTION_RESTRICTED"
+        | "PRODUCT_RESTRICTED"
+        | "QUOTE_EXPIRED"
+        | QuoteErrorCode;
     }
   | {
       token: BuyToken;
@@ -78,14 +83,29 @@ export type IssuerEvaluation =
 export type IssuerSelection = {
   candidates: IssuerEvaluation[];
   decision:
-    | { status: "recommended"; token: BuyToken; quoteId: string; route: PurchaseRoute; reason: "LOWEST_VERIFIED_EXECUTION_COST" }
+    | {
+        status: "recommended";
+        token: BuyToken;
+        quoteId: string;
+        route: PurchaseRoute;
+        reason: "LOWEST_VERIFIED_EXECUTION_COST";
+      }
     | { status: "only_quotable"; token: BuyToken; quoteId: string; reason: "ONLY_FRESH_ROUTE" }
-    | { status: "unavailable"; reason: "NO_FRESH_ROUTES" | "MISSING_COMPARISON_DATA" | "INCOMPARABLE_PRODUCTS" | "COST_TIE" | "COST_RANGES_OVERLAP" };
+    | {
+        status: "unavailable";
+        reason:
+          | "NO_FRESH_ROUTES"
+          | "MISSING_COMPARISON_DATA"
+          | "INCOMPARABLE_PRODUCTS"
+          | "COST_TIE"
+          | "COST_RANGES_OVERLAP";
+      };
 };
 
 export type QuoteNetwork = "Solana" | "Ethereum" | "BNB Smart Chain";
 
-export type FundingBasis = "solana-usdc" | "ethereum-prefunded-usdc" | "bnb-prefunded-binance-peg-usdc";
+export type FundingBasis =
+  "solana-usdc" | "ethereum-prefunded-usdc" | "bnb-prefunded-binance-peg-usdc";
 
 export type FundingBenchmark = {
   idrBudgetAtomic: string;

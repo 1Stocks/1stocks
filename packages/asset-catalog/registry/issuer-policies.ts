@@ -8,7 +8,10 @@ const policyReferences = {
 
 export function issuerJurisdictionPolicy(issuer: Issuer, jurisdiction: string) {
   return {
-    issuer, jurisdiction, scope: "third-party acquisition", verifiedAt: "2026-11-28",
+    issuer,
+    jurisdiction,
+    scope: "third-party acquisition",
+    verifiedAt: "2026-11-28",
     source: policyReferences[issuer],
     status: jurisdiction === "ID" && issuer === "bstocks" ? "RESTRICTED" : "VERIFICATION_REQUIRED",
   } as const;

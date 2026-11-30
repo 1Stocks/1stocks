@@ -1,6 +1,10 @@
 import {
-  SOLANA_MAINNET_LIFI_CHAIN_ID, tokenRegistry,
-  type BuyToken, type StockQuoteResult, type StockQuotesResponse, type QuoteErrorCode,
+  SOLANA_MAINNET_LIFI_CHAIN_ID,
+  tokenRegistry,
+  type BuyToken,
+  type StockQuoteResult,
+  type StockQuotesResponse,
+  type QuoteErrorCode,
 } from "@1stocks/shared";
 import { findSupportedStock, type SupportedSymbol } from "@1stocks/asset-catalog/supported-stocks";
 import { createMultichainQuotePreview } from "./multichain-quotes";
@@ -52,17 +56,29 @@ type Options = {
 };
 type CacheEntry = { result: StockQuoteResult; until: number };
 
-function normalizeQuote(raw: unknown, token: BuyToken, amount: string, timestamp: number): StockQuoteResult {
+function normalizeQuote(
+  raw: unknown,
+  token: BuyToken,
+  amount: string,
+  timestamp: number,
+): StockQuoteResult {
   const mint = tokenRegistry[token].solanaMainnet.mint;
   const quote = raw as LifiQuote | null;
   const action = quote?.action;
   const estimated = quote?.estimate;
-  if (typeof quote?.id !== "string" || !quote.id ||
-      action?.fromToken?.address !== IDRX.address || action.fromToken.decimals !== IDRX.decimals ||
-      action.fromToken.chainId !== SOLANA_MAINNET_LIFI_CHAIN_ID || action.fromAmount !== amount ||
-      action.toToken?.address !== mint.address || action.toToken.decimals !== mint.decimals ||
-      action.toToken.chainId !== SOLANA_MAINNET_LIFI_CHAIN_ID ||
-      !isAtomic(estimated?.toAmount) || !isAtomic(estimated.toAmountMin)) {
+  if (
+    typeof quote?.id !== "string" ||
+    !quote.id ||
+    action?.fromToken?.address !== IDRX.address ||
+    action.fromToken.decimals !== IDRX.decimals ||
+    action.fromToken.chainId !== SOLANA_MAINNET_LIFI_CHAIN_ID ||
+    action.fromAmount !== amount ||
+    action.toToken?.address !== mint.address ||
+    action.toToken.decimals !== mint.decimals ||
+    action.toToken.chainId !== SOLANA_MAINNET_LIFI_CHAIN_ID ||
+    !isAtomic(estimated?.toAmount) ||
+    !isAtomic(estimated.toAmountMin)
+  ) {
     return { status: "unavailable", token, code: "UPSTREAM_ERROR" };
   }
   const output = BigInt(estimated.toAmount);
@@ -83,7 +99,12 @@ function normalizeQuote(raw: unknown, token: BuyToken, amount: string, timestamp
     expiresAt: new Date(timestamp + QUOTE_TTL_MS).toISOString(),
     router: tool,
     route: previewRoute(token, quote.id, tool),
-    output: { symbol: token, mint: mint.address, decimals: mint.decimals, amountAtomic: estimated.toAmount },
+    output: {
+      symbol: token,
+      mint: mint.address,
+      decimals: mint.decimals,
+      amountAtomic: estimated.toAmount,
+    },
     minimumOutputAtomic: estimated.toAmountMin,
     idrxPerToken: price,
     feeCosts: feeCosts.items,
@@ -92,7 +113,14 @@ function normalizeQuote(raw: unknown, token: BuyToken, amount: string, timestamp
   };
 }
 
-export function createStockQuoteService({ symbol, fromAddress, apiKey, multichainPreview = false, fetcher = fetch, now = Date.now }: Options) {
+export function createStockQuoteService({
+  symbol,
+  fromAddress,
+  apiKey,
+  multichainPreview = false,
+  fetcher = fetch,
+  now = Date.now,
+}: Options) {
   const stock = findSupportedStock(symbol);
   if (!stock) throw new Error("unsupported-symbol");
   const quotedSymbol = stock.symbol;
@@ -113,7 +141,11 @@ export function createStockQuoteService({ symbol, fromAddress, apiKey, multichai
       fromAddress,
     });
     const signal = AbortSignal.timeout(7_000);
-    const unavailable = (code: QuoteErrorCode): StockQuoteResult => ({ status: "unavailable", token, code });
+    const unavailable = (code: QuoteErrorCode): StockQuoteResult => ({
+      status: "unavailable",
+      token,
+      code,
+    });
     try {
       const response = await fetcher(`${QUOTE_URL}?${params}`, {
         signal,
@@ -122,7 +154,10 @@ export function createStockQuoteService({ symbol, fromAddress, apiKey, multichai
       });
       if (response.status === 429) {
         const seconds = Number(response.headers.get("retry-after"));
-        rateLimit.until = Math.max(rateLimit.until, now() + 1_000 * Math.max(3, Math.min(seconds || 3, 60)));
+        rateLimit.until = Math.max(
+          rateLimit.until,
+          now() + 1_000 * Math.max(3, Math.min(seconds || 3, 60)),
+        );
         return unavailable("RATE_LIMITED");
       }
       if (!response.ok) {
@@ -144,23 +179,31 @@ export function createStockQuoteService({ symbol, fromAddress, apiKey, multichai
     cache.delete(key);
     const active = inFlight.get(key);
     if (active) return active;
-    if (rateLimit.until > now()) return Promise.resolve({ status: "unavailable", token, code: "RATE_LIMITED" });
-    if (inFlight.size >= MAX_IN_FLIGHT) return Promise.resolve({ status: "unavailable", token, code: "BUSY" });
+    if (rateLimit.until > now())
+      return Promise.resolve({ status: "unavailable", token, code: "RATE_LIMITED" });
+    if (inFlight.size >= MAX_IN_FLIGHT)
+      return Promise.resolve({ status: "unavailable", token, code: "BUSY" });
 
-    const pending = request(token, amount).then((result) => {
-      const until = result.status === "quoted" ? Date.parse(result.expiresAt) : now() + FAILURE_TTL_MS;
-      if (cache.size >= CACHE_LIMIT) {
-        const oldest = cache.keys().next();
-        if (!oldest.done) cache.delete(oldest.value);
-      }
-      cache.set(key, { result, until });
-      return result;
-    }).finally(() => inFlight.delete(key));
+    const pending = request(token, amount)
+      .then((result) => {
+        const until =
+          result.status === "quoted" ? Date.parse(result.expiresAt) : now() + FAILURE_TTL_MS;
+        if (cache.size >= CACHE_LIMIT) {
+          const oldest = cache.keys().next();
+          if (!oldest.done) cache.delete(oldest.value);
+        }
+        cache.set(key, { result, until });
+        return result;
+      })
+      .finally(() => inFlight.delete(key));
     inFlight.set(key, pending);
     return pending;
   }
 
-  async function getStockQuotes(amount: string, evidence?: IssuerEvidenceByToken): Promise<StockQuotesResponse> {
+  async function getStockQuotes(
+    amount: string,
+    evidence?: IssuerEvidenceByToken,
+  ): Promise<StockQuotesResponse> {
     const [evaluation, multichain] = await Promise.all([
       selectIssuer(amount, (token) => getQuote(token, amount), now, evidence, quotedSymbol),
       getMultichainPreview?.(amount),

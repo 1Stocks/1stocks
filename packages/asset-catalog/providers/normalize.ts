@@ -5,7 +5,12 @@ export type OfficialAsset = {
   assetType: "official";
   issuer: Issuer;
   symbol: string;
-  underlying: { isin: string | null; ticker: string; name: string; kind: "stock" | "etf" | "unknown" };
+  underlying: {
+    isin: string | null;
+    ticker: string;
+    name: string;
+    kind: "stock" | "etf" | "unknown";
+  };
   deployments: { chain: string; address: string; standard: string }[];
   source: string;
   halted?: boolean;
@@ -31,8 +36,10 @@ export function parseCsv(text: string) {
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (c === '"') {
-      if (quoted && text[i + 1] === '"') { value += '"'; i++; }
-      else quoted = !quoted;
+      if (quoted && text[i + 1] === '"') {
+        value += '"';
+        i++;
+      } else quoted = !quoted;
     } else if (!quoted && (c === "," || c === "\n")) {
       rows.at(-1)!.push(value.replace(/\r$/, ""));
       value = "";
@@ -42,7 +49,7 @@ export function parseCsv(text: string) {
   if (quoted) throw new Error("CSV quotation is incomplete");
   rows.at(-1)!.push(value.replace(/\r$/, ""));
   const [header, ...data] = rows;
-  return data.filter(row => row.length === header.length).map(row =>
-    Object.fromEntries(header.map((key, index) => [key, row[index]])),
-  );
+  return data
+    .filter((row) => row.length === header.length)
+    .map((row) => Object.fromEntries(header.map((key, index) => [key, row[index]])));
 }

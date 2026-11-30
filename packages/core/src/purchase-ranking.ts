@@ -9,7 +9,12 @@ export type PurchaseOffer = {
   budget: { unit: string; amountAtomic: string };
   economics: {
     totalCostAtomic: string;
-    issuerExposure: { instrument: string; equivalenceGroup: string; numerator: string; denominator: string };
+    issuerExposure: {
+      instrument: string;
+      equivalenceGroup: string;
+      numerator: string;
+      denominator: string;
+    };
     outputAtomic: string;
     minimumAtomic: string;
     outputDecimals: number;
@@ -31,13 +36,35 @@ function costsPerShare(offer: PurchaseOffer) {
   const { economics, budget } = offer;
   if (!economics || !budget.unit || !positive(budget.amountAtomic)) return null;
 
-  const { totalCostAtomic, outputAtomic, minimumAtomic, outputDecimals, issuerExposure,
-    priceImpactBps, maxPriceImpactBps } = economics;
-  if (![totalCostAtomic, outputAtomic, minimumAtomic, issuerExposure.numerator, issuerExposure.denominator].every(positive) ||
-      !issuerExposure.instrument || !issuerExposure.equivalenceGroup.trim() ||
-      !Number.isInteger(outputDecimals) || outputDecimals < 0 || outputDecimals > 255 ||
-      !Number.isInteger(priceImpactBps) || !Number.isInteger(maxPriceImpactBps) ||
-      priceImpactBps < 0 || maxPriceImpactBps > 10_000 || priceImpactBps > maxPriceImpactBps) return null;
+  const {
+    totalCostAtomic,
+    outputAtomic,
+    minimumAtomic,
+    outputDecimals,
+    issuerExposure,
+    priceImpactBps,
+    maxPriceImpactBps,
+  } = economics;
+  if (
+    ![
+      totalCostAtomic,
+      outputAtomic,
+      minimumAtomic,
+      issuerExposure.numerator,
+      issuerExposure.denominator,
+    ].every(positive) ||
+    !issuerExposure.instrument ||
+    !issuerExposure.equivalenceGroup.trim() ||
+    !Number.isInteger(outputDecimals) ||
+    outputDecimals < 0 ||
+    outputDecimals > 255 ||
+    !Number.isInteger(priceImpactBps) ||
+    !Number.isInteger(maxPriceImpactBps) ||
+    priceImpactBps < 0 ||
+    maxPriceImpactBps > 10_000 ||
+    priceImpactBps > maxPriceImpactBps
+  )
+    return null;
 
   const total = BigInt(totalCostAtomic);
   const output = BigInt(outputAtomic);
@@ -60,17 +87,22 @@ export function formatIdrx(ratio: Ratio) {
 }
 
 export function rankPurchaseOffers(offers: readonly PurchaseOffer[]) {
-  const eligible = offers.filter(offer => offer.eligibility === "ELIGIBLE");
+  const eligible = offers.filter((offer) => offer.eligibility === "ELIGIBLE");
   const costs = eligible.map(costsPerShare);
-  if (!eligible.length || costs.some(entry => entry === null)) {
+  if (!eligible.length || costs.some((entry) => entry === null)) {
     return { status: "unavailable", reason: "MISSING_COMPARISON_DATA", compared: [] } as const;
   }
-  const compared = costs.flatMap(entry => entry ? [entry] : []);
+  const compared = costs.flatMap((entry) => (entry ? [entry] : []));
   const first = compared[0];
-  if (!compared.every(({ offer, exposure }) =>
-    offer.budget.unit === first.offer.budget.unit && offer.budget.amountAtomic === first.offer.budget.amountAtomic &&
-    exposure.instrument === first.exposure.instrument && exposure.equivalenceGroup === first.exposure.equivalenceGroup
-  )) {
+  if (
+    !compared.every(
+      ({ offer, exposure }) =>
+        offer.budget.unit === first.offer.budget.unit &&
+        offer.budget.amountAtomic === first.offer.budget.amountAtomic &&
+        exposure.instrument === first.exposure.instrument &&
+        exposure.equivalenceGroup === first.exposure.equivalenceGroup,
+    )
+  ) {
     return { status: "unavailable", reason: "INCOMPARABLE_PRODUCTS", compared: [] } as const;
   }
 

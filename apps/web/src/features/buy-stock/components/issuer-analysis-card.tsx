@@ -45,7 +45,9 @@ const time = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", timeSt
 
 export function IssuerAnalysis({ amount }: { amount: string }) {
   const session = useWalletSession();
-  const [state, setState] = useState<"idle" | "loading" | "error" | "session-expired" | "rate-limited" | Analysis>("idle");
+  const [state, setState] = useState<
+    "idle" | "loading" | "error" | "session-expired" | "rate-limited" | Analysis
+  >("idle");
 
   async function load() {
     if (session.status !== "signed-in") return;
@@ -77,9 +79,15 @@ export function IssuerAnalysis({ amount }: { amount: string }) {
   }
 
   return (
-    <section className="grid justify-items-start gap-3 rounded-xl border border-solid border-landing-border bg-landing-card p-4" aria-label="Analisis AI">
+    <section
+      className="grid justify-items-start gap-3 rounded-xl border border-solid border-landing-border bg-landing-card p-4"
+      aria-label="Analisis AI"
+    >
       <h2>Analisis AI penerbit</h2>
-      <p className="text-sm text-landing-muted">Penjelasan model berdasarkan kuotasi dan dokumen penerbit. Keputusan kelayakan tetap mengikuti pemeriksaan di atas.</p>
+      <p className="text-sm text-landing-muted">
+        Penjelasan model berdasarkan kuotasi dan dokumen penerbit. Keputusan kelayakan tetap
+        mengikuti pemeriksaan di atas.
+      </p>
       {typeof state === "object" && (
         <>
           <ul className="m-0 grid gap-3 pl-5 text-sm">
@@ -88,31 +96,79 @@ export function IssuerAnalysis({ amount }: { amount: string }) {
                 {point.text}
                 <span className="mt-1 block text-xs text-landing-muted">
                   {point.evidence.map((id, i) => (
-                    <span key={`${id}-${i}`}>{i > 0 && " · "}
+                    <span key={`${id}-${i}`}>
+                      {i > 0 && " · "}
                       {documents[id] ? (
-                        <a href={documents[id]} target="_blank" rel="noreferrer" className="text-landing-accent underline!">{evidenceLabel(id)}</a>
+                        <a
+                          href={documents[id]}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-landing-accent underline!"
+                        >
+                          {evidenceLabel(id)}
+                        </a>
                       ) : id.startsWith("catalog-") && sources[id] ? (
-                        <Link href={`/markets/${findSupportedStock("AAPL")?.catalogId}`} className="text-landing-accent underline!">{evidenceLabel(id)}</Link>
-                      ) : evidenceLabel(id)}
+                        <Link
+                          href={`/markets/${findSupportedStock("AAPL")?.catalogId}`}
+                          className="text-landing-accent underline!"
+                        >
+                          {evidenceLabel(id)}
+                        </Link>
+                      ) : (
+                        evidenceLabel(id)
+                      )}
                     </span>
                   ))}
                 </span>
               </li>
             ))}
           </ul>
-          <p className="text-xs text-landing-muted">OpenAI {state.model} · {state.freshness.map(quote => `${evidenceLabel(quote.id)} ${time.format(new Date(quote.fetchedAt))} WIB (berlaku hingga ${time.format(new Date(quote.expiresAt))} WIB)`).join(" · ")}. Penjelasan ini tidak menjadi dasar nasihat investasi.</p>
+          <p className="text-xs text-landing-muted">
+            OpenAI {state.model} ·{" "}
+            {state.freshness
+              .map(
+                (quote) =>
+                  `${evidenceLabel(quote.id)} ${time.format(new Date(quote.fetchedAt))} WIB (berlaku hingga ${time.format(new Date(quote.expiresAt))} WIB)`,
+              )
+              .join(" · ")}
+            . Penjelasan ini tidak menjadi dasar nasihat investasi.
+          </p>
         </>
       )}
-      {state === "error" && <p role="alert" className="text-sm">Analisis AI belum tersedia. Kamu tetap bisa membandingkan kuotasi.</p>}
-      {state === "session-expired" && <p role="alert" className="text-sm">Sesi masuk perlu diperbarui. Masuk ulang dengan Google untuk memakai analisis AI.</p>}
-      {state === "rate-limited" && <p role="status" className="text-sm">Batas analisis tercapai. Coba lagi sebentar.</p>}
+      {state === "error" && (
+        <p role="alert" className="text-sm">
+          Analisis AI belum tersedia. Kamu tetap bisa membandingkan kuotasi.
+        </p>
+      )}
+      {state === "session-expired" && (
+        <p role="alert" className="text-sm">
+          Sesi masuk perlu diperbarui. Masuk ulang dengan Google untuk memakai analisis AI.
+        </p>
+      )}
+      {state === "rate-limited" && (
+        <p role="status" className="text-sm">
+          Batas analisis tercapai. Coba lagi sebentar.
+        </p>
+      )}
       {session.status !== "signed-in" ? (
         <Alert variant="info" role="status">
-          <AlertDescription>Analisis AI tersedia setelah masuk dengan Google. Kuotasi tetap bisa dibandingkan dalam mode tamu.</AlertDescription>
+          <AlertDescription>
+            Analisis AI tersedia setelah masuk dengan Google. Kuotasi tetap bisa dibandingkan dalam
+            mode tamu.
+          </AlertDescription>
         </Alert>
       ) : (
-        <button type="button" disabled={state === "loading"} onClick={load} className="rounded-lg border border-solid border-landing-border bg-landing-badge px-3 py-2 text-sm text-landing-accent!">
-          {state === "loading" ? "Meminta analisis…" : typeof state === "object" ? "Perbarui analisis" : "Minta analisis AI"}
+        <button
+          type="button"
+          disabled={state === "loading"}
+          onClick={load}
+          className="rounded-lg border border-solid border-landing-border bg-landing-badge px-3 py-2 text-sm text-landing-accent!"
+        >
+          {state === "loading"
+            ? "Meminta analisis…"
+            : typeof state === "object"
+              ? "Perbarui analisis"
+              : "Minta analisis AI"}
         </button>
       )}
     </section>

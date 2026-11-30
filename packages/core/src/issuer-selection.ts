@@ -1,11 +1,27 @@
 import {
-  quotedStock, tokenRegistry, type BuyToken, type IssuerEvaluation, type IssuerSelection,
-  type IssuerToken, type StockQuoteResult, type IssuerComparisonGap, type PurchaseRoute,
+  quotedStock,
+  tokenRegistry,
+  type BuyToken,
+  type IssuerEvaluation,
+  type IssuerSelection,
+  type IssuerToken,
+  type StockQuoteResult,
+  type IssuerComparisonGap,
+  type PurchaseRoute,
 } from "@1stocks/shared";
 import { catalog } from "@1stocks/asset-catalog/catalog";
 import { findSupportedStock, type SupportedSymbol } from "@1stocks/asset-catalog/supported-stocks";
-import { catalogDeploymentId, SOLANA_MAINNET, SOLANA_MAINNET_CHAIN_ID } from "@1stocks/asset-catalog/networks";
-import { eligibilityRouteKey, evaluatePurchaseEligibility, type EligibilityContext, type EligibilityEvidence } from "./purchase-eligibility";
+import {
+  catalogDeploymentId,
+  SOLANA_MAINNET,
+  SOLANA_MAINNET_CHAIN_ID,
+} from "@1stocks/asset-catalog/networks";
+import {
+  eligibilityRouteKey,
+  evaluatePurchaseEligibility,
+  type EligibilityContext,
+  type EligibilityEvidence,
+} from "./purchase-eligibility";
 import { formatIdrx, rankPurchaseOffers, type PurchaseOffer } from "./purchase-ranking";
 
 type Quoted = Extract<StockQuoteResult, { status: "quoted" }>;
@@ -38,49 +54,80 @@ const idrx = tokenRegistry.IDRX.solanaMainnet.mint;
 function productsFor(symbol: SupportedSymbol) {
   const stock = findSupportedStock(symbol);
   if (!stock || stock.symbol !== quotedStock.ticker) return [];
-  return catalog.find(asset => asset.id === stock.catalogId)?.products ?? [];
+  return catalog.find((asset) => asset.id === stock.catalogId)?.products ?? [];
 }
 
 function productFor(token: IssuerToken, symbol: SupportedSymbol) {
-  return productsFor(symbol).find(product => product.issuer === issuerNames[token] && product.symbol === token);
+  return productsFor(symbol).find(
+    (product) => product.issuer === issuerNames[token] && product.symbol === token,
+  );
 }
 
 export function previewRoute(token: BuyToken, id: string, tool: string | null): PurchaseRoute {
   return {
-    id, issuer: issuerNames[token], provider: "LI.FI", tool,
+    id,
+    issuer: issuerNames[token],
+    provider: "LI.FI",
+    tool,
     funding: { chainId: SOLANA_MAINNET_CHAIN_ID, address: idrx.address },
-    deployment: { chainId: SOLANA_MAINNET_CHAIN_ID, address: tokenRegistry[token].solanaMainnet.mint.address },
+    deployment: {
+      chainId: SOLANA_MAINNET_CHAIN_ID,
+      address: tokenRegistry[token].solanaMainnet.mint.address,
+    },
   };
 }
 
 function supportsQuotePreview(token: IssuerToken, symbol: SupportedSymbol): token is BuyToken {
   const registry = tokenRegistry[token];
-  return registry.supportsQuotePreview && registry.solanaMainnet.status === "verified" &&
-    productFor(token, symbol)?.deployments.some(deployment =>
-      deployment.chain === SOLANA_MAINNET && deployment.address === registry.solanaMainnet.mint?.address
-    ) === true;
+  return (
+    registry.supportsQuotePreview &&
+    registry.solanaMainnet.status === "verified" &&
+    productFor(token, symbol)?.deployments.some(
+      (deployment) =>
+        deployment.chain === SOLANA_MAINNET &&
+        deployment.address === registry.solanaMainnet.mint?.address,
+    ) === true
+  );
 }
 
-function contextFor(token: IssuerToken, symbol: SupportedSymbol, evidence?: IssuerEvidence, route?: PurchaseRoute): EligibilityContext {
+function contextFor(
+  token: IssuerToken,
+  symbol: SupportedSymbol,
+  evidence?: IssuerEvidence,
+  route?: PurchaseRoute,
+): EligibilityContext {
   const registry = tokenRegistry[token].solanaMainnet;
-  const deployment = productFor(token, symbol)?.deployments.find(item =>
-    registry.status === "verified" ? item.chain === SOLANA_MAINNET && item.address === registry.mint.address : true
+  const deployment = productFor(token, symbol)?.deployments.find((item) =>
+    registry.status === "verified"
+      ? item.chain === SOLANA_MAINNET && item.address === registry.mint.address
+      : true,
   );
   return {
-    issuer: issuerNames[token], jurisdiction: "ID",
+    issuer: issuerNames[token],
+    jurisdiction: "ID",
     deploymentId: deployment ? catalogDeploymentId(deployment.chain, deployment.address) : "",
     investor: evidence?.investor,
     routeKey: route && eligibilityRouteKey(route),
   };
 }
 
-function verifiedExposure(context: EligibilityContext, evidence: IssuerEvidence | undefined, now: number) {
+function verifiedExposure(
+  context: EligibilityContext,
+  evidence: IssuerEvidence | undefined,
+  now: number,
+) {
   const exposure = evidence?.exposure;
-  if (!exposure || !(exposure.expiresAt > now) || exposure.underlying !== quotedStock.ticker ||
-      exposure.deploymentId !== context.deploymentId || !exposure.equivalenceGroup.trim() ||
-      URL.parse(exposure.source)?.protocol !== "https:" ||
-      !/^[1-9]\d{0,29}$/.test(exposure.sharesNumerator) ||
-      !/^[1-9]\d{0,29}$/.test(exposure.sharesDenominator)) return null;
+  if (
+    !exposure ||
+    !(exposure.expiresAt > now) ||
+    exposure.underlying !== quotedStock.ticker ||
+    exposure.deploymentId !== context.deploymentId ||
+    !exposure.equivalenceGroup.trim() ||
+    URL.parse(exposure.source)?.protocol !== "https:" ||
+    !/^[1-9]\d{0,29}$/.test(exposure.sharesNumerator) ||
+    !/^[1-9]\d{0,29}$/.test(exposure.sharesDenominator)
+  )
+    return null;
   return exposure;
 }
 
@@ -90,7 +137,12 @@ function totalIdrxCost(input: string, quote: Quoted) {
   for (const fee of [...quote.feeCosts, ...quote.gasCosts]) {
     const value = BigInt(fee.amount.amountAtomic);
     if (value === 0n || fee.included === true) continue;
-    if (fee.included !== false || fee.amount.mint !== idrx.address || fee.amount.decimals !== idrx.decimals) return null;
+    if (
+      fee.included !== false ||
+      fee.amount.mint !== idrx.address ||
+      fee.amount.decimals !== idrx.decimals
+    )
+      return null;
     total += value;
   }
   return total;
@@ -107,11 +159,18 @@ export async function selectIssuer(
   if (!stock || stock.symbol !== quotedStock.ticker) throw new Error("unsupported-symbol");
   const beforeFetch = now();
   const requested: BuyToken[] = [];
-  const excluded = new Map<IssuerToken, Extract<IssuerEvaluation, { status: "excluded" }>["reason"]>();
+  const excluded = new Map<
+    IssuerToken,
+    Extract<IssuerEvaluation, { status: "excluded" }>["reason"]
+  >();
 
   for (const token of quotedStock.issuerTokens) {
     const attestation = token === "AAPLB" ? undefined : evidence[token];
-    const eligibility = evaluatePurchaseEligibility(contextFor(token, symbol, attestation), beforeFetch, attestation?.eligibility);
+    const eligibility = evaluatePurchaseEligibility(
+      contextFor(token, symbol, attestation),
+      beforeFetch,
+      attestation?.eligibility,
+    );
     if (eligibility.reason === "ISSUER_RESTRICTS_INDONESIA") {
       excluded.set(token, "JURISDICTION_RESTRICTED");
     } else if (eligibility.status === "RESTRICTED" || productFor(token, symbol)?.halted) {
@@ -134,7 +193,7 @@ export async function selectIssuer(
       candidates.push({ token, status: "excluded", reason: reason ?? "UPSTREAM_ERROR" });
       continue;
     }
-    const quote = quotes.find(item => item.token === token);
+    const quote = quotes.find((item) => item.token === token);
     if (!quote || quote.status === "unavailable") {
       candidates.push({ token, status: "excluded", reason: quote?.code ?? "UPSTREAM_ERROR" });
       continue;
@@ -155,7 +214,10 @@ export async function selectIssuer(
 
     const exposure = verifiedExposure(context, attestation, current);
     const quoteCosts = attestation?.quoteCosts;
-    const verifiedCosts = quoteCosts && quoteCosts.routeKey === context.routeKey && quoteCosts.expiresAt > current ? quoteCosts : null;
+    const verifiedCosts =
+      quoteCosts && quoteCosts.routeKey === context.routeKey && quoteCosts.expiresAt > current
+        ? quoteCosts
+        : null;
     const cost = verifiedCosts ? totalIdrxCost(amount, quote) : null;
     const output = BigInt(quote.output.amountAtomic);
     const minimum = BigInt(quote.minimumOutputAtomic);
@@ -168,45 +230,98 @@ export async function selectIssuer(
       gaps.push("PRICE_IMPACT_EXCEEDED");
     }
     candidates.push({
-      token, status: "quotable", quoteId: quote.quoteId, gaps,
+      token,
+      status: "quotable",
+      quoteId: quote.quoteId,
+      gaps,
       productEligibility: eligibility.status === "ELIGIBLE" ? "verified" : "unverified",
-      receiveBufferBps: Number((output - minimum) * 10_000n / output),
+      receiveBufferBps: Number(((output - minimum) * 10_000n) / output),
     });
     offers.push({
-      route, eligibility: eligibility.status, budget: { unit: "IDRX", amountAtomic: amount },
-      economics: exposure && verifiedCosts && cost !== null ? {
-        totalCostAtomic: cost.toString(),
-        outputAtomic: quote.output.amountAtomic, minimumAtomic: quote.minimumOutputAtomic, outputDecimals: quote.output.decimals,
-        priceImpactBps: verifiedCosts.priceImpactBps, maxPriceImpactBps: verifiedCosts.maxPriceImpactBps,
-        issuerExposure: { instrument: stock.isin, equivalenceGroup: exposure.equivalenceGroup,
-          numerator: exposure.sharesNumerator, denominator: exposure.sharesDenominator },
-      } : null,
+      route,
+      eligibility: eligibility.status,
+      budget: { unit: "IDRX", amountAtomic: amount },
+      economics:
+        exposure && verifiedCosts && cost !== null
+          ? {
+              totalCostAtomic: cost.toString(),
+              outputAtomic: quote.output.amountAtomic,
+              minimumAtomic: quote.minimumOutputAtomic,
+              outputDecimals: quote.output.decimals,
+              priceImpactBps: verifiedCosts.priceImpactBps,
+              maxPriceImpactBps: verifiedCosts.maxPriceImpactBps,
+              issuerExposure: {
+                instrument: stock.isin,
+                equivalenceGroup: exposure.equivalenceGroup,
+                numerator: exposure.sharesNumerator,
+                denominator: exposure.sharesDenominator,
+              },
+            }
+          : null,
     });
   }
 
-  const quotable = candidates.filter((candidate): candidate is Quotable => candidate.status === "quotable");
-  const shownQuotes = quotes.filter(quote => !candidates.some(candidate =>
-    candidate.token === quote.token && candidate.status === "excluded" && candidate.reason === "PRODUCT_RESTRICTED"
-  ));
-  const unavailable = (reason: Extract<IssuerSelection["decision"], { status: "unavailable" }>["reason"]) =>
-    ({ quotes: shownQuotes, selection: { candidates, decision: { status: "unavailable", reason } } }) as const;
+  const quotable = candidates.filter(
+    (candidate): candidate is Quotable => candidate.status === "quotable",
+  );
+  const shownQuotes = quotes.filter(
+    (quote) =>
+      !candidates.some(
+        (candidate) =>
+          candidate.token === quote.token &&
+          candidate.status === "excluded" &&
+          candidate.reason === "PRODUCT_RESTRICTED",
+      ),
+  );
+  const unavailable = (
+    reason: Extract<IssuerSelection["decision"], { status: "unavailable" }>["reason"],
+  ) =>
+    ({
+      quotes: shownQuotes,
+      selection: { candidates, decision: { status: "unavailable", reason } },
+    }) as const;
   if (quotable.length === 0) return unavailable("NO_FRESH_ROUTES");
   if (quotable.length === 1) {
     const [{ token, quoteId }] = quotable;
-    return { quotes: shownQuotes, selection: { candidates, decision: { status: "only_quotable", token, quoteId, reason: "ONLY_FRESH_ROUTE" } } };
+    return {
+      quotes: shownQuotes,
+      selection: {
+        candidates,
+        decision: { status: "only_quotable", token, quoteId, reason: "ONLY_FRESH_ROUTE" },
+      },
+    };
   }
 
   const ranking = rankPurchaseOffers(offers);
   for (const { offer, estimated, atMinimum } of ranking.compared) {
-    const candidate = quotable.find(entry => entry.quoteId === offer.route.id && issuerNames[entry.token] === offer.route.issuer);
-    if (candidate) candidate.costPerShare = { estimated: formatIdrx(estimated), atMinimumReceived: formatIdrx(atMinimum) };
+    const candidate = quotable.find(
+      (entry) =>
+        entry.quoteId === offer.route.id && issuerNames[entry.token] === offer.route.issuer,
+    );
+    if (candidate)
+      candidate.costPerShare = {
+        estimated: formatIdrx(estimated),
+        atMinimumReceived: formatIdrx(atMinimum),
+      };
   }
   if (ranking.status === "unavailable") return unavailable(ranking.reason);
-  const winner = quotable.find(candidate =>
-    candidate.quoteId === ranking.winner.id && issuerNames[candidate.token] === ranking.winner.issuer);
+  const winner = quotable.find(
+    (candidate) =>
+      candidate.quoteId === ranking.winner.id &&
+      issuerNames[candidate.token] === ranking.winner.issuer,
+  );
   if (!winner) return unavailable("MISSING_COMPARISON_DATA");
   return {
-    quotes: shownQuotes, selection: { candidates, decision: { status: "recommended", token: winner.token,
-      quoteId: winner.quoteId, route: ranking.winner, reason: "LOWEST_VERIFIED_EXECUTION_COST" } },
+    quotes: shownQuotes,
+    selection: {
+      candidates,
+      decision: {
+        status: "recommended",
+        token: winner.token,
+        quoteId: winner.quoteId,
+        route: ranking.winner,
+        reason: "LOWEST_VERIFIED_EXECUTION_COST",
+      },
+    },
   };
 }
