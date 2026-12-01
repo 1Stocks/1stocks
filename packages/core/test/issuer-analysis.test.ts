@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { AppleQuotesResponse } from "@1stocks/shared";
-import { applePreviewRoute } from "../src/issuer-selection";
+import type { StockQuotesResponse } from "@1stocks/shared";
+import { previewRoute } from "../src/issuer-selection";
 import { explainIssuers, parseExplanation } from "../src/issuer-analysis";
 
-function sample(expiresAt: string): AppleQuotesResponse {
+function sample(expiresAt: string): StockQuotesResponse {
   return {
     source: "LI.FI", cluster: "solana-mainnet", mode: "quote-only",
     input: { symbol: "IDRX", mint: "unused", amountAtomic: "100000", decimals: 2 },
     quotes: [{
       status: "quoted", token: "AAPLx", quoteId: "test",
       fetchedAt: new Date().toISOString(), expiresAt, router: null,
-      route: applePreviewRoute("AAPLx", "test", null),
+      route: previewRoute("AAPLx", "test", null),
       output: { symbol: "AAPLx", mint: "unused", amountAtomic: "11", decimals: 8 },
       minimumOutputAtomic: "10", idrxPerToken: "0", feeCosts: [], gasCosts: [],
     }],

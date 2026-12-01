@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatAtomic, isCurrentQuote, readRupiah, type QuotedApple } from "../app/saham/apple/quote-display";
+import { formatAtomic, isCurrentQuote, readRupiah, type QuotedToken } from "../app/saham/apple/quote-display";
 
 test("rupiah input accepts whole numbers and standard Indonesian grouping only", () => {
   assert.equal(readRupiah("100000"), "100000");
@@ -21,7 +21,7 @@ test("quote amounts preserve atomic precision across token decimals", () => {
 
 test("quote is no longer current at the expiry boundary", () => {
   const expiresAt = "2026-11-27T12:30:00.000Z";
-  const quote: Pick<QuotedApple, "expiresAt"> = { expiresAt };
+  const quote: Pick<QuotedToken, "expiresAt"> = { expiresAt };
   const cutoff = Date.parse(expiresAt);
   assert.equal(isCurrentQuote(quote, cutoff - 1), true);
   assert.equal(isCurrentQuote(quote, cutoff), false);

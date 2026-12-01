@@ -1,4 +1,4 @@
-import type { AppleBuyToken, AppleIssuerToken, TokenSymbol } from "./tokens";
+import type { BuyToken, IssuerToken, TokenSymbol } from "./tokens";
 
 export type QuoteAmount<Symbol extends string = TokenSymbol> = {
   symbol: Symbol;
@@ -32,23 +32,23 @@ export type PurchaseRoute = {
   tool: string | null;
 };
 
-export type AppleQuoteResult =
+export type StockQuoteResult =
   | {
       status: "quoted";
-      token: AppleBuyToken;
+      token: BuyToken;
       quoteId: string;
       fetchedAt: string;
       expiresAt: string;
       router: string | null;
       route?: PurchaseRoute;
-      output: QuoteAmount<AppleBuyToken>;
+      output: QuoteAmount<BuyToken>;
       minimumOutputAtomic: string;
       idrxPerToken: string;
       feeCosts: QuoteFee[];
       gasCosts: QuoteFee[];
       costData?: "reported" | "partial";
     }
-  | { status: "unavailable"; token: AppleBuyToken; code: QuoteErrorCode };
+  | { status: "unavailable"; token: BuyToken; code: QuoteErrorCode };
 
 export type IssuerComparisonGap = "ELIGIBILITY_UNVERIFIED" | "EXPOSURE_UNVERIFIED" | "COST_INCOMPLETE" | "BUDGET_EXCEEDED" | "PRICE_IMPACT_EXCEEDED";
 
@@ -59,14 +59,14 @@ export type IssuerProfile = {
   restriction: string;
 };
 
-export type AppleIssuerEvaluation =
+export type IssuerEvaluation =
   | {
-      token: AppleIssuerToken;
+      token: IssuerToken;
       status: "excluded";
       reason: "UNSUPPORTED_SOLANA" | "JURISDICTION_RESTRICTED" | "PRODUCT_RESTRICTED" | "QUOTE_EXPIRED" | QuoteErrorCode;
     }
   | {
-      token: AppleBuyToken;
+      token: BuyToken;
       status: "quotable";
       quoteId: string;
       productEligibility: "verified" | "unverified";
@@ -75,19 +75,19 @@ export type AppleIssuerEvaluation =
       costPerShare?: { estimated: string; atMinimumReceived: string };
     };
 
-export type AppleIssuerSelection = {
-  candidates: AppleIssuerEvaluation[];
+export type IssuerSelection = {
+  candidates: IssuerEvaluation[];
   decision:
-    | { status: "recommended"; token: AppleBuyToken; quoteId: string; route: PurchaseRoute; reason: "LOWEST_VERIFIED_EXECUTION_COST" }
-    | { status: "only_quotable"; token: AppleBuyToken; quoteId: string; reason: "ONLY_FRESH_ROUTE" }
+    | { status: "recommended"; token: BuyToken; quoteId: string; route: PurchaseRoute; reason: "LOWEST_VERIFIED_EXECUTION_COST" }
+    | { status: "only_quotable"; token: BuyToken; quoteId: string; reason: "ONLY_FRESH_ROUTE" }
     | { status: "unavailable"; reason: "NO_FRESH_ROUTES" | "MISSING_COMPARISON_DATA" | "INCOMPARABLE_PRODUCTS" | "COST_TIE" | "COST_RANGES_OVERLAP" };
 };
 
-export type AppleQuoteNetwork = "Solana" | "Ethereum" | "BNB Smart Chain";
+export type QuoteNetwork = "Solana" | "Ethereum" | "BNB Smart Chain";
 
-export type AppleFundingBasis = "solana-usdc" | "ethereum-prefunded-usdc" | "bnb-prefunded-binance-peg-usdc";
+export type FundingBasis = "solana-usdc" | "ethereum-prefunded-usdc" | "bnb-prefunded-binance-peg-usdc";
 
-export type AppleFundingBenchmark = {
+export type FundingBenchmark = {
   idrBudgetAtomic: string;
   conversion: "LI.FI IDRX to USDC on Solana";
   minimumUsdcAtomic: string;
@@ -97,7 +97,7 @@ export type AppleFundingBenchmark = {
   expiresAt: string;
 };
 
-export type AppleShareExposure = {
+export type ShareExposure = {
   estimateAtomic: string;
   minimumAtomic: string;
   decimals: number;
@@ -106,22 +106,22 @@ export type AppleShareExposure = {
   basis: "raw-times-issuer-multiplier" | "evm-equity-adjusted";
 };
 
-export type AppleMultichainOffer = { token: AppleBuyToken; network: AppleQuoteNetwork } & (
+export type MultichainOffer = { token: BuyToken; network: QuoteNetwork } & (
   | { status: "unavailable"; code: QuoteErrorCode }
   | {
       status: "quoted";
       route: PurchaseRoute;
       funding: QuoteAmount<"USDC">;
-      fundingBasis: AppleFundingBasis;
+      fundingBasis: FundingBasis;
       walletRequirements: {
         balance: "hypothetical";
-        sourceWallet: AppleQuoteNetwork;
-        destinationWallet: AppleQuoteNetwork;
+        sourceWallet: QuoteNetwork;
+        destinationWallet: QuoteNetwork;
         sourceGasAsset: "SOL" | "ETH" | "BNB";
         destinationGas: "same-chain" | "unverified";
       };
-      shareExposure: AppleShareExposure | null;
-      output: QuoteAmount<AppleBuyToken>;
+      shareExposure: ShareExposure | null;
+      output: QuoteAmount<BuyToken>;
       minimumOutputAtomic: string;
       feeCosts: QuoteFee[];
       gasCosts: QuoteFee[];
@@ -131,20 +131,20 @@ export type AppleMultichainOffer = { token: AppleBuyToken; network: AppleQuoteNe
     }
 );
 
-export type AppleMultichainPreview = {
+export type MultichainPreview = {
   mode: "indicative";
   productionEligibility: "UNKNOWN";
-  benchmark: AppleFundingBenchmark | null;
+  benchmark: FundingBenchmark | null;
   financialComparison: "ABSTAIN";
-  offers: AppleMultichainOffer[];
+  offers: MultichainOffer[];
 };
 
-export type AppleQuotesResponse = {
+export type StockQuotesResponse = {
   source: "LI.FI";
   cluster: "solana-mainnet";
   mode: "quote-only";
   input: QuoteAmount<"IDRX">;
-  quotes: AppleQuoteResult[];
-  selection: AppleIssuerSelection;
-  multichain?: AppleMultichainPreview;
+  quotes: StockQuoteResult[];
+  selection: IssuerSelection;
+  multichain?: MultichainPreview;
 };

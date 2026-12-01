@@ -1,3 +1,4 @@
+import { supportedStocks } from "../registry/supported-stocks";
 import { deployment, normalizeIsin, parseCsv, type OfficialAsset } from "./normalize";
 
 export const sources = {
@@ -63,6 +64,6 @@ export async function discoverOndo(request = fetch): Promise<OfficialAsset[]> {
 // The Binance listing announcement confirms this BNB Smart Chain contract.
 export const verifiedBstocks: OfficialAsset[] = [{
   assetType: "official", issuer: "bstocks", symbol: "AAPLB", source: sources.bstocks,
-  underlying: { isin: "US0378331005", ticker: "AAPL", name: "Apple", kind: "stock" },
+  underlying: { isin: supportedStocks[0].isin, ticker: supportedStocks[0].symbol, name: "Apple", kind: "stock" },
   deployments: deployment("eip155:56", "0x431a3bee82e2ca41e49895cbece5bb0f76a89b7a", "BEP-20"),
 }];

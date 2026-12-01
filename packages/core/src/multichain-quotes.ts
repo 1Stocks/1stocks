@@ -1,11 +1,12 @@
 import {
-  SOLANA_MAINNET_LIFI_CHAIN_ID as solana, tokenRegistry, type AppleBuyToken, type AppleMultichainOffer,
-  type AppleFundingBenchmark, type AppleMultichainPreview, type AppleQuoteNetwork, type QuoteErrorCode, type QuoteFee,
+  SOLANA_MAINNET_LIFI_CHAIN_ID as solana, tokenRegistry, type BuyToken, type MultichainOffer,
+  type FundingBenchmark, type MultichainPreview, type QuoteNetwork, type QuoteErrorCode, type QuoteFee,
 } from "@1stocks/shared";
 import { catalog, catalogAvailability } from "@1stocks/asset-catalog/catalog";
+import { findSupportedStock, type SupportedSymbol } from "@1stocks/asset-catalog/supported-stocks";
 import { issuerJurisdictionPolicy } from "@1stocks/asset-catalog/issuer-policies";
 import { SOLANA_MAINNET, SOLANA_MAINNET_CHAIN_ID } from "@1stocks/asset-catalog/networks";
-import { normalizeXstocksExposure, readXstocksExposure } from "./apple-share-exposure";
+import { normalizeXstocksExposure, readXstocksExposure } from "./share-exposure";
 import { isAtomic, normalizeLifiFees } from "./lifi-quote-data";
 
 const routesUrl = "https://li.quest/v1/advanced/routes";
@@ -30,9 +31,13 @@ const targets = [
   { token: "AAPLon", issuer: "ondo", chainId: solana, ...tokenRegistry.AAPLon.solanaMainnet.mint },
   { token: "AAPLon", issuer: "ondo", chainId: 1, address: "0x14c3abf95cb9c93a8b82c1cdcb76d72cb87b2d4c", decimals: 18 },
   { token: "AAPLon", issuer: "ondo", chainId: 56, address: "0x390a684ef9cade28a7ad0dfa61ab1eb3842618c4", decimals: 18 },
-] as const satisfies readonly (RouteToken & { token: AppleBuyToken; issuer: "xstocks" | "ondo" })[];
+] as const satisfies readonly (RouteToken & { token: BuyToken; issuer: "xstocks" | "ondo" })[];
 
-const appleProducts = catalog.find(item => item.id === "us0378331005")?.products ?? [];
+function catalogProducts(symbol: SupportedSymbol) {
+  const stock = findSupportedStock(symbol);
+  if (!stock) return [];
+  return catalog.find(item => item.id === stock.catalogId)?.products ?? [];
+}
 
 type LifiToken = { address?: unknown; chainId?: unknown; decimals?: unknown };
 type LifiStep = {
@@ -107,15 +112,16 @@ function normalizeRoute(raw: LifiRoute, from: RouteToken, to: RouteToken, amount
 
 type RouteResult = { route: NonNullable<ReturnType<typeof normalizeRoute>>; fetchedAt: number } | { code: QuoteErrorCode };
 type Options = {
+  symbol?: SupportedSymbol;
   apiKey?: string;
   fetcher: typeof fetch;
   now: () => number;
   rateLimit: { until: number };
 };
 
-export function createAppleMultichainQuotePreview({ apiKey, fetcher, now, rateLimit }: Options) {
-  const cache = new Map<string, { preview: AppleMultichainPreview; until: number }>();
-  const active = new Map<string, Promise<AppleMultichainPreview>>();
+export function createMultichainQuotePreview({ symbol = "AAPL", apiKey, fetcher, now, rateLimit }: Options) {
+  const cache = new Map<string, { preview: MultichainPreview; until: number }>();
+  const active = new Map<string, Promise<MultichainPreview>>();
 
   async function request(from: RouteToken, to: RouteToken, amount: string, signal: AbortSignal): Promise<RouteResult> {
     if (now() < rateLimit.until) return { code: "RATE_LIMITED" };
@@ -148,14 +154,14 @@ export function createAppleMultichainQuotePreview({ apiKey, fetcher, now, rateLi
     }
   }
 
-  function unavailable(code: QuoteErrorCode): AppleMultichainPreview {
+  function unavailable(code: QuoteErrorCode): MultichainPreview {
     return {
       mode: "indicative", productionEligibility: "UNKNOWN", financialComparison: "ABSTAIN", benchmark: null,
       offers: targets.map(({ token, chainId }) => ({ token, network: networks[chainId].name, status: "unavailable", code })),
     };
   }
 
-  async function load(amount: string): Promise<AppleMultichainPreview> {
+  async function load(amount: string): Promise<MultichainPreview> {
     const signal = AbortSignal.timeout(9_000);
     const conversion = await request(idrx, usdc[solana], amount, signal);
     if ("code" in conversion) return unavailable(conversion.code);
@@ -165,7 +171,7 @@ export function createAppleMultichainQuotePreview({ apiKey, fetcher, now, rateLi
     const rate = BigInt(minimumUsdcAtomic) * ratePrecision /
       (BigInt(amount) * 10n ** BigInt(usdc[solana].decimals - idrx.decimals));
     const deadline = conversion.fetchedAt + ttlMs;
-    const benchmark: AppleFundingBenchmark = {
+    const benchmark: FundingBenchmark = {
       idrBudgetAtomic: amount,
       conversion: "LI.FI IDRX to USDC on Solana",
       minimumUsdcAtomic,
@@ -178,10 +184,10 @@ export function createAppleMultichainQuotePreview({ apiKey, fetcher, now, rateLi
       Solana: readXstocksExposure("Solana", fetcher, signal, now),
       Ethereum: readXstocksExposure("Ethereum", fetcher, signal, now),
     };
-    const offers = await Promise.all(targets.map(async (target): Promise<AppleMultichainOffer> => {
+    const offers = await Promise.all(targets.map(async (target): Promise<MultichainOffer> => {
       const { token, issuer, chainId } = target;
-      const network: AppleQuoteNetwork = networks[chainId].name;
-      const product = appleProducts.find(entry => entry.issuer === issuer && entry.symbol === token);
+      const network: QuoteNetwork = networks[chainId].name;
+      const product = catalogProducts(symbol).find(entry => entry.issuer === issuer && entry.symbol === token);
       if (issuerJurisdictionPolicy(issuer, "ID").status === "RESTRICTED" || !product ||
           ["stale", "restricted"].includes(catalogAvailability(product, now())) ||
           !product.deployments.some(deployment => deployment.chain === networks[chainId].key &&
@@ -190,7 +196,7 @@ export function createAppleMultichainQuotePreview({ apiKey, fetcher, now, rateLi
       }
 
       let source: RouteToken = usdc[solana];
-      let fundingBasis: Extract<AppleMultichainOffer, { status: "quoted" }>["fundingBasis"] = "solana-usdc";
+      let fundingBasis: Extract<MultichainOffer, { status: "quoted" }>["fundingBasis"] = "solana-usdc";
       let fundingAtomic = minimumUsdcAtomic;
       let result = await request(source, target, fundingAtomic, signal);
       if ("code" in result && result.code === "NO_ROUTE" && chainId !== solana) {
@@ -225,7 +231,7 @@ export function createAppleMultichainQuotePreview({ apiKey, fetcher, now, rateLi
     return { mode: "indicative", productionEligibility: "UNKNOWN", financialComparison: "ABSTAIN", benchmark, offers };
   }
 
-  return function getPreview(amount: string): Promise<AppleMultichainPreview> {
+  return function getPreview(amount: string): Promise<MultichainPreview> {
     const hit = cache.get(amount);
     if (hit && hit.until > now()) return Promise.resolve(hit.preview);
     const pending = active.get(amount);

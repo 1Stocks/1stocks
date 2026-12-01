@@ -1,22 +1,28 @@
 import "server-only";
-import { readOfficialAppleHoldings, SolanaBalanceRateLimit } from "@1stocks/core";
+import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
+import { readOfficialHoldings, SolanaBalanceRateLimit } from "@1stocks/core";
 import { type Address, isAddress } from "@solana/kit";
 import { unstable_cache } from "next/cache";
 
 export const runtime = "nodejs";
 
 const headers = { "Cache-Control": "no-store" };
-const cachedHoldings = unstable_cache(
-  (wallet: Address) => readOfficialAppleHoldings(wallet),
-  ["official-apple-holdings-solana-mainnet"],
-  { revalidate: 20 },
-);
 
 export async function GET(request: Request) {
-  const wallet = new URL(request.url).searchParams.get("address");
+  const url = new URL(request.url);
+  const stock = findSupportedStock(url.searchParams.get("symbol") ?? "");
+  if (!stock) return Response.json({ error: "unsupported-symbol" }, { status: 404, headers });
+
+  const wallet = url.searchParams.get("address");
   if (!wallet || !isAddress(wallet)) {
     return Response.json({ code: "INVALID_ADDRESS" }, { status: 400, headers });
   }
+
+  const cachedHoldings = unstable_cache(
+    (owner: Address) => readOfficialHoldings({ symbol: stock.symbol, owner }),
+    ["official-holdings", stock.symbol],
+    { revalidate: 20 },
+  );
 
   try {
     return Response.json({ cluster: "mainnet-beta", holdings: await cachedHoldings(wallet) }, { headers });

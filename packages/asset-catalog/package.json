@@ -9,7 +9,8 @@
     "./issuer-policies": "./registry/issuer-policies.ts",
     "./networks": "./registry/networks.ts",
     "./normalize": "./providers/normalize.ts",
-    "./sources": "./providers/sources.ts"
+    "./sources": "./providers/sources.ts",
+    "./supported-stocks": "./registry/supported-stocks.ts"
   },
   "dependencies": {
     "@1stocks/shared": "*",

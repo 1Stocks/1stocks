@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canPreviewApple, embeddedSolanaAddress, isPrivyAppIdValid } from "../app/wallet/session-policy";
+import { canPreviewStock, embeddedSolanaAddress, isPrivyAppIdValid } from "../app/wallet/session-policy";
 
 test("a configured Apple preview requires a signed-in session and supports the unconfigured quote demo", () => {
-  assert.equal(canPreviewApple("signed-in"), true);
-  assert.equal(canPreviewApple("unconfigured"), true);
-  assert.equal(canPreviewApple("loading"), false);
-  assert.equal(canPreviewApple("signed-out"), false);
-  assert.equal(canPreviewApple("unavailable"), false);
-  assert.equal(canPreviewApple("misconfigured"), false);
+  assert.equal(canPreviewStock("signed-in"), true);
+  assert.equal(canPreviewStock("unconfigured"), true);
+  assert.equal(canPreviewStock("loading"), false);
+  assert.equal(canPreviewStock("signed-out"), false);
+  assert.equal(canPreviewStock("unavailable"), false);
+  assert.equal(canPreviewStock("misconfigured"), false);
 });
 
 test("malformed Privy App IDs are rejected before mounting the SDK", () => {

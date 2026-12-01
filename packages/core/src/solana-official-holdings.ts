@@ -1,24 +1,30 @@
 import {
   type Address, address, createSolanaRpc, isAddress, isSolanaError, SOLANA_ERROR__RPC__TRANSPORT_HTTP_ERROR,
 } from "@solana/kit";
-import { apple, tokenRegistry, type OfficialAppleHolding } from "@1stocks/shared";
+import { quotedStock, tokenRegistry, type OfficialHolding } from "@1stocks/shared";
+import { findSupportedStock, type SupportedSymbol } from "@1stocks/asset-catalog/supported-stocks";
 import { SolanaBalanceRateLimit } from "./solana-balance";
 
 const mainnetRpc = "https://api.mainnet-beta.solana.com";
 const token2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
 
-export async function readOfficialAppleHoldings(owner: Address, rpcUrl = mainnetRpc): Promise<OfficialAppleHolding[]> {
+export async function readOfficialHoldings(
+  { symbol, owner }: { symbol: SupportedSymbol; owner: Address },
+  rpcUrl = mainnetRpc,
+): Promise<OfficialHolding[]> {
+  const stock = findSupportedStock(symbol);
+  if (!stock || stock.symbol !== quotedStock.ticker) throw new Error("unsupported-symbol");
   const rpc = createSolanaRpc(rpcUrl);
   const abortSignal = AbortSignal.timeout(5_000);
 
   try {
-    const byMint = await Promise.all(apple.buyTokens.map(async token => {
+    const byMint = await Promise.all(quotedStock.buyTokens.map(async token => {
       const { address: mint, decimals } = tokenRegistry[token].solanaMainnet.mint;
       const { value } = await rpc.getTokenAccountsByOwner(owner, { mint: address(mint) }, {
         commitment: "confirmed", encoding: "jsonParsed",
       }).send({ abortSignal });
 
-      const holdings: OfficialAppleHolding[] = [];
+      const holdings: OfficialHolding[] = [];
       const seen = new Set<Address>();
       for (const { pubkey, account } of value) {
         const parsed = account.data.parsed;

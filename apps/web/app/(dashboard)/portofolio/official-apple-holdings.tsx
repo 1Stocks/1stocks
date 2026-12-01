@@ -1,20 +1,20 @@
 "use client";
 
-import type { OfficialAppleHolding } from "@1stocks/shared";
+import type { OfficialHolding } from "@1stocks/shared";
 import { useEffect, useState } from "react";
 import { useWalletSession } from "../../wallet/session";
 
 function Holdings({ address }: { address: string }) {
-  const [state, setState] = useState<"loading" | "unavailable" | OfficialAppleHolding[]>("loading");
+  const [state, setState] = useState<"loading" | "unavailable" | OfficialHolding[]>("loading");
 
   useEffect(() => {
     const request = new AbortController();
     const signal = AbortSignal.any([request.signal, AbortSignal.timeout(8_000)]);
-    const params = new URLSearchParams({ address });
+    const params = new URLSearchParams({ symbol: "AAPL", address });
 
     async function load() {
       try {
-        const response = await fetch(`/api/wallet/official-apple-holdings?${params}`, { signal });
+        const response = await fetch(`/api/wallet/official-holdings?${params}`, { signal });
         if (!response.ok) throw new Error("Holdings unavailable");
         const payload = await response.json();
         if (payload.cluster !== "mainnet-beta" || !Array.isArray(payload.holdings)) {
@@ -46,7 +46,7 @@ function Holdings({ address }: { address: string }) {
   );
 }
 
-export function OfficialAppleHoldings() {
+export function OfficialHoldings() {
   const session = useWalletSession();
   if (session.status === "loading" || (session.status === "signed-in" && session.wallet.status === "loading")) {
     return <p role="status">Menyiapkan dompet Solana…</p>;
