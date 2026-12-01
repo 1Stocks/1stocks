@@ -62,6 +62,7 @@ function NavItemLink({ item }: { item: NavItem }) {
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
+        size="default"
         isActive={current !== undefined}
         tooltip={label}
         render={
