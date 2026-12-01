@@ -20,6 +20,7 @@
   --primary-active: #7fae2c;
   --secondary: #192417;
   --secondary-foreground: #eaefed;
+  --secondary-hover: #2a3c28;
   --muted: #192417;
   --muted-foreground: #8fa18c;
   --accent: #192417;
@@ -85,15 +86,6 @@
   --sidebar-ring: #b3dc62;
 
   --radius: 0.625rem;
-}
-
-/* Hover is a step away from --secondary. :root is the light value; .dark wins on the dark app. */
-:root {
-  --secondary-hover: #121c10;
-}
-
-.dark {
-  --secondary-hover: #2a3c28;
 }
 
 @theme inline {
