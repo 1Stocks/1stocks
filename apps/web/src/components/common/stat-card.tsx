@@ -24,7 +24,7 @@ export function StatCard({
         ) : null}
       </CardHeader>
       <CardContent>
-        <p className="font-mono text-2xl font-semibold tabular-nums">{value}</p>
+        <p className="font-mono text-xl font-semibold tabular-nums">{value}</p>
       </CardContent>
     </Card>
   );
