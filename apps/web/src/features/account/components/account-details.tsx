@@ -5,7 +5,7 @@ import {
   SignOutControl,
   WalletDetails,
 } from "@/features/account/components/account-menu";
-import { useWalletSession } from "@/features/account/session-context";
+import { useWalletSession } from "@/features/account/use-wallet-session";
 import { primaryButton, secondaryButton } from "@/components/layout/legacy-styles";
 
 export function AccountGreeting() {

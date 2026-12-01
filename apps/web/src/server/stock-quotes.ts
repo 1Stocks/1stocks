@@ -9,7 +9,7 @@ export function stockQuoteService(symbol: string) {
   if (!stock) return undefined;
   const existing = services.get(stock.symbol);
   if (existing) return existing;
-  const fromAddress = process.env.LIFI_QUOTE_FROM_ADDRESS?.trim() ?? "";
+  const fromAddress = process.env.LIFI_QUOTE_FROM_ADDRESS || "";
   if (!isSolanaPublicAddress(fromAddress)) return undefined;
   // TODO(cleanup): drop the old name
   const multichainPreview =
@@ -17,7 +17,7 @@ export function stockQuoteService(symbol: string) {
   const service = createStockQuoteService({
     symbol: stock.symbol,
     fromAddress,
-    apiKey: process.env.LIFI_API_KEY?.trim(),
+    apiKey: process.env.LIFI_API_KEY || undefined,
     multichainPreview,
   });
   services.set(stock.symbol, service);

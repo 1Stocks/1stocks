@@ -10,9 +10,17 @@ import {
 } from "@privy-io/react-auth";
 import { useCreateWallet, useWallets } from "@privy-io/react-auth/solana";
 import { useRouter } from "next/navigation";
-import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { brandColors } from "@/lib/brand-colors";
-import { type WalletSession, WalletSessionContext } from "./session-context";
+import { type WalletSession, WalletSessionContext } from "./use-wallet-session";
 import { embeddedSolanaAddress, isPrivyAppIdValid } from "./session-policy";
 
 const config: PrivyClientConfig = {
@@ -32,8 +40,8 @@ const config: PrivyClientConfig = {
   externalWallets: { disableAllExternalWallets: true },
 };
 
-const appId = process.env.NEXT_PUBLIC_PRIVY_APP_ID?.trim();
-const clientId = process.env.NEXT_PUBLIC_PRIVY_CLIENT_ID?.trim() || undefined;
+const appId = process.env.NEXT_PUBLIC_PRIVY_APP_ID || undefined;
+const clientId = process.env.NEXT_PUBLIC_PRIVY_CLIENT_ID || undefined;
 
 function getOriginStatus() {
   const { protocol, hostname } = window.location;
@@ -92,7 +100,7 @@ function SessionBridge({ children }: { children: ReactNode }) {
   const sessionReady = ready && (!authenticated || user !== null);
   const timedOut = useReadinessTimeout(sessionReady);
 
-  function login() {
+  const login = useCallback(() => {
     if (isOpen) return;
     setLoginFailed(false);
     try {
@@ -100,7 +108,15 @@ function SessionBridge({ children }: { children: ReactNode }) {
     } catch {
       setLoginFailed(true);
     }
-  }
+  }, [isOpen, openLogin]);
+
+  const signedOutSession = useMemo<WalletSession>(
+    () =>
+      sessionReady
+        ? { status: "signed-out", login, pending: isOpen, failed: loginFailed }
+        : { status: timedOut ? "unavailable" : "loading" },
+    [sessionReady, login, isOpen, loginFailed, timedOut],
+  );
 
   if (sessionReady && authenticated && user) {
     return (
@@ -117,15 +133,11 @@ function SessionBridge({ children }: { children: ReactNode }) {
     );
   }
 
-  const session: WalletSession = sessionReady
-    ? {
-        status: "signed-out",
-        login,
-        pending: isOpen,
-        failed: loginFailed,
-      }
-    : { status: timedOut ? "unavailable" : "loading" };
-  return <WalletSessionContext.Provider value={session}>{children}</WalletSessionContext.Provider>;
+  return (
+    <WalletSessionContext.Provider value={signedOutSession}>
+      {children}
+    </WalletSessionContext.Provider>
+  );
 }
 
 function AuthenticatedSession({
@@ -157,7 +169,7 @@ function AuthenticatedSession({
     );
   }, [walletsReady, linkedAddress, attempt, createWallet]);
 
-  async function endSession() {
+  const endSession = useCallback(async () => {
     setLogoutAction("pending");
     try {
       await logout();
@@ -165,27 +177,36 @@ function AuthenticatedSession({
     } catch {
       setLogoutAction("failed");
     }
-  }
+  }, [logout]);
+
+  const retry = useCallback(() => {
+    if (walletsReady) setAttempt((number) => number + 1);
+    else window.location.reload();
+  }, [walletsReady]);
 
   const result = created?.attempt === attempt ? created : undefined;
   const address = linkedAddress ?? result?.address;
-  function retry() {
-    if (walletsReady) setAttempt((number) => number + 1);
-    else window.location.reload();
-  }
-  const session: WalletSession = {
-    status: "signed-in",
-    userId: user.id,
-    getAccessToken,
-    google: user.google ? { name: user.google.name, email: user.google.email } : undefined,
-    logout: endSession,
-    pending: logoutAction === "pending",
-    failed: logoutAction === "failed",
-    wallet: address
-      ? { status: "ready", address }
-      : result || timedOut
-        ? { status: "unavailable", retry }
-        : { status: "loading" },
-  };
+  const wallet = useMemo(
+    () =>
+      address
+        ? { status: "ready" as const, address }
+        : result || timedOut
+          ? { status: "unavailable" as const, retry }
+          : { status: "loading" as const },
+    [address, result, timedOut, retry],
+  );
+  const session = useMemo<WalletSession>(
+    () => ({
+      status: "signed-in",
+      userId: user.id,
+      getAccessToken,
+      google: user.google ? { name: user.google.name, email: user.google.email } : undefined,
+      logout: endSession,
+      pending: logoutAction === "pending",
+      failed: logoutAction === "failed",
+      wallet,
+    }),
+    [user.id, user.google, getAccessToken, endSession, logoutAction, wallet],
+  );
   return <WalletSessionContext.Provider value={session}>{children}</WalletSessionContext.Provider>;
 }

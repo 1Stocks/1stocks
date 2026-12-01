@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Inter, JetBrains_Mono, Sora } from "next/font/google";
-import { PrivySessionProvider } from "@/features/account/privy-session-provider";
+import { Providers } from "@/app/providers";
 import "./globals.css";
 
 const inter = Inter({
@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="id" className={`dark ${inter.variable} ${sora.variable} ${jetbrainsMono.variable}`}>
       <body>
-        <PrivySessionProvider>{children}</PrivySessionProvider>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

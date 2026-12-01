@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { SignInControl } from "@/features/account/components/account-menu";
-import { useWalletSession } from "@/features/account/session-context";
+import { useWalletSession } from "@/features/account/use-wallet-session";
 
 const entryStyle =
   "inline-flex cursor-pointer items-center justify-center rounded-full border-0 bg-landing-accent px-4 text-center font-medium text-landing-action no-underline hover:bg-landing-accent-hover disabled:cursor-wait disabled:opacity-70";

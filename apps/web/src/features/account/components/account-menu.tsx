@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { HttpError } from "@/lib/http-client";
+import { useSolanaBalance } from "@/features/account/use-solana-balance";
 import { formatAtomic } from "@/features/buy-stock/quote-display";
-import { type Wallet, useWalletSession } from "../session-context";
+import { type Wallet, useWalletSession } from "../use-wallet-session";
 
 export function SignInControl({
   className,
@@ -53,38 +55,17 @@ export function SignInControl({
   }
 }
 
+function balanceErrorMessage(error: unknown) {
+  return error instanceof HttpError && error.code === "RPC_NOT_CONFIGURED"
+    ? "Saldo devnet belum dikonfigurasi."
+    : "Saldo devnet belum bisa dimuat.";
+}
+
 function PublicBalance({ address }: { address: string }) {
-  const [message, setMessage] = useState("Memuat saldo devnet…");
-
-  useEffect(() => {
-    const request = new AbortController();
-    const params = new URLSearchParams({ address });
-    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(8_000)]);
-
-    async function load() {
-      try {
-        const response = await fetch(`/api/wallet/solana-balance?${params}`, { signal });
-        const payload = await response.json();
-        if (request.signal.aborted) return;
-        if (response.ok && typeof payload.lamports === "string" && /^\d+$/.test(payload.lamports)) {
-          setMessage(`Saldo devnet ${formatAtomic(payload.lamports, 9)} SOL`);
-        } else {
-          setMessage(
-            payload.code === "RPC_NOT_CONFIGURED"
-              ? "Saldo devnet belum dikonfigurasi."
-              : "Saldo devnet belum bisa dimuat.",
-          );
-        }
-      } catch {
-        if (!request.signal.aborted) setMessage("Saldo devnet belum bisa dimuat.");
-      }
-    }
-
-    void load();
-    return () => request.abort();
-  }, [address]);
-
-  return <p role="status">{message}</p>;
+  const balance = useSolanaBalance(address);
+  if (balance.isPending) return <p role="status">Memuat saldo devnet…</p>;
+  if (balance.isError) return <p role="alert">{balanceErrorMessage(balance.error)}</p>;
+  return <p role="status">Saldo devnet {formatAtomic(balance.data.lamports, 9)} SOL</p>;
 }
 
 export function AccountMenu({ buttonClass }: { buttonClass: string }) {

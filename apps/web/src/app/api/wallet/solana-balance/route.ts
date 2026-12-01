@@ -6,7 +6,7 @@ import { unstable_cache } from "next/cache";
 export const runtime = "nodejs";
 
 function devnetRpcUrl() {
-  const configured = process.env.SOLANA_DEVNET_RPC_URL?.trim();
+  const configured = process.env.SOLANA_DEVNET_RPC_URL || undefined;
   const url = configured ? URL.parse(configured) : null;
   return url && (url.protocol === "https:" || url.protocol === "http:") ? url.href : null;
 }

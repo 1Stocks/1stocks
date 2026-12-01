@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Demo Solana Devnet | 1Stocks" };
 export const dynamic = "force-dynamic";
 
 export default function DevnetRoute() {
-  const mint = process.env.SOLANA_DEMO_TOKEN_MINT?.trim() ?? "";
+  const mint = process.env.SOLANA_DEMO_TOKEN_MINT || "";
   const tokens = readDemoRegistry(process.env.SOLANA_DEMO_TOKEN_REGISTRY);
   return <DevnetDemoPage mint={isAddress(mint) ? mint : null} tokens={tokens} />;
 }
