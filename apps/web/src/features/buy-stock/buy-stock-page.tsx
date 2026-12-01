@@ -17,7 +17,7 @@ import {
   type StockQuotesResponse,
 } from "@1stocks/shared";
 import { formatAtomic, isCurrentQuote, readRupiah, type QuotedToken } from "./quote-display";
-import { SignInControl } from "@/features/account/components/account-menu";
+import { SignInButton } from "@/features/account/components/sign-in-button";
 import { useWalletSession } from "@/features/account/use-wallet-session";
 import { canPreviewStock } from "@/features/account/session-policy";
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
@@ -662,7 +662,7 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
             {!canQuote && (
               <section className={`${styles.panel} ${styles.buy}`} aria-label={t("previewAccess")}>
                 <TradingHeader />
-                <SignInControl className={styles.primary} />
+                <SignInButton variant="default" shape="pill" className={styles.primary} />
               </section>
             )}
             {canQuote && (

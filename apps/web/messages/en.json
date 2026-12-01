@@ -9,6 +9,8 @@
     "notAvailable": "Not available yet",
     "tryAgain": "Try again",
     "loadingPage": "Loading page…",
+    "back": "Back",
+    "stepStatus": "Step {current} of {total}",
     "devUi": {
       "title": "UI variants",
       "buttons": "Buttons",
@@ -54,7 +56,8 @@
     "noNotifications": "No notifications yet.",
     "deposit": "Deposit",
     "previewAvailable": "Preview available",
-    "viewMarkets": "View markets →"
+    "viewMarkets": "View markets →",
+    "toggleSidebar": "Open or close menu"
   },
   "account": {
     "greeting": "Hello, {name}",
@@ -85,6 +88,8 @@
     "preparingWallet": "Preparing Solana wallet…",
     "walletUnavailable": "The Solana wallet could not be prepared.",
     "publicAddress": "Solana public address",
+    "copyAddress": "Copy address",
+    "addressCopied": "Address copied.",
     "signingOut": "Signing out…",
     "signOut": "Sign out",
     "signOutFailed": "The session could not be ended. Try again.",

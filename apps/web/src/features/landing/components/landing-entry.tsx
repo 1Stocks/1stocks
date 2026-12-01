@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { SignInControl } from "@/features/account/components/account-menu";
+import { SignInButton } from "@/features/account/components/sign-in-button";
 import { useWalletSession } from "@/features/account/use-wallet-session";
 
 const entryStyle =
@@ -32,7 +32,10 @@ export function LandingEntry({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <SignInControl
+    <SignInButton
+      variant="default"
+      size={compact ? "default" : "lg"}
+      shape="pill"
       className={className}
       label={t("signIn")}
       pendingLabel={compact ? t("loading") : undefined}
