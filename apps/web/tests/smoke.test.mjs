@@ -42,14 +42,14 @@ test("Apple purchase preview is reachable and accepts rupiah", async () => {
 
 test("the application routes expose market search and real empty states", async () => {
   const routes = [
-    ["/beranda", /Belum ada aset tercatat/],
-    ["/pasar?q=aapl", /Apple.*AAPL/],
-    ["/pasar?q=not-an-asset-of-1stocks", /Tidak ada hasil untuk/],
-    ["/portofolio", /Belum ada aset saham tercatat/],
-    ["/riwayat?jenis=beli", /Belum ada transaksi beli/],
-    ["/pengaturan", /Verifikasi identitas.*belum tersedia/],
-    ["/pengaturan/keamanan", /Pengaturan passkey.*belum tersedia/],
-    ["/bantuan", /Apa itu token saham\?/],
+    ["/home", /Belum ada aset tercatat/],
+    ["/markets?q=aapl", /Apple.*AAPL/],
+    ["/markets?q=not-an-asset-of-1stocks", /Tidak ada hasil untuk/],
+    ["/portfolio", /Belum ada aset saham tercatat/],
+    ["/history?jenis=beli", /Belum ada transaksi beli/],
+    ["/settings", /Verifikasi identitas.*belum tersedia/],
+    ["/settings/security", /Pengaturan passkey.*belum tersedia/],
+    ["/help", /Apa itu token saham\?/],
     ["/deposit", /<button[^>]*disabled[^>]*>Lanjut bayar<\/button>/],
     ["/withdraw", /<button[^>]*disabled[^>]*>Tarik dana<\/button>/],
   ];
