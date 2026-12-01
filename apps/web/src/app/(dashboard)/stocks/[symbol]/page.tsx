@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { catalog } from "@1stocks/asset-catalog/catalog";
+import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
+import { BuyStockPage } from "@/features/buy-stock/buy-stock-page";
+
+export async function generateMetadata({ params }: { params: Promise<{ symbol: string }> }): Promise<Metadata> {
+  const stock = findSupportedStock((await params).symbol);
+  const item = stock ? catalog.find((entry) => entry.id === stock.catalogId) : undefined;
+  return { title: item ? `${item.name} (${item.ticker}) | 1Stocks` : "1Stocks" };
+}
+
+export default async function StockRoute({ params }: { params: Promise<{ symbol: string }> }) {
+  const { symbol } = await params;
+  const stock = findSupportedStock(symbol);
+  if (!stock) notFound();
+  return <BuyStockPage symbol={stock.symbol} />;
+}

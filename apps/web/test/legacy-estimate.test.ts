@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { estimateSample } from "../app/legacy-estimate";
+import { estimateSample } from "../src/features/landing/legacy/legacy-estimate";
 
 test("legacy landing calculator preserves rupiah grouping and rounds the example fee and token amount", () => {
   assert.deepEqual(estimateSample(" 250.000 "), {

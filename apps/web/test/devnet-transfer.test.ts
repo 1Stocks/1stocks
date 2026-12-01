@@ -6,7 +6,7 @@ import {
   generateKeyPairSigner, getSignatureFromTransaction, getTransactionEncoder,
   setTransactionMessageFeePayerSigner, setTransactionMessageLifetimeUsingBlockhash, signTransactionMessageWithSigners,
 } from "@solana/kit";
-import { signedTransferSignature, transferStatus } from "../app/(dashboard)/demo-devnet/transfer";
+import { signedTransferSignature, transferStatus } from "../src/features/devnet-demo/devnet-transfer";
 
 test("only on-chain confirmed or finalized statuses count as success", () => {
   assert.equal(transferStatus(null), "pending");
