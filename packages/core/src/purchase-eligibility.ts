@@ -1,6 +1,6 @@
 import type { PurchaseRoute } from "@1stocks/shared";
-import { issuerJurisdictionPolicy } from "../../../packages/asset-catalog/registry/issuer-policies";
-import type { Issuer } from "../../../packages/asset-catalog/providers/normalize";
+import { issuerJurisdictionPolicy } from "@1stocks/asset-catalog/issuer-policies";
+import type { Issuer } from "@1stocks/asset-catalog/normalize";
 
 type Status = "ELIGIBLE" | "RESTRICTED" | "UNKNOWN" | "VERIFICATION_REQUIRED";
 type Check = "issuerPolicy" | "investor" | "distribution" | "execution";

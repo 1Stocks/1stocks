@@ -1,5 +1,5 @@
 import "server-only";
-import { readOfficialAppleHoldings, SolanaBalanceRateLimit } from "@1stocks/api";
+import { readOfficialAppleHoldings, SolanaBalanceRateLimit } from "@1stocks/core";
 import { type Address, isAddress } from "@solana/kit";
 import { unstable_cache } from "next/cache";
 

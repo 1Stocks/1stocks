@@ -2,9 +2,9 @@ import {
   SOLANA_MAINNET_LIFI_CHAIN_ID as solana, tokenRegistry, type AppleBuyToken, type AppleMultichainOffer,
   type AppleFundingBenchmark, type AppleMultichainPreview, type AppleQuoteNetwork, type QuoteErrorCode, type QuoteFee,
 } from "@1stocks/shared";
-import { catalog, catalogAvailability } from "../../../packages/asset-catalog/registry/catalog";
-import { issuerJurisdictionPolicy } from "../../../packages/asset-catalog/registry/issuer-policies";
-import { SOLANA_MAINNET, SOLANA_MAINNET_CHAIN_ID } from "../../../packages/asset-catalog/registry/networks";
+import { catalog, catalogAvailability } from "@1stocks/asset-catalog/catalog";
+import { issuerJurisdictionPolicy } from "@1stocks/asset-catalog/issuer-policies";
+import { SOLANA_MAINNET, SOLANA_MAINNET_CHAIN_ID } from "@1stocks/asset-catalog/networks";
 import { normalizeXstocksExposure, readXstocksExposure } from "./apple-share-exposure";
 import { isAtomic, normalizeLifiFees } from "./lifi-quote-data";
 

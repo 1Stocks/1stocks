@@ -1,6 +1,6 @@
 "use client";
 
-import type { DemoToken } from "../../../../../packages/asset-catalog/registry/demo";
+import type { DemoToken } from "@1stocks/asset-catalog/demo";
 import { useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
 import { isAddress, type Address, type Signature } from "@solana/kit";
 import { useRef, useState } from "react";

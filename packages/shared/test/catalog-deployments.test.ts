@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { catalog, catalogDeployments, normalizeCatalog, type CatalogProduct } from "../../asset-catalog/registry/catalog";
-import { catalogDeploymentId, SOLANA_MAINNET_CHAIN_ID } from "../../asset-catalog/registry/networks";
+import { catalog, catalogDeployments, normalizeCatalog, type CatalogProduct } from "@1stocks/asset-catalog/catalog";
+import { catalogDeploymentId, SOLANA_MAINNET_CHAIN_ID } from "@1stocks/asset-catalog/networks";
 
 const current = Date.parse("2026-11-29T00:00:00Z");
 const apple = catalog.find(item => item.id === "us0378331005");

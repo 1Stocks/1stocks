@@ -1,4 +1,4 @@
-import { tokenRegistry } from "../../shared/src/tokens";
+import { tokenRegistry } from "@1stocks/shared";
 import { sources, verifiedBstocks } from "../providers/sources";
 import type { Issuer, OfficialAsset } from "../providers/normalize";
 import { catalogDeploymentId, catalogNetwork, SOLANA_MAINNET } from "./networks";

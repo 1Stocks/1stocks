@@ -2,8 +2,8 @@ import {
   apple, tokenRegistry, type AppleBuyToken, type AppleIssuerEvaluation, type AppleIssuerSelection,
   type AppleIssuerToken, type AppleQuoteResult, type IssuerComparisonGap, type PurchaseRoute,
 } from "@1stocks/shared";
-import { catalog } from "../../../packages/asset-catalog/registry/catalog";
-import { catalogDeploymentId, SOLANA_MAINNET, SOLANA_MAINNET_CHAIN_ID } from "../../../packages/asset-catalog/registry/networks";
+import { catalog } from "@1stocks/asset-catalog/catalog";
+import { catalogDeploymentId, SOLANA_MAINNET, SOLANA_MAINNET_CHAIN_ID } from "@1stocks/asset-catalog/networks";
 import { eligibilityRouteKey, evaluatePurchaseEligibility, type EligibilityContext, type EligibilityEvidence } from "./purchase-eligibility";
 import { formatIdrx, rankPurchaseOffers, type PurchaseOffer } from "./purchase-ranking";
 

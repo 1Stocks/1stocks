@@ -1,6 +1,6 @@
 # Setup AI dan demo devnet
 
-Simpan konfigurasi lokal di `apps/web/.env`. Jalankan aplikasi dari root dengan `npm run dev`.
+Simpan konfigurasi lokal di `apps/web/.env`. Jalankan aplikasi dari root dengan `npm run dev` (sama dengan `npm run dev -w apps/web`).
 
 - `OPENAI_API_KEY` mengaktifkan analisis penerbit di server. Gunakan key proyek terpisah dengan batas penggunaan. Jangan menaruh key di variabel `NEXT_PUBLIC_`.
 - `OPENAI_ISSUER_MODEL` opsional. Default `gpt-4.1-mini`. Model harus mendukung Structured Outputs.

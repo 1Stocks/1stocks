@@ -1,5 +1,5 @@
 import "server-only";
-import { explainIssuers, readIdrxAmount } from "@1stocks/api";
+import { explainIssuers, readIdrxAmount } from "@1stocks/core";
 import { appleQuoteService } from "../../../_server/apple-quotes";
 import { createPrivySessionVerifier } from "../../../_server/privy-session";
 

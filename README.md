@@ -22,6 +22,8 @@ npm ci
 npm run dev
 ```
 
+Repo ini memakai npm workspaces. `npm run dev` dari root sama dengan `npm run dev -w apps/web`. Lockfile tetap satu di root.
+
 Buka [localhost:3000](http://localhost:3000) atau langsung [pratinjau Apple](http://localhost:3000/saham/apple). Gunakan [contoh konfigurasi](apps/web/.env.example) dan [panduan AI serta demo devnet](apps/web/DEMO-SETUP.md) untuk layanan opsional. Jalankan `npm run check` untuk lint, tes, typecheck, dan production build.
 
 Perbandingan lintas jaringan tersedia saat `APPLE_MULTICHAIN_QUOTE_PREVIEW` bernilai true pada server lingkungan uji. UI menampilkan patokan USDC dan sumber pendanaan setiap rute. Pratinjau IDRX tetap memakai jumlah rupiah yang dimasukkan. Aktivasi di lingkungan publik menunggu review ADR 0002.

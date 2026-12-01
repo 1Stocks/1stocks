@@ -1,6 +1,6 @@
 import "server-only";
 import { type Address, isAddress } from "@solana/kit";
-import { readSolanaBalance, SolanaBalanceRateLimit } from "@1stocks/api";
+import { readSolanaBalance, SolanaBalanceRateLimit } from "@1stocks/core";
 import { unstable_cache } from "next/cache";
 
 export const runtime = "nodejs";

@@ -1,5 +1,5 @@
 import "server-only";
-import { createAppleQuoteService, isSolanaPublicAddress } from "@1stocks/api";
+import { createAppleQuoteService, isSolanaPublicAddress } from "@1stocks/core";
 
 let service: ReturnType<typeof createAppleQuoteService> | undefined;
 

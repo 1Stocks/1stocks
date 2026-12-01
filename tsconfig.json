@@ -4,9 +4,7 @@
     "jsx": "react-jsx",
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./apps/web/*"],
-      "@1stocks/api": ["./apps/api/src/index.ts"],
-      "@1stocks/shared": ["./packages/shared/src/index.ts"]
+      "@/*": ["./apps/web/*"]
     }
   },
   "include": ["apps/web/**/*.ts", "apps/web/**/*.tsx"],
