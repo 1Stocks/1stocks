@@ -57,8 +57,7 @@ Gunakan satu branch dan satu pull request per perubahan untuk review tim.
       - `layout/` — app shell, sidebar, header, language toggle, price ticker
       - `common/` — page header, detail list, stock logo, currency input, and similar shared pieces
     - `src/lib/` — HTTP client, API paths, formatters, `cn`, `brand-colors.ts`
-    - `src/config/env.ts` — env vars checked with zod
-    - `src/server/` — server-only quote and session code
+    - `src/server/` — server-only quote and session code. Server env vars are read from `process.env`; public ones use `NEXT_PUBLIC_*`. The names are listed in `apps/web/.env.example`.
     - `src/i18n/` — next-intl request config and the `NEXT_LOCALE` cookie
 - `packages/`
   - `core/` — quotes, issuer ranking, eligibility, AI analysis, Solana reads (`@1stocks/core`)

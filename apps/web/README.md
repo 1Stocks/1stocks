@@ -57,7 +57,7 @@ Smoke test memakai `http://localhost:3000` secara default. Gunakan URL itu juga 
 - `src/components/ui/` — shadcn
 - `src/components/layout/` — shell, sidebar, header, language toggle
 - `src/components/common/` — shared pieces such as page header and currency input
-- `src/lib/`, `src/config/env.ts`, `src/server/`, `src/i18n/`
+- `src/lib/`, `src/server/`, `src/i18n/` — helpers, server-only code, and locale setup. Env vars are read from `process.env` and listed in `.env.example`.
 
 ## View, hook, and service
 
