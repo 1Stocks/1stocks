@@ -14,7 +14,7 @@ export function StatCard({
   trend?: "positive" | "destructive";
 }) {
   return (
-    <Card size="sm">
+    <Card className="gap-0">
       <CardHeader>
         <CardDescription>{label}</CardDescription>
         {change && trend ? (
@@ -24,7 +24,7 @@ export function StatCard({
         ) : null}
       </CardHeader>
       <CardContent>
-        <p className="font-mono text-2xl font-semibold tabular-nums">{value}</p>
+        <p className="font-mono text-xl font-semibold tabular-nums">{value}</p>
       </CardContent>
     </Card>
   );

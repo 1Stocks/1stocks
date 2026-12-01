@@ -1,6 +1,7 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { pageTitle, panel, secondaryButton } from "@/components/layout/legacy-styles";
+import { NavPills } from "@/components/common/nav-pills";
+import { PageHeader } from "@/components/common/page-header";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 
 const filters = [
   { value: "semua", key: "all" },
@@ -21,26 +22,24 @@ export async function HistoryPage({
   const active = filters.find(({ value }) => value === jenis) ?? filters[0];
 
   return (
-    <div className="grid gap-[18px]">
-      <h1 className={pageTitle}>{t("title")}</h1>
-      <nav aria-label={t("filter")} className="flex flex-wrap gap-2">
-        {filters.map(({ value, key }) => (
-          <Link
-            href={value === "semua" ? "/history" : `/history?jenis=${value}`}
-            key={value}
-            aria-current={value === active.value ? "page" : undefined}
-            className={`${secondaryButton} aria-[current]:border-landing-accent aria-[current]:text-landing-accent`}
-          >
-            {t(`filters.${key}`)}
-          </Link>
-        ))}
-      </nav>
-      <section
-        className={`${panel} grid min-h-48 content-center justify-items-center gap-2 text-center`}
-      >
-        <h2 className="text-lg font-semibold text-foreground">{t(`empty.${active.key}`)}</h2>
-        <p className="text-sm text-landing-muted">{t("note")}</p>
-      </section>
+    <div className="grid gap-4.5">
+      <PageHeader title={t("title")} />
+      <NavPills
+        label={t("filter")}
+        items={filters.map(({ value, key }) => ({
+          href: value === "semua" ? "/history" : `/history?jenis=${value}`,
+          label: t(`filters.${key}`),
+          active: value === active.value,
+        }))}
+      />
+      <Empty className="min-h-48 border">
+        <EmptyHeader>
+          <EmptyTitle>
+            <h2>{t(`empty.${active.key}`)}</h2>
+          </EmptyTitle>
+          <EmptyDescription>{t("note")}</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     </div>
   );
 }

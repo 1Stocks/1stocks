@@ -1,6 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { BackLink } from "@/components/common/back-link";
+import { DetailList, DetailRow } from "@/components/common/detail-list";
+import { ExternalLink } from "@/components/common/external-link";
+import { PageHeader } from "@/components/common/page-header";
+import { WalletAddress } from "@/components/common/wallet-address";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   catalog,
   catalogAvailability,
@@ -8,15 +16,12 @@ import {
   issuers,
 } from "@1stocks/asset-catalog/catalog";
 import { issuerJurisdictionPolicy } from "@1stocks/asset-catalog/issuer-policies";
-import { supportedStocks } from "@1stocks/asset-catalog/supported-stocks";
-import { pageTitle, panel } from "@/components/layout/legacy-styles";
+import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
 
 type Availability = ReturnType<typeof catalogAvailability>;
+type MarketsCopy = Awaited<ReturnType<typeof getTranslations<"markets">>>;
 
-function availabilityLabel(
-  status: Availability,
-  t: Awaited<ReturnType<typeof getTranslations<"markets">>>,
-) {
+function availabilityLabel(status: Availability, t: MarketsCopy) {
   switch (status) {
     case "restricted":
       return t("availability.restricted");
@@ -40,75 +45,85 @@ export async function AssetIssuersPage({ params }: { params: Promise<{ assetId: 
   const { assetId } = await params;
   const item = catalog.find((entry) => entry.id === assetId);
   if (!item) notFound();
+  const supported = findSupportedStock(item.ticker);
+  const buyStock = supported?.catalogId === item.id ? supported : undefined;
+
   return (
     <div className="grid max-w-4xl gap-4">
-      <Link href="/markets" className="text-sm text-landing-accent">
-        {t("back")}
-      </Link>
-      <h1 className={pageTitle}>
-        {item.name} ({item.ticker})
-      </h1>
-      {supportedStocks.some((stock) => stock.catalogId === item.id) && (
-        <Link href="/stocks/aapl" className="text-landing-accent">
-          {t("openApplePreview")}
-        </Link>
-      )}
-      <p className="text-sm text-landing-muted">{t("catalogNote")}</p>
+      <BackLink href="/markets">{t("back")}</BackLink>
+      <PageHeader
+        title={`${item.name} (${item.ticker})`}
+        description={t("catalogNote")}
+        actions={
+          buyStock ? (
+            <Button
+              nativeButton={false}
+              render={<Link href={`/stocks/${buyStock.symbol.toLowerCase()}`} />}
+            >
+              {t("openApplePreview")}
+            </Button>
+          ) : null
+        }
+      />
       {Object.entries(issuers).map(([id, issuer]) => {
         const products = item.products.filter((product) => product.issuer === id);
         return (
-          <section key={id} className={`${panel} grid gap-3`}>
-            <h2 className="font-semibold">{issuer.name}</h2>
-            <p className="text-sm text-landing-muted">{issuer.legalEntity}</p>
-            {products.length === 0 && <p className="text-sm">{t("productMissing")}</p>}
-            {products.map((product) => {
-              const policy = issuerJurisdictionPolicy(product.issuer, "ID");
-              return (
-                <div key={product.symbol} className="grid gap-1 text-sm">
-                  <p>
-                    {product.symbol} · {availabilityLabel(catalogAvailability(product), t)}
-                  </p>
-                  {policy.status === "RESTRICTED" && (
-                    <p>
-                      {t.rich("restricted", {
-                        policy: (chunks) => (
-                          <a href={policy.source} className="text-landing-accent hover:underline">
-                            {chunks}
-                          </a>
+          <Card key={id} className="border border-border">
+            <CardHeader>
+              <CardTitle>
+                <h2>{issuer.name}</h2>
+              </CardTitle>
+              <CardDescription>{issuer.legalEntity}</CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-4">
+              {products.length === 0 ? <p className="text-sm">{t("productMissing")}</p> : null}
+              {products.map((product) => {
+                const policy = issuerJurisdictionPolicy(product.issuer, "ID");
+                return (
+                  <div key={product.symbol} className="grid gap-3">
+                    <DetailList>
+                      <DetailRow
+                        label={product.symbol}
+                        value={availabilityLabel(catalogAvailability(product), t)}
+                      />
+                    </DetailList>
+                    {policy.status === "RESTRICTED" ? (
+                      <Alert variant="destructive">
+                        <AlertDescription>
+                          {t.rich("restricted", {
+                            policy: (chunks) => (
+                              <ExternalLink href={policy.source}>{chunks}</ExternalLink>
+                            ),
+                          })}
+                        </AlertDescription>
+                      </Alert>
+                    ) : null}
+                    {catalogDeployments(product).map((token) => (
+                      <div key={token.id} className="grid gap-1 text-sm text-muted-foreground">
+                        <p>{deploymentLine(token, t)}</p>
+                        <WalletAddress address={token.address} />
+                      </div>
+                    ))}
+                    <p className="text-xs text-muted-foreground">
+                      {t.rich("verified", {
+                        date: product.verifiedAt.slice(0, 10),
+                        source: (chunks) => (
+                          <ExternalLink href={product.source}>{chunks}</ExternalLink>
                         ),
                       })}
                     </p>
-                  )}
-                  {catalogDeployments(product).map((token) => (
-                    <div key={token.id} className="grid gap-1 text-landing-muted">
-                      <p>{deploymentLine(token, t)}</p>
-                      <code className="text-xs wrap-anywhere">{token.address}</code>
-                    </div>
-                  ))}
-                  <p className="text-xs text-landing-muted">
-                    {t.rich("verified", {
-                      date: product.verifiedAt.slice(0, 10),
-                      source: (chunks) => (
-                        <a href={product.source} className="text-landing-accent hover:underline">
-                          {chunks}
-                        </a>
-                      ),
-                    })}
-                  </p>
-                </div>
-              );
-            })}
-          </section>
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
         );
       })}
     </div>
   );
 }
 
-function deploymentLine(
-  token: ReturnType<typeof catalogDeployments>[number],
-  t: Awaited<ReturnType<typeof getTranslations<"markets">>>,
-) {
+function deploymentLine(token: ReturnType<typeof catalogDeployments>[number], t: MarketsCopy) {
   const values = { network: token.network.label, standard: token.standard };
   const mainnet = token.network.environment === "mainnet";
   const quote = Boolean(token.quoteMode);
