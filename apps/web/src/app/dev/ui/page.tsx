@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { isProduction } from "@/config/env";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,7 +9,7 @@ const buttonVariants = ["default", "secondary", "outline", "ghost", "destructive
 const buttonSizes = ["sm", "default", "lg", "xl"] as const;
 
 export default function DevUiPage() {
-  if (isProduction) notFound();
+  if (process.env.NODE_ENV === "production") notFound();
 
   return (
     <main className="grid gap-8 bg-background p-6 text-foreground">

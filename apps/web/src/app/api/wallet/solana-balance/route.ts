@@ -2,12 +2,11 @@ import "server-only";
 import { type Address, isAddress } from "@solana/kit";
 import { readSolanaBalance, SolanaBalanceRateLimit } from "@1stocks/core";
 import { unstable_cache } from "next/cache";
-import { getServerEnv } from "@/config/env";
 
 export const runtime = "nodejs";
 
 function devnetRpcUrl() {
-  const configured = getServerEnv().SOLANA_DEVNET_RPC_URL;
+  const configured = process.env.SOLANA_DEVNET_RPC_URL || undefined;
   const url = configured ? URL.parse(configured) : null;
   return url && (url.protocol === "https:" || url.protocol === "http:") ? url.href : null;
 }

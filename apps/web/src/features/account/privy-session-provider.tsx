@@ -19,7 +19,6 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { publicEnv } from "@/config/env";
 import { brandColors } from "@/lib/brand-colors";
 import { type WalletSession, WalletSessionContext } from "./use-wallet-session";
 import { embeddedSolanaAddress, isPrivyAppIdValid } from "./session-policy";
@@ -41,8 +40,8 @@ const config: PrivyClientConfig = {
   externalWallets: { disableAllExternalWallets: true },
 };
 
-const appId = publicEnv.NEXT_PUBLIC_PRIVY_APP_ID;
-const clientId = publicEnv.NEXT_PUBLIC_PRIVY_CLIENT_ID;
+const appId = process.env.NEXT_PUBLIC_PRIVY_APP_ID || undefined;
+const clientId = process.env.NEXT_PUBLIC_PRIVY_CLIENT_ID || undefined;
 
 function getOriginStatus() {
   const { protocol, hostname } = window.location;
