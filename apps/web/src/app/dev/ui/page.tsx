@@ -26,6 +26,11 @@ export default function DevUiPage() {
             <Button variant={variant} shape="pill">
               {variant} pill
             </Button>
+            {variant === "secondary" ? (
+              <Button variant="secondary" aria-expanded="true">
+                secondary expanded
+              </Button>
+            ) : null}
           </div>
         ))}
       </section>

@@ -18,7 +18,8 @@ const buttonVariants = cva(
         // Primary — accent fill, accent-ink label
         default: "bg-primary text-primary-foreground hover:bg-primary-hover",
         // Secondary — panel fill + line border, fg label
-        secondary: "border-border bg-secondary text-secondary-foreground hover:bg-panel2",
+        secondary:
+          "border-border bg-secondary text-secondary-foreground hover:bg-secondary-hover aria-expanded:bg-secondary-hover active:bg-secondary-hover",
         // Outline mirrors Secondary (Figcraft has no separate outline)
         outline: "border-input bg-transparent text-foreground hover:bg-muted",
         // Ghost — muted label, no fill
