@@ -1,14 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import localFont from "next/font/local";
 import { LandingEntry } from "@/features/landing/components/landing-entry";
 import { LandingInformation } from "@/features/landing/components/landing-information";
-
-const inter = localFont({
-  src: "../../app/fonts/InterVariable.woff2",
-  weight: "100 900",
-  display: "swap",
-});
 
 const contentWidth = "mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-16 xl:px-25";
 
@@ -20,7 +13,7 @@ function MarketSnapshot() {
     >
       <div className="grid gap-1 lg:justify-self-start">
         <h2 id="apple-snapshot" className="text-[11px]/[18px] font-normal text-landing-muted">APPLE INC. (AAPL)</h2>
-        <p className="text-[28px]/10 font-semibold text-white">Rp5.857.470</p>
+        <p className="text-[28px]/10 font-semibold text-foreground">Rp5.857.470</p>
         <p className="text-xs/[18px] text-landing-accent">+0,91% · Harga simulasi</p>
       </div>
 
@@ -47,13 +40,13 @@ function MarketSnapshot() {
 
 export function LandingPage() {
   return (
-    <div className={`${inter.className} landing-page min-h-svh bg-landing-canvas text-landing-text scheme-dark`}>
+    <div className="landing-page min-h-svh bg-landing-canvas text-landing-text scheme-dark">
       <a href="#utama" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10 focus:bg-landing-accent focus:p-3 focus:text-landing-action">
         Ke konten utama
       </a>
       <header className={`${contentWidth} pt-6 lg:pt-9`}>
         <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-4 lg:h-11 lg:grid-cols-[1fr_auto_auto] lg:gap-7">
-          <Link href="/" className="col-start-1 row-start-1 flex w-fit items-center gap-2.5 text-[19px]/8 font-semibold text-white">
+          <Link href="/" className="col-start-1 row-start-1 flex w-fit items-center gap-2.5 text-[19px]/8 font-semibold text-foreground">
             <Image src="/landing/brand-mark.svg" alt="" width={22} height={22} unoptimized />
             OneStocks
           </Link>
@@ -74,7 +67,7 @@ export function LandingPage() {
             <p className="rounded-full border border-solid border-landing-badge-border bg-landing-badge px-3.5 py-1.5 text-xs/[18px] text-landing-accent">
               Pratinjau saham AS · Simulasi dengan rupiah
             </p>
-            <h1 id="judul-landing" className="max-w-[820px] text-4xl/10 font-semibold text-balance text-white [font-optical-sizing:none] lg:text-[56px]/16">
+            <h1 id="judul-landing" className="max-w-[820px] text-4xl/10 font-semibold text-balance text-foreground [font-optical-sizing:none] lg:text-[56px]/16">
               <span className="lg:block">Investasi saham AS,</span>{" "}
               <span className="lg:block">semuanya di satu tempat.</span>
             </h1>

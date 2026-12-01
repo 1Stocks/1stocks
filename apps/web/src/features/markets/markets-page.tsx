@@ -45,7 +45,7 @@ export async function MarketsPage({ searchParams }: {
                 const issuerNames = [...new Set(stock.products.map(product => issuers[product.issuer].name))].join(", ");
                 const label = (
                   <>
-                    <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-[#f4f1ec] text-xs font-semibold text-landing-action">{stock.name[0]}</span>
+                    <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-avatar text-xs font-semibold text-landing-action">{stock.name[0]}</span>
                     <span>{stock.name} <span className="block text-xs text-landing-muted sm:ml-1 sm:inline">{stock.ticker}</span></span>
                   </>
                 );
@@ -66,7 +66,7 @@ export async function MarketsPage({ searchParams }: {
                     </td>
                     <td className="text-right sm:px-2.5">
                       <span className={`inline-block rounded-md border border-solid px-2 py-0.5 text-xs ${available
-                        ? "border-[#573b23] bg-[#322112] text-landing-ondo"
+                        ? "border-issuer-ondo-border bg-issuer-ondo-bg text-landing-ondo"
                         : "border-landing-border bg-landing-badge text-landing-muted"}`}>
                         {issuerNames}
                       </span>

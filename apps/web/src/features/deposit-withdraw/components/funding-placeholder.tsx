@@ -11,7 +11,7 @@ export function FundingPage({ withdrawal = false }: { withdrawal?: boolean }) {
       <h1 className={pageTitle}>{title}</h1>
       <section className={`${panel} grid gap-4`} aria-labelledby="status-dana">
         <div className="grid gap-2">
-          <h2 id="status-dana" className="text-lg font-semibold text-white">{action} belum tersedia</h2>
+          <h2 id="status-dana" className="text-lg font-semibold text-foreground">{action} belum tersedia</h2>
           <p className="text-sm text-landing-muted">
             {withdrawal ? "Penarikan dana ke rekening bank belum tersedia di demo ini." : "Pengisian saldo dengan virtual account dan QRIS belum tersedia di demo ini."}
           </p>

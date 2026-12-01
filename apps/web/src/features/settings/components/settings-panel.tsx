@@ -16,7 +16,7 @@ export function SettingsPanel({ security = false }: { security?: boolean }) {
           <Link href="/#disclaimer" className={`${secondaryButton} md:justify-start`}>Disclaimer</Link>
         </nav>
         <section className={`${panel} grid gap-4`} aria-label={title}>
-          <h2 className="text-lg font-semibold text-white">{title}</h2>
+          <h2 className="text-lg font-semibold text-foreground">{title}</h2>
           <AccountProfile security={security} />
           {security ? (
             <p className="border-t border-solid border-landing-border pt-3 text-sm text-landing-muted">Pengaturan passkey dan pengelolaan akses perangkat belum tersedia di demo ini.</p>
