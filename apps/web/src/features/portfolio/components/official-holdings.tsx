@@ -36,10 +36,15 @@ function Holdings({ address, symbol }: { address: string; symbol: string }) {
 
   return (
     <ul className="grid w-full gap-2 text-sm">
-      {state.map(holding => (
-        <li key={holding.account} className="grid gap-1 border-t border-landing-border py-2 wrap-anywhere">
+      {state.map((holding) => (
+        <li
+          key={holding.account}
+          className="grid gap-1 border-t border-landing-border py-2 wrap-anywhere"
+        >
           <strong>{holding.token}</strong>
-          <span>{holding.amountDisplay?.replace(".", ",") ?? `${holding.amountAtomic} unit atomik`}</span>
+          <span>
+            {holding.amountDisplay?.replace(".", ",") ?? `${holding.amountAtomic} unit atomik`}
+          </span>
         </li>
       ))}
     </ul>
@@ -48,12 +53,17 @@ function Holdings({ address, symbol }: { address: string; symbol: string }) {
 
 export function OfficialHoldings({ symbol }: { symbol: string }) {
   const session = useWalletSession();
-  if (session.status === "loading" || (session.status === "signed-in" && session.wallet.status === "loading")) {
+  if (
+    session.status === "loading" ||
+    (session.status === "signed-in" && session.wallet.status === "loading")
+  ) {
     return <p role="status">Menyiapkan dompet Solana…</p>;
   }
   if (session.status === "signed-in") {
     if (session.wallet.status === "ready") {
-      return <Holdings key={session.wallet.address} address={session.wallet.address} symbol={symbol} />;
+      return (
+        <Holdings key={session.wallet.address} address={session.wallet.address} symbol={symbol} />
+      );
     }
     return <p>Dompet perlu siap sebelum saldo mainnet dapat dibaca.</p>;
   }

@@ -1,7 +1,7 @@
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
 
 /**
  * OneStock Status Badge — shadcn base, restyled from Figcraft
@@ -25,13 +25,15 @@ const badgeVariants = cva(
         warning: "border-warning text-warning",
         // Info
         info: "border-info text-info",
+        brand: "border-brand-subtle bg-muted text-primary",
+        "issuer-ondo": "border-issuer-ondo-border bg-issuer-ondo-bg text-issuer-ondo",
       },
     },
     defaultVariants: {
       variant: "default",
     },
-  }
-)
+  },
+);
 
 function Badge({
   className,
@@ -45,14 +47,14 @@ function Badge({
       {
         className: cn(badgeVariants({ variant }), className),
       },
-      props
+      props,
     ),
     render,
     state: {
       slot: "badge",
       variant,
     },
-  })
+  });
 }
 
-export { Badge, badgeVariants }
+export { Badge, badgeVariants };

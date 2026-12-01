@@ -31,10 +31,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="id"
-      className={`dark ${inter.variable} ${sora.variable} ${jetbrainsMono.variable}`}
-    >
+    <html lang="id" className={`dark ${inter.variable} ${sora.variable} ${jetbrainsMono.variable}`}>
       <body>
         <PrivySessionProvider>{children}</PrivySessionProvider>
       </body>

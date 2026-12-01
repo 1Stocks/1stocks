@@ -17,7 +17,8 @@ const claims = {
 test("accepts only an app-scoped, unexpired Privy access token signed by the app key", async () => {
   const { publicKey, privateKey } = await generateKeyPair("ES256");
   const verify = createPrivySessionVerifier(appId, async () => publicKey);
-  const sign = (payload: JWTPayload) => new SignJWT(payload).setProtectedHeader({ alg: "ES256" }).sign(privateKey);
+  const sign = (payload: JWTPayload) =>
+    new SignJWT(payload).setProtectedHeader({ alg: "ES256" }).sign(privateKey);
 
   assert.equal(await verify(`Bearer ${await sign(claims)}`), "OK");
 
@@ -33,12 +34,16 @@ test("accepts only an app-scoped, unexpired Privy access token signed by the app
   }
 
   const other = await generateKeyPair("ES256");
-  const forged = await new SignJWT(claims).setProtectedHeader({ alg: "ES256" }).sign(other.privateKey);
+  const forged = await new SignJWT(claims)
+    .setProtectedHeader({ alg: "ES256" })
+    .sign(other.privateKey);
   assert.equal(await verify(`Bearer ${forged}`), "UNAUTHORIZED");
 });
 
 test("rejects absent or malformed bearer credentials without hitting Privy", async () => {
-  const verify = createPrivySessionVerifier(appId, async () => assert.fail("must not resolve keys"));
+  const verify = createPrivySessionVerifier(appId, async () =>
+    assert.fail("must not resolve keys"),
+  );
   assert.equal(await verify(null), "UNAUTHORIZED");
   assert.equal(await verify("Bearer malformed"), "UNAUTHORIZED");
   assert.equal(await verify(`Bearer ${"x".repeat(8_200)}.a.b`), "UNAUTHORIZED");
@@ -47,6 +52,8 @@ test("rejects absent or malformed bearer credentials without hitting Privy", asy
 test("distinguishes a verifier outage from invalid credentials", async () => {
   const { privateKey } = await generateKeyPair("ES256");
   const token = await new SignJWT(claims).setProtectedHeader({ alg: "ES256" }).sign(privateKey);
-  const verify = createPrivySessionVerifier(appId, async () => { throw new TypeError("unreachable"); });
+  const verify = createPrivySessionVerifier(appId, async () => {
+    throw new TypeError("unreachable");
+  });
   assert.equal(await verify(`Bearer ${token}`), "AUTH_UNAVAILABLE");
 });

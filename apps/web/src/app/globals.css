@@ -20,6 +20,7 @@
   --primary-active: #7fae2c;
   --secondary: #192417;
   --secondary-foreground: #eaefed;
+  --secondary-hover: #2a3c28;
   --muted: #192417;
   --muted-foreground: #8fa18c;
   --accent: #192417;
@@ -100,6 +101,7 @@
   --color-primary-active: var(--primary-active);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-hover: var(--secondary-hover);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -216,8 +218,12 @@
   --color-landing-ondo: var(--issuer-ondo);
 }
 
-#privy-dialog { font-family: var(--font-inter), system-ui, sans-serif; }
-[hidden] { display: none !important; }
+#privy-dialog {
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+[hidden] {
+  display: none !important;
+}
 
 @layer base {
   * {
@@ -225,7 +231,7 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background font-sans text-foreground antialiased;
   }
 
   button:not(:disabled),

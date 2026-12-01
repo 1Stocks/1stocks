@@ -11,11 +11,15 @@ function devnetRpcUrl() {
   return url && (url.protocol === "https:" || url.protocol === "http:") ? url.href : null;
 }
 
-const cachedBalance = unstable_cache(async (wallet: Address) => {
-  const url = devnetRpcUrl();
-  if (!url) throw new Error("Missing Solana devnet configuration");
-  return (await readSolanaBalance(url, wallet)).toString();
-}, ["solana-devnet-public-balance"], { revalidate: 20 });
+const cachedBalance = unstable_cache(
+  async (wallet: Address) => {
+    const url = devnetRpcUrl();
+    if (!url) throw new Error("Missing Solana devnet configuration");
+    return (await readSolanaBalance(url, wallet)).toString();
+  },
+  ["solana-devnet-public-balance"],
+  { revalidate: 20 },
+);
 
 export async function GET(request: Request): Promise<Response> {
   const wallet = new URL(request.url).searchParams.get("address");
@@ -32,9 +36,13 @@ export async function GET(request: Request): Promise<Response> {
     return Response.json({ cluster: "devnet", lamports: await cachedBalance(wallet) }, { headers });
   } catch (error) {
     if (error instanceof SolanaBalanceRateLimit) {
-      return Response.json({ code: "RATE_LIMITED" }, {
-        status: 429, headers: { ...headers, "Retry-After": "20" },
-      });
+      return Response.json(
+        { code: "RATE_LIMITED" },
+        {
+          status: 429,
+          headers: { ...headers, "Retry-After": "20" },
+        },
+      );
     }
     return Response.json({ code: "BALANCE_UNAVAILABLE" }, { status: 502, headers });
   }

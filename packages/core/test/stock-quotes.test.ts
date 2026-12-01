@@ -23,8 +23,16 @@ function success(input: Parameters<typeof fetch>[0]) {
     estimate: {
       toAmount: to.decimals === 8 ? "2500000" : "25000000",
       toAmountMin: to.decimals === 8 ? "2400000" : "24000000",
-      feeCosts: [{ name: "LI.FI fee", amount: "25000", token: { ...idrx, symbol: "IDRX" }, included: true }],
-      gasCosts: [{ type: "SEND", amount: "5000", token: { address: fromAddress, symbol: "SOL", decimals: 9 } }],
+      feeCosts: [
+        { name: "LI.FI fee", amount: "25000", token: { ...idrx, symbol: "IDRX" }, included: true },
+      ],
+      gasCosts: [
+        {
+          type: "SEND",
+          amount: "5000",
+          token: { address: fromAddress, symbol: "SOL", decimals: 9 },
+        },
+      ],
     },
     transactionRequest: { data: "never-return-this" },
   });
@@ -63,9 +71,19 @@ test("quotes both listed tokens for the same input, with prices and fees but wit
   assert.equal(response.source, "LI.FI");
   assert.equal(response.mode, "quote-only");
   assert.equal(response.multichain, undefined);
-  assert.deepEqual(response.selection.decision, { status: "unavailable", reason: "MISSING_COMPARISON_DATA" });
-  assert.deepEqual(response.selection.candidates[2], { token: "AAPLB", status: "excluded", reason: "JURISDICTION_RESTRICTED" });
-  assert.deepEqual(response.quotes.map((row) => row.token), ["AAPLx", "AAPLon"]);
+  assert.deepEqual(response.selection.decision, {
+    status: "unavailable",
+    reason: "MISSING_COMPARISON_DATA",
+  });
+  assert.deepEqual(response.selection.candidates[2], {
+    token: "AAPLB",
+    status: "excluded",
+    reason: "JURISDICTION_RESTRICTED",
+  });
+  assert.deepEqual(
+    response.quotes.map((row) => row.token),
+    ["AAPLx", "AAPLon"],
+  );
   for (const row of response.quotes) {
     assert.equal(row.status, "quoted");
     if (row.status !== "quoted") assert.fail("expected quote");
@@ -83,9 +101,13 @@ test("preserves an available quote when the other token has no route", async () 
   const service = createStockQuoteService({
     symbol: "AAPL",
     fromAddress,
-    fetcher: async (url) => new URL(String(url)).searchParams.get("toToken") === aaplx.address
-      ? success(url)
-      : Response.json({ code: 1002, message: "No available quotes for the requested transfer" }, { status: 404 }),
+    fetcher: async (url) =>
+      new URL(String(url)).searchParams.get("toToken") === aaplx.address
+        ? success(url)
+        : Response.json(
+            { code: 1002, message: "No available quotes for the requested transfer" },
+            { status: 404 },
+          ),
   });
   const { quotes } = await service.getStockQuotes(amount);
   assert.equal(quotes[0].status, "quoted");
@@ -110,7 +132,9 @@ test("classifies upstream timeouts", async () => {
   const service = createStockQuoteService({
     symbol: "AAPL",
     fromAddress,
-    fetcher: async () => { throw new DOMException("quote timed out", "TimeoutError"); },
+    fetcher: async () => {
+      throw new DOMException("quote timed out", "TimeoutError");
+    },
   });
   const { quotes } = await service.getStockQuotes(amount);
   assert.ok(quotes.every((row) => row.status === "unavailable" && row.code === "TIMEOUT"));
@@ -139,9 +163,15 @@ test("deduplicates concurrent requests, caches both quotes and refreshes expired
     symbol: "AAPL",
     fromAddress,
     now: () => time,
-    fetcher: async (url) => { calls++; return success(url); },
+    fetcher: async (url) => {
+      calls++;
+      return success(url);
+    },
   });
-  const [first, concurrent] = await Promise.all([service.getStockQuotes(amount), service.getStockQuotes(amount)]);
+  const [first, concurrent] = await Promise.all([
+    service.getStockQuotes(amount),
+    service.getStockQuotes(amount),
+  ]);
   assert.deepEqual(first, concurrent);
   time = 29_999;
   assert.deepEqual(await service.getStockQuotes(amount), first);

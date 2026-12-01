@@ -9,7 +9,10 @@ export const dynamic = "force-dynamic";
 
 const headers = { "Cache-Control": "no-store" };
 
-export async function GET(request: Request, { params }: { params: Promise<{ symbol: string }> }): Promise<Response> {
+export async function GET(
+  request: Request,
+  { params }: { params: Promise<{ symbol: string }> },
+): Promise<Response> {
   const { symbol } = await params;
   const stock = findSupportedStock(symbol);
   if (!stock) return Response.json({ error: "unsupported-symbol" }, { status: 404, headers });

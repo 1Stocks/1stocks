@@ -18,19 +18,27 @@ export async function POST(request: Request, { params }: { params: Promise<{ sym
   if (!amount) return Response.json({ status: "INVALID_AMOUNT" }, { status: 400, headers });
   const key = process.env.OPENAI_API_KEY?.trim();
   const service = stockQuoteService(stock.symbol);
-  if (!key || !service || !verifySession) return Response.json({ status: "NOT_CONFIGURED" }, { status: 503, headers });
+  if (!key || !service || !verifySession)
+    return Response.json({ status: "NOT_CONFIGURED" }, { status: 503, headers });
   if (request.headers.get("sec-fetch-site") !== "same-origin") {
     return Response.json({ status: "FORBIDDEN" }, { status: 403, headers });
   }
   const session = await verifySession(request.headers.get("authorization"));
   if (session !== "OK") {
-    return Response.json({ status: session }, { status: session === "UNAUTHORIZED" ? 401 : 503, headers });
+    return Response.json(
+      { status: session },
+      { status: session === "UNAUTHORIZED" ? 401 : 503, headers },
+    );
   }
 
   const now = Date.now();
   if (now - budget.started >= 60_000) budget = { started: now, used: 0 };
   if (budget.used >= 4) return Response.json({ status: "RATE_LIMITED" }, { status: 429, headers });
   budget.used++;
-  const result = await explainIssuers(await service.getStockQuotes(amount), key, process.env.OPENAI_ISSUER_MODEL?.trim() || "gpt-4.1-mini");
+  const result = await explainIssuers(
+    await service.getStockQuotes(amount),
+    key,
+    process.env.OPENAI_ISSUER_MODEL?.trim() || "gpt-4.1-mini",
+  );
   return Response.json(result, { headers });
 }

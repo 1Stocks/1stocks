@@ -1,0 +1,5 @@
+package-lock.json
+**/.next
+packages/asset-catalog/registry/*.json
+.agents
+docs

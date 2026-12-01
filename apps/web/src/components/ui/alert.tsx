@@ -1,6 +1,6 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
 
 /**
  * OneStock Alert — shadcn base, restyled from Figcraft Inputs & Notes
@@ -11,18 +11,23 @@ const alertVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-border bg-panel text-foreground *:data-[slot=alert-description]:text-muted-foreground",
-        success: "border-alert-success-border bg-alert-success text-alert-success-foreground *:data-[slot=alert-description]:text-alert-success-foreground",
-        warning: "border-alert-warning-border bg-alert-warning text-alert-warning-foreground *:data-[slot=alert-description]:text-alert-warning-foreground",
-        destructive: "border-alert-destructive-border bg-alert-destructive text-alert-destructive-foreground *:data-[slot=alert-description]:text-alert-destructive-foreground",
+        default:
+          "border-border bg-panel text-foreground *:data-[slot=alert-description]:text-muted-foreground",
+        success:
+          "border-alert-success-border bg-alert-success text-alert-success-foreground *:data-[slot=alert-description]:text-alert-success-foreground",
+        warning:
+          "border-alert-warning-border bg-alert-warning text-alert-warning-foreground *:data-[slot=alert-description]:text-alert-warning-foreground",
+        destructive:
+          "border-alert-destructive-border bg-alert-destructive text-alert-destructive-foreground *:data-[slot=alert-description]:text-alert-destructive-foreground",
         info: "border-alert-info-border bg-alert-info text-alert-info-foreground *:data-[slot=alert-description]:text-alert-info-foreground",
+        highlight: "border-l-2 border-l-primary bg-muted",
       },
     },
     defaultVariants: {
       variant: "default",
     },
-  }
-)
+  },
+);
 
 function Alert({
   className,
@@ -36,7 +41,7 @@ function Alert({
       className={cn(alertVariants({ variant }), className)}
       {...props}
     />
-  )
+  );
 }
 
 function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
@@ -45,37 +50,30 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="alert-title"
       className={cn(
         "font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
-function AlertDescription({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+function AlertDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="alert-description"
       className={cn(
         "text-[13.5px] leading-5 text-balance md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_p:not(:last-child)]:mb-4",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div
-      data-slot="alert-action"
-      className={cn("absolute top-2 right-2", className)}
-      {...props}
-    />
-  )
+    <div data-slot="alert-action" className={cn("absolute top-2 right-2", className)} {...props} />
+  );
 }
 
-export { Alert, AlertTitle, AlertDescription, AlertAction, alertVariants }
+export { Alert, AlertTitle, AlertDescription, AlertAction, alertVariants };

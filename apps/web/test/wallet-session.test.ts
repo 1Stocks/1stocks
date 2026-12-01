@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canPreviewStock, embeddedSolanaAddress, isPrivyAppIdValid } from "../src/features/account/session-policy";
+import {
+  canPreviewStock,
+  embeddedSolanaAddress,
+  isPrivyAppIdValid,
+} from "../src/features/account/session-policy";
 
 test("a configured Apple preview requires a signed-in session and supports the unconfigured quote demo", () => {
   assert.equal(canPreviewStock("signed-in"), true);
@@ -21,8 +25,20 @@ test("restores the existing primary embedded Solana wallet without choosing an e
   const accounts = [
     { type: "wallet", chainType: "solana", walletClientType: "phantom", address: "external" },
     { type: "wallet", chainType: "ethereum", walletClientType: "privy", address: "ethereum" },
-    { type: "wallet", chainType: "solana", walletClientType: "privy", address: "secondary", walletIndex: 2 },
-    { type: "wallet", chainType: "solana", walletClientType: "privy-v2", address: primary, walletIndex: 0 },
+    {
+      type: "wallet",
+      chainType: "solana",
+      walletClientType: "privy",
+      address: "secondary",
+      walletIndex: 2,
+    },
+    {
+      type: "wallet",
+      chainType: "solana",
+      walletClientType: "privy-v2",
+      address: primary,
+      walletIndex: 0,
+    },
   ];
   assert.equal(embeddedSolanaAddress(accounts), primary);
   assert.equal(embeddedSolanaAddress(accounts.slice(0, 2)), undefined);

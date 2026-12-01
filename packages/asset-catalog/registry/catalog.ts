@@ -43,17 +43,21 @@ export function normalizeCatalog(products: readonly CatalogProduct[]) {
     groups.set(id, entry);
   }
   const featuredId = supportedStocks[0]?.catalogId;
-  return [...groups.values()].sort((a, b) => (a.id === featuredId ? -1 : b.id === featuredId ? 1 : a.ticker.localeCompare(b.ticker)));
+  return [...groups.values()].sort((a, b) =>
+    a.id === featuredId ? -1 : b.id === featuredId ? 1 : a.ticker.localeCompare(b.ticker),
+  );
 }
 
 export const catalog = normalizeCatalog([
-  ...ondo.assets.map(asset => ({ ...asset, verifiedAt: ondo.verifiedAt }) as CatalogProduct),
-  ...xstocks.assets.map(asset => ({ ...asset, verifiedAt: xstocks.verifiedAt }) as CatalogProduct),
-  ...verifiedBstocks.map(asset => ({ ...asset, verifiedAt: "2026-11-28" })),
+  ...ondo.assets.map((asset) => ({ ...asset, verifiedAt: ondo.verifiedAt }) as CatalogProduct),
+  ...xstocks.assets.map(
+    (asset) => ({ ...asset, verifiedAt: xstocks.verifiedAt }) as CatalogProduct,
+  ),
+  ...verifiedBstocks.map((asset) => ({ ...asset, verifiedAt: "2026-11-28" })),
 ]);
 
 function verifiedQuoteMint(product: CatalogProduct) {
-  const stock = supportedStocks.find(item => item.isin === product.underlying.isin);
+  const stock = supportedStocks.find((item) => item.isin === product.underlying.isin);
   if (!stock) return null;
   if (product.issuer === "xstocks") return tokenRegistry.AAPLx.solanaMainnet.mint;
   if (product.issuer === "ondo") return tokenRegistry.AAPLon.solanaMainnet.mint;
@@ -63,9 +67,14 @@ function verifiedQuoteMint(product: CatalogProduct) {
 export function catalogAvailability(product: CatalogProduct, now = Date.now()) {
   if (product.halted) return "restricted";
   if (!(Date.parse(product.verifiedAt) + 30 * 86_400_000 > now)) return "stale";
-  if (!product.deployments.some(deployment => deployment.chain === SOLANA_MAINNET)) return "unsupported-chain";
+  if (!product.deployments.some((deployment) => deployment.chain === SOLANA_MAINNET))
+    return "unsupported-chain";
   const mint = verifiedQuoteMint(product);
-  if (product.deployments.some(deployment => deployment.chain === SOLANA_MAINNET && deployment.address === mint?.address)) {
+  if (
+    product.deployments.some(
+      (deployment) => deployment.chain === SOLANA_MAINNET && deployment.address === mint?.address,
+    )
+  ) {
     return "quote-only";
   }
   return "catalog-only";
@@ -75,9 +84,10 @@ export function catalogDeployments(product: CatalogProduct, now = Date.now()) {
   const mint = verifiedQuoteMint(product);
   const availability = catalogAvailability(product, now);
 
-  return product.deployments.map(deployment => {
+  return product.deployments.map((deployment) => {
     const network = catalogNetwork(deployment.chain);
-    const officialMint = deployment.chain === SOLANA_MAINNET && deployment.address === mint?.address;
+    const officialMint =
+      deployment.chain === SOLANA_MAINNET && deployment.address === mint?.address;
     return {
       ...deployment,
       id: catalogDeploymentId(deployment.chain, deployment.address),
@@ -89,8 +99,10 @@ export function catalogDeployments(product: CatalogProduct, now = Date.now()) {
 }
 
 export const availabilityLabels = {
-  restricted: "Dibatasi penerbit", stale: "Perlu verifikasi ulang",
-  "unsupported-chain": "Di luar jaringan MVP", "quote-only": "Pratinjau kuotasi",
+  restricted: "Dibatasi penerbit",
+  stale: "Perlu verifikasi ulang",
+  "unsupported-chain": "Di luar jaringan MVP",
+  "quote-only": "Pratinjau kuotasi",
   "catalog-only": "Kuotasi belum tersedia",
 };
 

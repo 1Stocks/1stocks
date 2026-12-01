@@ -25,12 +25,19 @@ export async function GET(request: Request) {
   );
 
   try {
-    return Response.json({ cluster: "mainnet-beta", holdings: await cachedHoldings(wallet) }, { headers });
+    return Response.json(
+      { cluster: "mainnet-beta", holdings: await cachedHoldings(wallet) },
+      { headers },
+    );
   } catch (error) {
     if (error instanceof SolanaBalanceRateLimit) {
-      return Response.json({ code: "RATE_LIMITED" }, {
-        status: 429, headers: { ...headers, "Retry-After": "20" },
-      });
+      return Response.json(
+        { code: "RATE_LIMITED" },
+        {
+          status: 429,
+          headers: { ...headers, "Retry-After": "20" },
+        },
+      );
     }
     return Response.json({ code: "HOLDINGS_UNAVAILABLE" }, { status: 502, headers });
   }

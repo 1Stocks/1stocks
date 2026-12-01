@@ -1,12 +1,27 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatAtomic, isCurrentQuote, readRupiah, type QuotedToken } from "../src/features/buy-stock/quote-display";
+import {
+  formatAtomic,
+  isCurrentQuote,
+  readRupiah,
+  type QuotedToken,
+} from "../src/features/buy-stock/quote-display";
 
 test("rupiah input accepts whole numbers and standard Indonesian grouping only", () => {
   assert.equal(readRupiah("100000"), "100000");
   assert.equal(readRupiah("  100.000  "), "100000");
   assert.equal(readRupiah("999.999.999.999"), "999999999999");
-  for (const invalid of ["", "0", "-1", "1,25", "1.50", "100.00", "1e5", "1 000", "1.000.000.000.000"]) {
+  for (const invalid of [
+    "",
+    "0",
+    "-1",
+    "1,25",
+    "1.50",
+    "100.00",
+    "1e5",
+    "1 000",
+    "1.000.000.000.000",
+  ]) {
     assert.equal(readRupiah(invalid), null, invalid);
   }
 });

@@ -4,10 +4,14 @@ import { estimateSample } from "../src/features/landing/legacy/legacy-estimate";
 
 test("legacy landing calculator preserves rupiah grouping and rounds the example fee and token amount", () => {
   assert.deepEqual(estimateSample(" 250.000 "), {
-    amount: 250000n, fee: 1250n, tokens: "0,062187",
+    amount: 250000n,
+    fee: 1250n,
+    tokens: "0,062187",
   });
   assert.deepEqual(estimateSample("10100"), {
-    amount: 10100n, fee: 51n, tokens: "0,002512",
+    amount: 10100n,
+    fee: 51n,
+    tokens: "0,002512",
   });
   assert.equal(estimateSample("100.000.000")?.tokens, "24,875");
 });

@@ -22,7 +22,11 @@ export function LandingEntry({ compact = false }: { compact?: boolean }) {
   }
 
   if (compact && status !== "signed-out") {
-    return <a className={className} href="#mulai">Masuk</a>;
+    return (
+      <a className={className} href="#mulai">
+        Masuk
+      </a>
+    );
   }
 
   return (
