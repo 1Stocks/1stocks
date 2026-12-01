@@ -3,56 +3,157 @@
 import Image from "next/image";
 import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   issuerProfiles,
   quotedStock,
   tokenRegistry,
+  type IssuerComparisonGap,
   type IssuerEvaluation,
   type IssuerSelection,
-  type StockQuotesResponse,
   type QuoteAmount,
+  type QuoteErrorCode,
   type QuoteFee,
+  type StockQuotesResponse,
 } from "@1stocks/shared";
-import {
-  formatAtomic,
-  isCurrentQuote,
-  quoteErrors,
-  readRupiah,
-  type QuotedToken,
-} from "./quote-display";
+import { formatAtomic, isCurrentQuote, readRupiah, type QuotedToken } from "./quote-display";
 import { SignInControl } from "@/features/account/components/account-menu";
 import { useWalletSession } from "@/features/account/use-wallet-session";
 import { canPreviewStock } from "@/features/account/session-policy";
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
 import { IssuerAnalysis } from "./components/issuer-analysis-card";
 import { MultichainQuotes } from "./components/multichain-quotes";
+import type { Locale } from "@/i18n/config";
+import { useActiveLocale } from "@/i18n/use-locale";
+import { formatDateTime, formatRupiah } from "@/lib/formatters";
 import styles from "./buy-stock-page.module.css";
 
 const presets = [
-  { value: "100000", label: "100 rb" },
-  { value: "500000", label: "500 rb" },
-  { value: "1000000", label: "1 jt" },
-  { value: "5000000", label: "5 jt" },
-];
-const time = new Intl.DateTimeFormat("id-ID", {
-  timeZone: "Asia/Jakarta",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-});
-const formatTime = (iso: string) => `${time.format(new Date(iso))} WIB`;
-const rupiah = (amount: string) => `Rp${formatAtomic(amount, 0)}`;
-const quantity = ({ amountAtomic, decimals, symbol }: QuoteAmount<string>) =>
-  `${formatAtomic(amountAtomic, decimals)} ${symbol}`;
-const minimum = (quote: QuotedToken) =>
-  quantity({ ...quote.output, amountAtomic: quote.minimumOutputAtomic });
-const route = (quote: QuotedToken) => (quote.router ? `LI.FI via ${quote.router}` : "LI.FI");
-const costPerShare = (value: string) => formatAtomic(value.replace(".", ""), 2);
-const feeNames = new Map([
-  ["LIFI Fixed Fee", "Biaya LI.FI"],
-  ["Rent Exemption Deposit", "Setoran akun token Solana"],
-  ["SEND", "Biaya kirim jaringan"],
-]);
+  { value: "100000", label: "hundredThousand" },
+  { value: "500000", label: "fiveHundredThousand" },
+  { value: "1000000", label: "oneMillion" },
+  { value: "5000000", label: "fiveMillion" },
+] as const;
+
+type BuyCopy = ReturnType<typeof useTranslations<"buyStock">>;
+type ErrorCopy = ReturnType<typeof useTranslations<"errors">>;
+type QuoteProblem =
+  | "QUOTE_NOT_CONFIGURED"
+  | "INVALID_AMOUNT"
+  | "RATE_LIMITED"
+  | "UPSTREAM_ERROR"
+  | "TIMEOUT"
+  | "LOAD_FAILED";
+
+const clock = { hour: "2-digit", minute: "2-digit", second: "2-digit" } as const;
+const formatTime = (iso: string, locale: Locale) => formatDateTime(iso, locale, clock);
+const rupiah = (amount: string, locale: Locale) => formatRupiah(BigInt(amount), locale);
+const quantity = (amount: QuoteAmount<string>, locale: Locale) =>
+  `${formatAtomic(amount.amountAtomic, amount.decimals, locale)} ${amount.symbol}`;
+const minimum = (quote: QuotedToken, locale: Locale) =>
+  quantity({ ...quote.output, amountAtomic: quote.minimumOutputAtomic }, locale);
+const costPerShare = (value: string, locale: Locale) =>
+  formatAtomic(value.replace(".", ""), 2, locale);
+
+function quoteProblem(code: QuoteErrorCode, t: ErrorCopy) {
+  switch (code) {
+    case "NO_ROUTE":
+      return t("quote.noRoute");
+    case "TIMEOUT":
+      return t("quote.timeout");
+    case "RATE_LIMITED":
+      return t("quote.rateLimited");
+    case "UPSTREAM_ERROR":
+      return t("quote.upstream");
+    case "BUSY":
+      return t("quote.busy");
+    default: {
+      const unreachable: never = code;
+      return unreachable;
+    }
+  }
+}
+
+function problemMessage(problem: QuoteProblem, t: ErrorCopy) {
+  switch (problem) {
+    case "QUOTE_NOT_CONFIGURED":
+      return t("quoteNotConfigured");
+    case "INVALID_AMOUNT":
+      return t("invalidAmount");
+    case "RATE_LIMITED":
+      return t("quote.rateLimited");
+    case "UPSTREAM_ERROR":
+      return t("quote.upstream");
+    case "TIMEOUT":
+      return t("quote.timeout");
+    case "LOAD_FAILED":
+      return t("quoteLoadFailed");
+    default: {
+      const unreachable: never = problem;
+      return unreachable;
+    }
+  }
+}
+
+function feeName(name: string, t: BuyCopy) {
+  switch (name) {
+    case "LIFI Fixed Fee":
+      return t("feeNames.lifi");
+    case "Rent Exemption Deposit":
+      return t("feeNames.rent");
+    case "SEND":
+      return t("feeNames.send");
+    default:
+      return name;
+  }
+}
+
+function feeStatus(included: boolean | undefined, t: BuyCopy) {
+  switch (included) {
+    case undefined:
+      return t("feeStatusUnknown");
+    case true:
+      return t("feeIncluded");
+    case false:
+      return t("feeExcluded");
+    default: {
+      const unreachable: never = included;
+      return unreachable;
+    }
+  }
+}
+
+function gapLabel(gap: IssuerComparisonGap, t: BuyCopy) {
+  switch (gap) {
+    case "ELIGIBILITY_UNVERIFIED":
+      return t("gaps.eligibility");
+    case "EXPOSURE_UNVERIFIED":
+      return t("gaps.exposure");
+    case "COST_INCOMPLETE":
+      return t("gaps.cost");
+    case "BUDGET_EXCEEDED":
+      return t("gaps.budget");
+    case "PRICE_IMPACT_EXCEEDED":
+      return t("gaps.priceImpact");
+    default: {
+      const unreachable: never = gap;
+      return unreachable;
+    }
+  }
+}
+
+function reviewRisk(token: QuotedToken["token"], t: BuyCopy) {
+  switch (token) {
+    case "AAPLx":
+      return t("issuerProfiles.AAPLx.reviewRisk");
+    case "AAPLon":
+      return t("issuerProfiles.AAPLon.reviewRisk");
+    default: {
+      const unreachable: never = token;
+      return unreachable;
+    }
+  }
+}
 
 type QuoteSet = { amount: string; data: StockQuotesResponse };
 type Review = { set: QuoteSet; quote: QuotedToken };
@@ -61,65 +162,67 @@ type Step =
   | { name: "compare"; set: QuoteSet; selected: QuotedToken | null }
   | { name: "review" | "result"; review: Review };
 
-const gapLabels = {
-  ELIGIBILITY_UNVERIFIED: "Kelayakan pengguna belum diverifikasi",
-  EXPOSURE_UNVERIFIED: "Normalisasi eksposur belum terverifikasi",
-  COST_INCOMPLETE: "Biaya total dalam IDRX belum terverifikasi",
-  BUDGET_EXCEEDED: "Biaya total melebihi nominal",
-  PRICE_IMPACT_EXCEEDED: "Dampak harga melebihi batas",
-};
-
-function describeDecision(decision: IssuerSelection["decision"]) {
-  if (decision.status === "recommended")
-    return {
-      title: "Rekomendasi untuk nominal ini",
-      detail:
-        "Dipilih dari penawaran dengan kelayakan, eksposur, dan biaya dalam anggaran yang terverifikasi.",
-    };
-  if (decision.status === "only_quotable")
-    return {
-      title: "Satu penawaran tersedia",
-      detail:
-        "Hanya satu produk punya penawaran yang masih berlaku. Kelayakan pengguna mengikuti ketentuan penerbit.",
-    };
-  const messages = {
-    NO_FRESH_ROUTES: {
-      title: "Penawaran belum tersedia",
-      detail: "Lihat alasan per penerbit, perbarui estimasi, atau ubah nominal.",
-    },
-    MISSING_COMPARISON_DATA: {
-      title: "Rekomendasi belum tersedia",
-      detail:
-        "1Stocks belum bisa memastikan kesetaraan eksposur, kelayakan, dan biaya total untuk semua penawaran ini.",
-    },
-    INCOMPARABLE_PRODUCTS: {
-      title: "Rekomendasi belum tersedia",
-      detail: "Produk yang tersedia tidak memiliki dasar perbandingan eksposur yang setara.",
-    },
-    COST_TIE: {
-      title: "Biaya estimasi setara",
-      detail: "Perbandingan biaya untuk nominal ini tidak menghasilkan satu pilihan.",
-    },
-    COST_RANGES_OVERLAP: {
-      title: "Rentang biaya tumpang tindih",
-      detail: "Pilihan dengan estimasi terendah dapat berubah pada batas minimum diterima.",
-    },
-  };
-  return messages[decision.reason];
+function unavailableDecision(
+  reason: Extract<IssuerSelection["decision"], { status: "unavailable" }>["reason"],
+  t: BuyCopy,
+) {
+  switch (reason) {
+    case "NO_FRESH_ROUTES":
+      return { title: t("decisions.noRoutesTitle"), detail: t("decisions.noRoutesDetail") };
+    case "MISSING_COMPARISON_DATA":
+      return { title: t("decisions.missingDataTitle"), detail: t("decisions.missingDataDetail") };
+    case "INCOMPARABLE_PRODUCTS":
+      return { title: t("decisions.incomparableTitle"), detail: t("decisions.incomparableDetail") };
+    case "COST_TIE":
+      return { title: t("decisions.tieTitle"), detail: t("decisions.tieDetail") };
+    case "COST_RANGES_OVERLAP":
+      return { title: t("decisions.overlapTitle"), detail: t("decisions.overlapDetail") };
+    default: {
+      const unreachable: never = reason;
+      return unreachable;
+    }
+  }
 }
 
-function explainExclusion(reason: Extract<IssuerEvaluation, { status: "excluded" }>["reason"]) {
+function describeDecision(decision: IssuerSelection["decision"], t: BuyCopy) {
+  switch (decision.status) {
+    case "recommended":
+      return { title: t("decisions.recommendedTitle"), detail: t("decisions.recommendedDetail") };
+    case "only_quotable":
+      return { title: t("decisions.onlyTitle"), detail: t("decisions.onlyDetail") };
+    case "unavailable":
+      return unavailableDecision(decision.reason, t);
+    default: {
+      const unreachable: never = decision;
+      return unreachable;
+    }
+  }
+}
+
+function explainExclusion(
+  reason: Extract<IssuerEvaluation, { status: "excluded" }>["reason"],
+  t: BuyCopy,
+  errors: ErrorCopy,
+) {
   switch (reason) {
     case "UNSUPPORTED_SOLANA":
-      return "Deployment ini belum didukung oleh adapter pratinjau.";
+      return t("exclusions.unsupportedSolana");
     case "JURISDICTION_RESTRICTED":
-      return "Penerbit membatasi akses AAPLB untuk pengguna Indonesia.";
+      return t("exclusions.jurisdiction");
     case "PRODUCT_RESTRICTED":
-      return "Ketentuan penerbit mengecualikan produk ini untuk profil pengguna.";
+      return t("exclusions.product");
     case "QUOTE_EXPIRED":
-      return "Estimasi kedaluwarsa.";
-    default:
-      return quoteErrors[reason];
+      return t("exclusions.expired");
+    case "NO_ROUTE":
+    case "TIMEOUT":
+    case "RATE_LIMITED":
+    case "UPSTREAM_ERROR":
+    case "BUSY":
+      return quoteProblem(reason, errors);
+    default: {
+      const unreachable: never = reason;
+      return unreachable;
+    }
   }
 }
 
@@ -133,6 +236,7 @@ function findQuote(set: QuoteSet, quoteId: string, token: QuotedToken["token"]) 
 function summarizeOffer(
   set: QuoteSet,
   now: number,
+  t: BuyCopy,
 ): { title: string; detail: string; quote?: QuotedToken } {
   const { decision, candidates } = set.data.selection;
   if (
@@ -142,23 +246,26 @@ function summarizeOffer(
     )
   ) {
     return {
-      title: "Perbandingan kedaluwarsa",
-      detail: "Perbarui estimasi untuk mengevaluasi penerbit lagi.",
+      title: t("decisions.comparisonExpiredTitle"),
+      detail: t("decisions.comparisonExpiredDetail"),
     };
   }
   if (decision.status !== "unavailable") {
     const quote = findQuote(set, decision.quoteId, decision.token);
-    if (quote && isCurrentQuote(quote, now)) return { ...describeDecision(decision), quote };
-    return { title: "Estimasi kedaluwarsa", detail: "Perbarui estimasi untuk melanjutkan." };
+    if (quote && isCurrentQuote(quote, now)) return { ...describeDecision(decision, t), quote };
+    return {
+      title: t("decisions.estimateExpiredTitle"),
+      detail: t("decisions.estimateExpiredDetail"),
+    };
   }
   const quotable = candidates.filter((candidate) => candidate.status === "quotable");
   if (quotable.length && !quotable.some((candidate) => isCurrentCandidate(set, candidate, now))) {
     return {
-      title: "Estimasi kedaluwarsa",
-      detail: "Perbarui estimasi untuk melihat penawaran terbaru.",
+      title: t("decisions.estimateExpiredTitle"),
+      detail: t("decisions.offersExpiredDetail"),
     };
   }
-  return describeDecision(decision);
+  return describeDecision(decision, t);
 }
 
 function isCurrentCandidate(
@@ -171,26 +278,22 @@ function isCurrentCandidate(
 }
 
 function Fees({ title, costs }: { title: string; costs: QuoteFee[] }) {
+  const t = useTranslations("buyStock");
+  const locale = useActiveLocale();
   return (
     <div className={styles.fees}>
       <h3>{title}</h3>
       {costs.length === 0 ? (
-        <p>Tidak dirinci oleh LI.FI.</p>
+        <p>{t("feesNotItemized")}</p>
       ) : (
         <dl className={styles.lines}>
           {costs.map((fee, index) => (
             <div key={index}>
               <dt>
-                {feeNames.get(fee.name) ?? fee.name}
-                <small>
-                  {fee.included === undefined
-                    ? "Status biaya tidak dirinci"
-                    : fee.included
-                      ? "Sudah termasuk dalam estimasi"
-                      : "Di luar estimasi"}
-                </small>
+                {feeName(fee.name, t)}
+                <small>{feeStatus(fee.included, t)}</small>
               </dt>
-              <dd className={styles.figure}>{quantity(fee.amount)}</dd>
+              <dd className={styles.figure}>{quantity(fee.amount, locale)}</dd>
             </div>
           ))}
         </dl>
@@ -199,7 +302,48 @@ function Fees({ title, costs }: { title: string; costs: QuoteFee[] }) {
   );
 }
 
+function issuerField(
+  token: "AAPLx" | "AAPLon",
+  field: "instrument" | "dividendTreatment" | "restriction",
+  t: BuyCopy,
+) {
+  switch (token) {
+    case "AAPLx":
+      switch (field) {
+        case "instrument":
+          return t("issuerProfiles.AAPLx.instrument");
+        case "dividendTreatment":
+          return t("issuerProfiles.AAPLx.dividendTreatment");
+        case "restriction":
+          return t("issuerProfiles.AAPLx.restriction");
+        default: {
+          const unreachable: never = field;
+          return unreachable;
+        }
+      }
+    case "AAPLon":
+      switch (field) {
+        case "instrument":
+          return t("issuerProfiles.AAPLon.instrument");
+        case "dividendTreatment":
+          return t("issuerProfiles.AAPLon.dividendTreatment");
+        case "restriction":
+          return t("issuerProfiles.AAPLon.restriction");
+        default: {
+          const unreachable: never = field;
+          return unreachable;
+        }
+      }
+    default: {
+      const unreachable: never = token;
+      return unreachable;
+    }
+  }
+}
+
 function IssuerTerms({ set }: { set: QuoteSet }) {
+  const t = useTranslations("buyStock");
+  const locale = useActiveLocale();
   const columns = quotedStock.buyTokens.map((token) => {
     const candidate = set.data.selection.candidates.find((entry) => entry.token === token);
     const quotable = candidate?.status === "quotable" ? candidate : undefined;
@@ -211,19 +355,19 @@ function IssuerTerms({ set }: { set: QuoteSet }) {
     };
   });
   const terms = [
-    { field: "instrument", label: "Instrumen" },
-    { field: "dividendTreatment", label: "Dividen" },
-    { field: "restriction", label: "Ketentuan" },
+    { field: "instrument", label: t("instrument") },
+    { field: "dividendTreatment", label: t("dividend") },
+    { field: "restriction", label: t("terms") },
   ] as const;
 
   return (
     <section className={styles.panel} aria-labelledby="issuer-terms">
-      <h2 id="issuer-terms">Syarat tiap penerbit</h2>
+      <h2 id="issuer-terms">{t("termsTitle")}</h2>
       <table className={styles.issuerTerms}>
         <thead>
           <tr>
             <th scope="col">
-              <span className="sr-only">Jenis informasi</span>
+              <span className="sr-only">{t("infoKind")}</span>
             </th>
             {columns.map(({ token }) => (
               <th scope="col" key={token}>
@@ -237,50 +381,47 @@ function IssuerTerms({ set }: { set: QuoteSet }) {
           {terms.map(({ field, label }) => (
             <tr key={field}>
               <th scope="row">{label}</th>
-              {columns.map(({ token, profile }) => (
-                <td key={token}>{profile[field]}</td>
+              {columns.map(({ token }) => (
+                <td key={token}>{issuerField(token, field, t)}</td>
               ))}
             </tr>
           ))}
           <tr>
-            <th scope="row">Dasar perbandingan biaya</th>
+            <th scope="row">{t("costBasis")}</th>
             {columns.map(({ token, evaluation, quote }) => (
               <td key={token}>
                 {evaluation?.costPerShare ? (
                   <p>
-                    {costPerShare(evaluation.costPerShare.estimated)} IDRX per eksposur satu saham.
-                    Pada minimum diterima {costPerShare(evaluation.costPerShare.atMinimumReceived)}{" "}
-                    IDRX.
+                    {t("costPerShare", {
+                      estimated: costPerShare(evaluation.costPerShare.estimated, locale),
+                      minimum: costPerShare(evaluation.costPerShare.atMinimumReceived, locale),
+                    })}
                   </p>
                 ) : evaluation && evaluation.gaps.length ? (
                   <ul>
                     {evaluation.gaps.map((gap) => (
-                      <li key={gap}>{gapLabels[gap]}</li>
+                      <li key={gap}>{gapLabel(gap, t)}</li>
                     ))}
                   </ul>
                 ) : (
-                  <p>
-                    {quote
-                      ? "Evaluasi biaya memerlukan perbandingan dengan produk lain."
-                      : "Penawaran belum tersedia."}
-                  </p>
+                  <p>{quote ? t("costNeedsPeers") : t("offerUnavailable")}</p>
                 )}
                 {quote && (
                   <details className={styles.resultFees}>
-                    <summary>Biaya penawaran {token}</summary>
-                    <Fees title="Biaya rute" costs={quote.feeCosts} />
-                    <Fees title="Biaya jaringan" costs={quote.gasCosts} />
+                    <summary>{t("offerFees", { token })}</summary>
+                    <Fees title={t("routeFees")} costs={quote.feeCosts} />
+                    <Fees title={t("networkFees")} costs={quote.gasCosts} />
                   </details>
                 )}
               </td>
             ))}
           </tr>
           <tr>
-            <th scope="row">Dokumen</th>
+            <th scope="row">{t("documents")}</th>
             {columns.map(({ token, profile }) => (
               <td key={token}>
                 <a href={profile.documentUrl} target="_blank" rel="noreferrer">
-                  Dokumen {token} ↗
+                  {t("documentLink", { token })}
                 </a>
               </td>
             ))}
@@ -300,23 +441,26 @@ export function BuyStockPage({ symbol }: { symbol: string }) {
 }
 
 function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean }) {
+  const t = useTranslations("buyStock");
+  const errors = useTranslations("errors");
+  const locale = useActiveLocale();
   const [amount, setAmount] = useState("");
   const [showValidation, setShowValidation] = useState(false);
   const [step, setStep] = useState<Step>({ name: "detail" });
   const [busy, setBusy] = useState(false);
-  const [apiError, setApiError] = useState("");
+  const [apiError, setApiError] = useState<QuoteProblem | null>(null);
   const [quoteNow, setQuoteNow] = useState(0);
   const request = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const parsed = readRupiah(amount);
+  const parsed = readRupiah(amount, locale);
   const invalid = (showValidation || amount.length > 0) && parsed === null;
   const offer = step.name === "detail" ? step.offer : undefined;
   const activeSet =
     step.name === "compare" ? step.set : step.name === "review" ? step.review.set : offer;
-  const offerSummary = offer ? summarizeOffer(offer, quoteNow) : null;
+  const offerSummary = offer ? summarizeOffer(offer, quoteNow, t) : null;
   const comparison = step.name === "compare" ? step : null;
-  const comparisonSummary = comparison ? summarizeOffer(comparison.set, quoteNow) : null;
+  const comparisonSummary = comparison ? summarizeOffer(comparison.set, quoteNow, t) : null;
   const review = step.name === "review" ? step.review : null;
   const reviewCurrent = review !== null && isCurrentQuote(review.quote, quoteNow);
 
@@ -357,14 +501,14 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
 
   function editAmount(next: string) {
     cancelRequest();
-    setApiError("");
+    setApiError(null);
     setAmount(next);
     setStep({ name: "detail" });
   }
 
   function backToDetail() {
     cancelRequest();
-    setApiError("");
+    setApiError(null);
     setStep({ name: "detail" });
     window.requestAnimationFrame(() => input.current?.focus());
   }
@@ -374,7 +518,7 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
     const controller = new AbortController();
     request.current = controller;
     setBusy(true);
-    setApiError("");
+    setApiError(null);
     try {
       const query = new URLSearchParams({ amountIdrx: nominal });
       const timeout = AbortSignal.timeout(12_000);
@@ -385,12 +529,12 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
         if (request.current !== controller || controller.signal.aborted) return;
         setApiError(
           problem?.code === "QUOTE_NOT_CONFIGURED"
-            ? "Layanan estimasi LI.FI belum terhubung."
+            ? "QUOTE_NOT_CONFIGURED"
             : problem?.code === "INVALID_AMOUNT"
-              ? "Periksa kembali nominal rupiah."
+              ? "INVALID_AMOUNT"
               : response.status === 429
-                ? quoteErrors.RATE_LIMITED
-                : quoteErrors.UPSTREAM_ERROR,
+                ? "RATE_LIMITED"
+                : "UPSTREAM_ERROR",
         );
         return;
       }
@@ -401,15 +545,13 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
       const set = { amount: nominal, data };
       setStep(
         destination === "compare"
-          ? { name: "compare", set, selected: summarizeOffer(set, now).quote ?? null }
+          ? { name: "compare", set, selected: summarizeOffer(set, now, t).quote ?? null }
           : { name: "detail", offer: set },
       );
     } catch (error) {
       if (request.current !== controller || controller.signal.aborted) return;
       setApiError(
-        error instanceof DOMException && error.name === "TimeoutError"
-          ? quoteErrors.TIMEOUT
-          : "Estimasi belum bisa dimuat. Coba minta estimasi lagi.",
+        error instanceof DOMException && error.name === "TimeoutError" ? "TIMEOUT" : "LOAD_FAILED",
       );
     } finally {
       if (request.current === controller) {
@@ -433,10 +575,12 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
 
   function reviewOffer(set: QuoteSet) {
     const now = Date.now();
-    const quote = summarizeOffer(set, now).quote;
+    const quote = summarizeOffer(set, now, t).quote;
     if (quote && validForReview(quote, now)) setStep({ name: "review", review: { set, quote } });
     else setQuoteNow(now);
   }
+
+  const errorText = apiError ? problemMessage(apiError, errors) : "";
 
   return (
     <div className={styles.main} aria-busy={busy}>
@@ -447,17 +591,20 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
               href="/markets"
               className="mb-2 inline-block text-sm text-landing-muted hover:text-landing-accent"
             >
-              ← Pasar
+              {t("backToMarkets")}
             </Link>
             <Link
               href={`/markets/${findSupportedStock("AAPL")?.catalogId}`}
               className="ml-4 text-sm text-landing-muted hover:text-landing-accent"
             >
-              Katalog penerbit
+              {t("issuerCatalog")}
             </Link>
-            <h1>Apple Inc.</h1>
+            <h1>{t("company")}</h1>
             <p>
-              {quotedStock.ticker} · {quotedStock.buyTokens.length} produk token saham
+              {t("productCount", {
+                ticker: quotedStock.ticker,
+                count: quotedStock.buyTokens.length,
+              })}
             </p>
           </header>
 
@@ -471,19 +618,14 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
                 className="block h-auto max-w-full"
                 unoptimized
               />
-              <figcaption className="text-xs text-landing-muted">
-                Ilustrasi grafik. Harga referensi belum tersedia.
-              </figcaption>
+              <figcaption className="text-xs text-landing-muted">{t("chartCaption")}</figcaption>
             </figure>
             <section
               className="grid gap-3 border-b border-solid border-landing-border pb-5"
               aria-labelledby="apple-terms"
             >
-              <h2 id="apple-terms">Tentang token Apple</h2>
-              <p className="text-landing-muted">
-                1Stocks memeriksa penawaran xStocks dan Ondo untuk nominal yang kamu masukkan.
-                Ketentuan hukum, hak pemegang, dan risiko mengikuti dokumen masing-masing penerbit.
-              </p>
+              <h2 id="apple-terms">{t("aboutTitle")}</h2>
+              <p className="text-landing-muted">{t("aboutBody")}</p>
               <div className={styles.termsLinks}>
                 {quotedStock.buyTokens.map((token) => (
                   <a
@@ -498,18 +640,18 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
               </div>
             </section>
             <section className="grid gap-3" aria-labelledby="apple-market">
-              <h2 id="apple-market">Ringkasan Apple</h2>
+              <h2 id="apple-market">{t("summaryTitle")}</h2>
               <dl className="grid gap-3 text-sm sm:grid-cols-3">
                 <div>
-                  <dt className="text-landing-muted">Saham acuan</dt>
-                  <dd>Apple Inc. (AAPL)</dd>
+                  <dt className="text-landing-muted">{t("referenceStock")}</dt>
+                  <dd>{t("referenceValue")}</dd>
                 </div>
                 <div>
-                  <dt className="text-landing-muted">Produk yang dievaluasi</dt>
-                  <dd>AAPLx dan AAPLon</dd>
+                  <dt className="text-landing-muted">{t("evaluatedProducts")}</dt>
+                  <dd>{t("evaluatedValue")}</dd>
                 </div>
                 <div>
-                  <dt className="text-landing-muted">Dibatasi untuk Indonesia</dt>
+                  <dt className="text-landing-muted">{t("restrictedForIndonesia")}</dt>
                   <dd>AAPLB</dd>
                 </div>
               </dl>
@@ -518,10 +660,7 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
 
           <div className={`${styles.assetPanels} ${styles.buyPanel}`}>
             {!canQuote && (
-              <section
-                className={`${styles.panel} ${styles.buy}`}
-                aria-label="Akses pratinjau Apple"
-              >
+              <section className={`${styles.panel} ${styles.buy}`} aria-label={t("previewAccess")}>
                 <TradingHeader />
                 <SignInControl className={styles.primary} />
               </section>
@@ -529,7 +668,7 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
             {canQuote && (
               <form className={`${styles.panel} ${styles.buy}`} onSubmit={submitAmount} noValidate>
                 <TradingHeader />
-                <label htmlFor="apple-amount">Jumlah (rupiah)</label>
+                <label htmlFor="apple-amount">{t("amountLabel")}</label>
                 <div className={styles.amountField} data-invalid={invalid || undefined}>
                   <span aria-hidden="true">Rp</span>
                   <input
@@ -542,36 +681,36 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
                     value={amount}
                     onChange={(event) => editAmount(event.target.value)}
                     onBlur={() => {
-                      if (parsed) setAmount(formatAtomic(parsed, 0));
+                      if (parsed) setAmount(formatAtomic(parsed, 0, locale));
                     }}
                     aria-invalid={invalid}
                     aria-describedby="amount-help"
                   />
                 </div>
-                <div className={styles.presets} role="group" aria-label="Pilihan nominal">
+                <div className={styles.presets} role="group" aria-label={t("amountChoices")}>
                   {presets.map(({ value, label }) => (
                     <button
                       type="button"
                       key={value}
-                      aria-label={rupiah(value)}
+                      aria-label={rupiah(value, locale)}
                       aria-pressed={parsed === value}
-                      onClick={() => editAmount(formatAtomic(value, 0))}
+                      onClick={() => editAmount(formatAtomic(value, 0, locale))}
                     >
-                      {label}
+                      {t(`presets.${label}`)}
                     </button>
                   ))}
                 </div>
                 {invalid && (
                   <p className={styles.error} role="alert">
-                    Masukkan nominal rupiah bulat mulai Rp1, hingga 12 digit.
+                    {t("invalidAmount")}
                   </p>
                 )}
                 <p className={styles.amountHelp} id="amount-help">
-                  Kamu bisa melihat penawaran tanpa menggunakan saldo rupiah.
+                  {t("amountHelp")}
                 </p>
-                {apiError && (
+                {errorText && (
                   <p className={styles.error} role="alert">
-                    {apiError}
+                    {errorText}
                   </p>
                 )}
                 <button
@@ -579,15 +718,11 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
                   type="submit"
                   disabled={busy}
                 >
-                  {busy
-                    ? "Memeriksa penawaran penerbit…"
-                    : offer
-                      ? "Perbarui estimasi"
-                      : "Lihat estimasi"}
+                  {busy ? t("checkingOffers") : offer ? t("refreshEstimate") : t("viewEstimate")}
                 </button>
                 {busy && (
                   <span className="sr-only" role="status">
-                    Meminta penawaran token Apple.
+                    {t("requestingOffers")}
                   </span>
                 )}
               </form>
@@ -595,7 +730,7 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
             {offer && offerSummary && (
               <section
                 className={`${styles.panel} ${styles.offer}`}
-                aria-label="Hasil evaluasi penerbit"
+                aria-label={t("evaluationResult")}
                 aria-live="polite"
               >
                 <h2>{offerSummary.title}</h2>
@@ -603,12 +738,14 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
                 {offerSummary.quote && (
                   <dl className={styles.lines}>
                     <div>
-                      <dt>Penerbit</dt>
+                      <dt>{t("issuer")}</dt>
                       <dd>{tokenRegistry[offerSummary.quote.token].issuer}</dd>
                     </div>
                     <div>
-                      <dt>Estimasi diterima</dt>
-                      <dd className={styles.figure}>{quantity(offerSummary.quote.output)}</dd>
+                      <dt>{t("estimatedReceived")}</dt>
+                      <dd className={styles.figure}>
+                        {quantity(offerSummary.quote.output, locale)}
+                      </dd>
                     </div>
                   </dl>
                 )}
@@ -619,7 +756,7 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
                     disabled={busy}
                     onClick={() => reviewOffer(offer)}
                   >
-                    Tinjau estimasi
+                    {t("reviewEstimate")}
                   </button>
                 )}
                 <button
@@ -627,11 +764,11 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
                   type="button"
                   disabled={busy}
                   onClick={() => {
-                    setApiError("");
+                    setApiError(null);
                     setStep({ name: "compare", set: offer, selected: offerSummary.quote ?? null });
                   }}
                 >
-                  Lihat perbandingan penerbit
+                  {t("compareIssuers")}
                 </button>
               </section>
             )}
@@ -642,20 +779,17 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
       {comparison && comparisonSummary && (
         <section className={styles.compare}>
           <button type="button" className={styles.back} onClick={backToDetail}>
-            ← Ubah nominal
+            {t("editAmount")}
           </button>
           <h1 tabIndex={-1} ref={heading}>
-            Bandingkan token Apple
+            {t("compareTitle")}
           </h1>
-          <p className={styles.intro}>
-            Penawaran seluruh penerbit memakai nominal yang sama. Ketersediaan penawaran belum
-            memverifikasi kelayakan pengguna.
-          </p>
+          <p className={styles.intro}>{t("compareIntro")}</p>
           <div className={`${styles.panel} ${styles.comparisonPanel}`}>
             <div className={styles.quoteToolbar}>
               <div>
-                <span>Nominal</span>
-                <strong>{rupiah(comparison.set.amount)}</strong>
+                <span>{t("amount")}</span>
+                <strong>{rupiah(comparison.set.amount, locale)}</strong>
               </div>
               <button
                 className={styles.secondary}
@@ -663,28 +797,28 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
                 onClick={() => void loadQuotes(comparison.set.amount, "compare")}
                 disabled={busy}
               >
-                {busy ? "Memperbarui…" : "Perbarui estimasi"}
+                {busy ? t("refreshing") : t("refreshEstimate")}
               </button>
             </div>
             <div className={styles.decision}>
               <strong>{comparisonSummary.title}</strong>
               <p>{comparisonSummary.detail}</p>
             </div>
-            {apiError && (
+            {errorText && (
               <p className={styles.error} role="alert">
-                {apiError}
+                {errorText}
               </p>
             )}
             <div className={styles.tableWrap}>
               <table className={styles.quoteTable}>
                 <thead>
                   <tr>
-                    <th scope="col">Token dan penerbit</th>
-                    <th scope="col">Estimasi diterima</th>
-                    <th scope="col">Minimum diterima</th>
-                    <th scope="col">Ketersediaan</th>
+                    <th scope="col">{t("columnToken")}</th>
+                    <th scope="col">{t("estimatedReceived")}</th>
+                    <th scope="col">{t("columnMinimum")}</th>
+                    <th scope="col">{t("columnAvailability")}</th>
                     <th scope="col">
-                      <span className="sr-only">Pilih token</span>
+                      <span className="sr-only">{t("chooseToken")}</span>
                     </th>
                   </tr>
                 </thead>
@@ -704,21 +838,26 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
                         </th>
                         {quote && candidate.status === "quotable" ? (
                           <>
-                            <td className={styles.numeric} data-label="Estimasi diterima">
-                              {quantity(quote.output)}
+                            <td className={styles.numeric} data-label={t("estimatedReceived")}>
+                              {quantity(quote.output, locale)}
                             </td>
-                            <td className={styles.numeric} data-label="Minimum diterima">
-                              {minimum(quote)}
+                            <td className={styles.numeric} data-label={t("columnMinimum")}>
+                              {minimum(quote, locale)}
                             </td>
                             <td>
                               <span className={current ? styles.available : styles.expired}>
                                 {current
-                                  ? `Berlaku hingga ${formatTime(quote.expiresAt)}`
-                                  : "Estimasi kedaluwarsa"}
+                                  ? t("validUntil", { time: formatTime(quote.expiresAt, locale) })
+                                  : t("estimateExpired")}
                               </span>
                               <small>
-                                Selisih estimasi ke minimum{" "}
-                                {formatAtomic(String(candidate.receiveBufferBps), 2)}%
+                                {t("receiveBuffer", {
+                                  percent: formatAtomic(
+                                    String(candidate.receiveBufferBps),
+                                    2,
+                                    locale,
+                                  ),
+                                })}
                               </small>
                             </td>
                             <td>
@@ -727,21 +866,21 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
                                 type="button"
                                 disabled={!current || busy}
                                 aria-pressed={selectedHere}
-                                aria-label={`Pilih ${quote.token}`}
+                                aria-label={t("selectToken", { token: quote.token })}
                                 onClick={() => {
                                   if (validForReview(quote, Date.now()))
                                     setStep({ ...comparison, selected: quote });
                                 }}
                               >
-                                {selectedHere ? "Dipilih" : "Pilih"}
+                                {selectedHere ? t("selected") : t("select")}
                               </button>
                             </td>
                           </>
                         ) : (
                           <td className={styles.unavailable} colSpan={4}>
                             {candidate.status === "excluded"
-                              ? explainExclusion(candidate.reason)
-                              : "Estimasi belum tersedia."}
+                              ? explainExclusion(candidate.reason, t, errors)
+                              : t("estimateUnavailable")}
                           </td>
                         )}
                       </tr>
@@ -751,10 +890,7 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
               </table>
             </div>
             <div className={styles.quoteFooter}>
-              <p>
-                Estimasi dan minimum ditampilkan dalam unit masing-masing token. Rute yang tersedia
-                tidak mengukur kedalaman likuiditas.
-              </p>
+              <p>{t("compareFootnote")}</p>
               <button
                 className={styles.primary}
                 type="button"
@@ -770,7 +906,7 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
                   }
                 }}
               >
-                Tinjau estimasi
+                {t("reviewEstimate")}
               </button>
             </div>
           </div>
@@ -797,83 +933,81 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
             disabled={busy}
             onClick={() => setStep({ name: "compare", set: review.set, selected: review.quote })}
           >
-            ← Pilih token
+            {t("backToTokens")}
           </button>
           <h1 tabIndex={-1} ref={heading}>
-            Tinjau estimasi Apple
+            {t("reviewTitle")}
           </h1>
-          <p>Periksa produk, jumlah token, dan biaya sebelum menyelesaikan pratinjau.</p>
+          <p>{t("reviewIntro")}</p>
           <dl className={styles.lines}>
             <div>
-              <dt>Nominal rupiah</dt>
-              <dd className={styles.figure}>{rupiah(review.set.amount)}</dd>
+              <dt>{t("rupiahAmount")}</dt>
+              <dd className={styles.figure}>{rupiah(review.set.amount, locale)}</dd>
             </div>
             <div>
-              <dt>Token</dt>
+              <dt>{t("token")}</dt>
               <dd>{review.quote.token}</dd>
             </div>
             <div>
-              <dt>Penerbit</dt>
+              <dt>{t("issuer")}</dt>
               <dd>{tokenRegistry[review.quote.token].issuer}</dd>
             </div>
             <div>
-              <dt>Instrumen</dt>
-              <dd>{issuerProfiles[review.quote.token].instrument}</dd>
+              <dt>{t("instrument")}</dt>
+              <dd>{issuerField(review.quote.token, "instrument", t)}</dd>
             </div>
             <div>
-              <dt>Estimasi diterima</dt>
+              <dt>{t("estimatedReceived")}</dt>
               <dd className={styles.figure}>
-                <strong>{quantity(review.quote.output)}</strong>
+                <strong>{quantity(review.quote.output, locale)}</strong>
               </dd>
             </div>
             <div>
-              <dt>Minimum diterima</dt>
-              <dd className={styles.figure}>{minimum(review.quote)}</dd>
+              <dt>{t("minimumReceived")}</dt>
+              <dd className={styles.figure}>{minimum(review.quote, locale)}</dd>
             </div>
             <div>
-              <dt>Status estimasi</dt>
+              <dt>{t("estimateStatus")}</dt>
               <dd className={reviewCurrent ? styles.available : styles.expired}>
                 {reviewCurrent
-                  ? `Berlaku hingga ${formatTime(review.quote.expiresAt)}`
-                  : "Kedaluwarsa"}
+                  ? t("validUntil", { time: formatTime(review.quote.expiresAt, locale) })
+                  : t("expired")}
               </dd>
             </div>
           </dl>
-          <Fees title="Biaya rute" costs={review.quote.feeCosts} />
-          <Fees title="Biaya jaringan" costs={review.quote.gasCosts} />
+          <Fees title={t("routeFees")} costs={review.quote.feeCosts} />
+          <Fees title={t("networkFees")} costs={review.quote.gasCosts} />
           <div className={styles.fees}>
-            <h3>Risiko dan ketentuan</h3>
-            <p>
-              {issuerProfiles[review.quote.token].restriction} Harga dapat berubah, dan produk
-              membawa risiko penerbit.
-            </p>
+            <h3>{t("riskTitle")}</h3>
+            <p>{reviewRisk(review.quote.token, t)}</p>
             <a
               href={issuerProfiles[review.quote.token].documentUrl}
               target="_blank"
               rel="noreferrer"
             >
-              Dokumen penerbit ↗
+              {t("issuerDocument")}
             </a>
           </div>
           <details className={styles.resultFees}>
-            <summary>Rincian sumber estimasi</summary>
+            <summary>{t("sourceDetails")}</summary>
             <p>
-              Rute {route(review.quote)} · Solana Mainnet. Input {quantity(review.set.data.input)}{" "}
-              memakai asumsi 1 IDRX per Rp1 nominal.
+              {t("routeDetail", {
+                route: review.quote.router
+                  ? t("routeVia", { router: review.quote.router })
+                  : t("routeDirect"),
+                input: quantity(review.set.data.input, locale),
+              })}
             </p>
           </details>
-          <p className={styles.orderNote}>
-            Biaya dihitung untuk alamat uji dan bisa berbeda untuk dompetmu. Pratinjau tidak
-            menggunakan saldo atau mengirim token.
-          </p>
+          <p className={styles.orderNote}>{t("orderNote")}</p>
           {!reviewCurrent && (
             <p className={styles.error} role="alert">
-              Estimasi kedaluwarsa. Minta estimasi baru untuk melanjutkan.
+              {t("expiredContinue")}
             </p>
           )}
-          {apiError && (
+          {errorText && (
             <p className={styles.error} role="alert">
-              {apiError}
+              {errorText}
             </p>
           )}
           <button
@@ -886,7 +1020,7 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
                 setStep({ name: "result", review });
             }}
           >
-            {busy ? "Memperbarui…" : reviewCurrent ? "Selesaikan pratinjau" : "Perbarui estimasi"}
+            {busy ? t("refreshing") : reviewCurrent ? t("finishPreview") : t("refreshEstimate")}
           </button>
         </section>
       )}
@@ -905,45 +1039,47 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
             </svg>
           </span>
           <h1 tabIndex={-1} ref={heading}>
-            Pratinjau selesai
+            {t("previewDone")}
           </h1>
-          <p>Ini ringkasan estimasi Apple. Tidak ada transaksi yang dikirim ke Solana.</p>
+          <p>{t("previewSummary")}</p>
           <dl className={styles.lines}>
             <div>
-              <dt>Nominal rupiah</dt>
-              <dd className={styles.figure}>{rupiah(step.review.set.amount)}</dd>
+              <dt>{t("rupiahAmount")}</dt>
+              <dd className={styles.figure}>{rupiah(step.review.set.amount, locale)}</dd>
             </div>
             <div>
-              <dt>Penerbit</dt>
+              <dt>{t("issuer")}</dt>
               <dd>{tokenRegistry[step.review.quote.token].issuer}</dd>
             </div>
             <div>
-              <dt>Estimasi diterima</dt>
-              <dd className={styles.figure}>{quantity(step.review.quote.output)}</dd>
+              <dt>{t("estimatedReceived")}</dt>
+              <dd className={styles.figure}>{quantity(step.review.quote.output, locale)}</dd>
             </div>
             <div>
-              <dt>Minimum diterima</dt>
-              <dd className={styles.figure}>{minimum(step.review.quote)}</dd>
+              <dt>{t("minimumReceived")}</dt>
+              <dd className={styles.figure}>{minimum(step.review.quote, locale)}</dd>
             </div>
             <div>
-              <dt>Waktu estimasi</dt>
-              <dd>{formatTime(step.review.quote.fetchedAt)}</dd>
+              <dt>{t("estimateTime")}</dt>
+              <dd>
+                {t("timeWithZone", { time: formatTime(step.review.quote.fetchedAt, locale) })}
+              </dd>
             </div>
           </dl>
           <details className={styles.resultFees}>
-            <summary>Rincian biaya estimasi</summary>
-            <Fees title="Biaya rute" costs={step.review.quote.feeCosts} />
-            <Fees title="Biaya jaringan" costs={step.review.quote.gasCosts} />
+            <summary>{t("feeDetails")}</summary>
+            <Fees title={t("routeFees")} costs={step.review.quote.feeCosts} />
+            <Fees title={t("networkFees")} costs={step.review.quote.gasCosts} />
           </details>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             <Link className={`${styles.primary} inline-flex items-center`} href="/home">
-              Kembali ke Beranda
+              {t("backToHome")}
             </Link>
             <button className={styles.secondary} type="button" onClick={backToDetail}>
-              Kembali ke Apple
+              {t("backToApple")}
             </button>
             <Link href="/demo-devnet" className="self-center text-sm text-landing-accent">
-              Coba transfer demo Solana devnet →
+              {t("tryDevnet")}
             </Link>
           </div>
         </section>
@@ -953,10 +1089,11 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: string; canQuote: boolean 
 }
 
 function TradingHeader() {
+  const t = useTranslations("buyStock");
   return (
     <header className="flex flex-wrap items-center gap-3 border-b border-solid border-landing-border pb-3">
-      <h2 className="text-landing-accent">Beli Apple</h2>
-      <span className="text-xs text-landing-muted">Jual Apple · Belum tersedia</span>
+      <h2 className="text-landing-accent">{t("buyApple")}</h2>
+      <span className="text-xs text-landing-muted">{t("sellUnavailable")}</span>
     </header>
   );
 }

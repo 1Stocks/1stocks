@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { catalog } from "@1stocks/asset-catalog/catalog";
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
 import { BuyStockPage } from "@/features/buy-stock/buy-stock-page";
@@ -9,9 +10,12 @@ export async function generateMetadata({
 }: {
   params: Promise<{ symbol: string }>;
 }): Promise<Metadata> {
+  const t = await getTranslations("metadata");
   const stock = findSupportedStock((await params).symbol);
   const item = stock ? catalog.find((entry) => entry.id === stock.catalogId) : undefined;
-  return { title: item ? `${item.name} (${item.ticker}) | 1Stocks` : "1Stocks" };
+  return {
+    title: item ? t("stock", { name: item.name, ticker: item.ticker }) : t("fallback"),
+  };
 }
 
 export default async function StockRoute({ params }: { params: Promise<{ symbol: string }> }) {

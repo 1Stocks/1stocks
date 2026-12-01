@@ -22,7 +22,24 @@ import {
 
 const rpc = createSolanaRpc("https://api.devnet.solana.com");
 
-export class DemoTransferError extends Error {}
+const demoTransferMessages = {
+  SAME_RECIPIENT: "Gunakan alamat penerima yang berbeda.",
+  ACCOUNT_UNAVAILABLE:
+    "Akun token demo pengirim atau penerima belum tersedia, atau RPC gagal membacanya.",
+  INSUFFICIENT_BALANCE: "Saldo token demo kurang dari 1.",
+  INSUFFICIENT_SOL: "Dompet memerlukan SOL devnet untuk biaya jaringan.",
+  MESSAGE_CHANGED: "Isi transaksi berubah setelah ditandatangani.",
+} as const;
+
+export type DemoTransferCode = keyof typeof demoTransferMessages;
+
+export class DemoTransferError extends Error {
+  readonly code: DemoTransferCode;
+  constructor(code: DemoTransferCode) {
+    super(demoTransferMessages[code]);
+    this.code = code;
+  }
+}
 
 async function tokenAccount(owner: Address, mint: Address) {
   const [account] = await findAssociatedTokenPda({
@@ -43,7 +60,7 @@ export async function confirmedTokenBalance(owner: Address, mint: Address) {
 
 export async function prepareTransfer(from: Address, mint: Address, recipient: string) {
   const to = address(recipient);
-  if (to === from) throw new DemoTransferError("Gunakan alamat penerima yang berbeda.");
+  if (to === from) throw new DemoTransferError("SAME_RECIPIENT");
   const [source, destination] = await Promise.all([
     tokenAccount(from, mint),
     tokenAccount(to, mint),
@@ -61,16 +78,12 @@ export async function prepareTransfer(from: Address, mint: Address, recipient: s
     rpc.getBalance(from, { commitment: "confirmed" }).send(options),
     rpc.getLatestBlockhash({ commitment: "confirmed" }).send(options),
   ]);
-  if (!sourceBalance || !destinationBalance)
-    throw new DemoTransferError(
-      "Akun token demo pengirim atau penerima belum tersedia, atau RPC gagal membacanya.",
-    );
+  if (!sourceBalance || !destinationBalance) throw new DemoTransferError("ACCOUNT_UNAVAILABLE");
   const decimals = sourceBalance.value.decimals;
   const amount = 10n ** BigInt(decimals);
   if (BigInt(sourceBalance.value.amount) < amount)
-    throw new DemoTransferError("Saldo token demo kurang dari 1.");
-  if (sol.value === 0n)
-    throw new DemoTransferError("Dompet memerlukan SOL devnet untuk biaya jaringan.");
+    throw new DemoTransferError("INSUFFICIENT_BALANCE");
+  if (sol.value === 0n) throw new DemoTransferError("INSUFFICIENT_SOL");
   const message = appendTransactionMessageInstruction(
     getTransferCheckedInstruction({ source, destination, mint, authority: from, amount, decimals }),
     setTransactionMessageLifetimeUsingBlockhash(
@@ -90,7 +103,7 @@ export function signedTransferSignature(bytes: Uint8Array, original: Uint8Array)
   const unsigned = decoder.decode(original);
   const expected = getBase58Decoder().decode(unsigned.messageBytes);
   if (getBase58Decoder().decode(signed.messageBytes) !== expected)
-    throw new DemoTransferError("Isi transaksi berubah setelah ditandatangani.");
+    throw new DemoTransferError("MESSAGE_CHANGED");
   return getSignatureFromTransaction(signed);
 }
 

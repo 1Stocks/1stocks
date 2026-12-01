@@ -3,43 +3,69 @@
 import type { DemoToken } from "@1stocks/asset-catalog/demo";
 import { useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
 import { isAddress, type Address, type Signature } from "@solana/kit";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { formatAtomic } from "@/features/buy-stock/quote-display";
 import { SignInControl } from "@/features/account/components/account-menu";
 import { useWalletSession } from "@/features/account/use-wallet-session";
 import { panel, primaryButton, secondaryButton } from "@/components/layout/legacy-styles";
+import { useActiveLocale } from "@/i18n/use-locale";
 import {
   checkTransfer,
   confirmedTokenBalance,
+  type DemoTransferCode,
   DemoTransferError,
   prepareTransfer,
   signedTransferSignature,
   submitTransfer,
 } from "./devnet-transfer";
 
+function transferError(
+  code: DemoTransferCode,
+  t: ReturnType<typeof useTranslations<"devnetDemo">>,
+) {
+  switch (code) {
+    case "SAME_RECIPIENT":
+      return t("errors.sameRecipient");
+    case "ACCOUNT_UNAVAILABLE":
+      return t("errors.accountUnavailable");
+    case "INSUFFICIENT_BALANCE":
+      return t("errors.insufficientBalance");
+    case "INSUFFICIENT_SOL":
+      return t("errors.insufficientSol");
+    case "MESSAGE_CHANGED":
+      return t("errors.messageChanged");
+    default: {
+      const unreachable: never = code;
+      return unreachable;
+    }
+  }
+}
+
 export function DevnetDemo({ mint, tokens }: { mint: Address | null; tokens: DemoToken[] }) {
+  const t = useTranslations("devnetDemo");
+  const account = useTranslations("account");
   const [selection, setSelection] = useState<Address>();
   const [changingDisabled, setChangingDisabled] = useState(false);
   const active = tokens.find((token) => token.mint === selection) ?? tokens[0];
   const selectedMint = active?.mint ?? mint;
   const session = useWalletSession();
-  if (!selectedMint) return <p>Mint token SPL demo belum dikonfigurasi.</p>;
-  if (session.status === "unconfigured")
-    return <p>Masuk melalui Privy diperlukan untuk menandatangani transfer devnet.</p>;
+  if (!selectedMint) return <p>{t("mintMissing")}</p>;
+  if (session.status === "unconfigured") return <p>{t("signInRequired")}</p>;
   if (session.status !== "signed-in") return <SignInControl className={primaryButton} />;
-  if (session.wallet.status === "loading") return <p role="status">Menyiapkan dompet Solana…</p>;
+  if (session.wallet.status === "loading") return <p role="status">{account("preparingWallet")}</p>;
   if (session.wallet.status === "unavailable")
     return (
       <button type="button" className={secondaryButton} onClick={session.wallet.retry}>
-        Coba siapkan dompet lagi
+        {t("retryWallet")}
       </button>
     );
-  if (!isAddress(session.wallet.address)) return <p role="alert">Alamat dompet tidak valid.</p>;
+  if (!isAddress(session.wallet.address)) return <p role="alert">{t("invalidAddress")}</p>;
   return (
     <>
       {tokens.length > 0 && (
         <label className="grid gap-2 text-sm">
-          Token demo devnet
+          {t("tokenLabel")}
           <select
             value={active?.mint}
             disabled={changingDisabled}
@@ -75,6 +101,8 @@ function TransferForm({
   from: Address;
   onLock: (locked: boolean) => void;
 }) {
+  const t = useTranslations("devnetDemo");
+  const locale = useActiveLocale();
   const { wallets } = useWallets();
   const { signTransaction } = useSignTransaction();
   const wallet = wallets.find((item) => item.address === from);
@@ -99,7 +127,7 @@ function TransferForm({
       onLock(status === "pending");
       if (status === "confirmed") {
         const balance = await confirmedTokenBalance(from, mint).catch(() => null);
-        if (balance) setAfterBalance(formatAtomic(balance.amount, balance.decimals));
+        if (balance) setAfterBalance(formatAtomic(balance.amount, balance.decimals, locale));
       }
     } catch {
       setPhase("pending");
@@ -116,7 +144,7 @@ function TransferForm({
     let sig: Signature | undefined;
     try {
       const { transaction, balance } = await prepareTransfer(from, mint, recipient.trim());
-      setBeforeBalance(formatAtomic(balance.amount, balance.decimals));
+      setBeforeBalance(formatAtomic(balance.amount, balance.decimals, locale));
       const { signedTransaction } = await signTransaction({
         transaction,
         wallet,
@@ -130,14 +158,14 @@ function TransferForm({
     } catch (problem) {
       if (sig) {
         setPhase("pending");
-        setError("Pengiriman belum terverifikasi. Periksa status sebelum mencoba transfer lain.");
+        setError(t("errors.unverified"));
       } else {
         setPhase("idle");
         onLock(false);
         setError(
           problem instanceof DemoTransferError
-            ? problem.message
-            : "Transfer belum dikirim. Periksa jaringan, SOL devnet, atau konfirmasi tanda tangan.",
+            ? transferError(problem.code, t)
+            : t("errors.notSent"),
         );
       }
     } finally {
@@ -154,10 +182,13 @@ function TransferForm({
       }}
     >
       <p className="text-sm wrap-anywhere">
-        Mint demo <code>{mint}</code>
+        {t.rich("mint", {
+          mint,
+          code: (chunks) => <code>{chunks}</code>,
+        })}
       </p>
       <label className="grid gap-2 text-sm">
-        Alamat dompet penerima
+        {t("recipient")}
         <input
           required
           value={recipient}
@@ -175,33 +206,27 @@ function TransferForm({
           disabled={locked}
           onChange={(event) => setAgreed(event.target.checked)}
         />
-        Saya setuju mengirim 1 token demo tanpa nilai finansial melalui Solana devnet.
+        {t("agree")}
       </label>
       <button
         type="submit"
         className={primaryButton}
         disabled={!wallet || !agreed || !isAddress(recipient.trim()) || locked}
       >
-        Tandatangani dan kirim token demo
+        {t("submit")}
       </button>
-      {!wallet && <p role="status">Dompet belum siap untuk tanda tangan.</p>}
-      {busy && (
-        <p role="status">
-          {phase === "checking"
-            ? "Menunggu konfirmasi devnet…"
-            : "Menyiapkan dan meminta tanda tangan…"}
-        </p>
-      )}
-      {phase === "confirmed" && <p role="status">Transfer dikonfirmasi di Solana devnet.</p>}
+      {!wallet && <p role="status">{t("walletNotReady")}</p>}
+      {busy && <p role="status">{phase === "checking" ? t("confirming") : t("signing")}</p>}
+      {phase === "confirmed" && <p role="status">{t("confirmed")}</p>}
       {phase === "confirmed" && afterBalance !== undefined && (
         <p className="text-sm">
-          Saldo token demo pengirim dari RPC · sebelum {beforeBalance} · sesudah {afterBalance}.
+          {t("balances", { before: beforeBalance ?? "", after: afterBalance })}
         </p>
       )}
-      {phase === "failed" && <p role="alert">Solana devnet melaporkan transaksi gagal.</p>}
+      {phase === "failed" && <p role="alert">{t("failed")}</p>}
       {phase === "pending" && signature && (
         <button type="button" className={secondaryButton} onClick={() => void confirm(signature)}>
-          Periksa ulang status
+          {t("recheck")}
         </button>
       )}
       {error && <p role="alert">{error}</p>}
@@ -212,7 +237,7 @@ function TransferForm({
           rel="noreferrer"
           className="wrap-anywhere text-landing-accent"
         >
-          Solana Explorer · {signature}
+          {t("explorer", { signature })}
         </a>
       )}
     </form>

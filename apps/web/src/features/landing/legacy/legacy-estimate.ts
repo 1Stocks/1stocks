@@ -1,21 +1,33 @@
 import { formatAtomic } from "@/features/buy-stock/quote-display";
+import type { Locale } from "@/i18n/config";
+import { formatNumber, formatRupiah } from "@/lib/formatters";
 
-const number = new Intl.NumberFormat("id-ID");
-const rupiah = (value: bigint) => "Rp" + number.format(value);
+const grouped = {
+  id: /^(?:\d+|\d{1,3}(?:\.\d{3})+)$/,
+  en: /^(?:\d+|\d{1,3}(?:,\d{3})+)$/,
+} as const;
+const groupSeparator = { id: ".", en: "," } as const;
 
-export function estimateSample(input: string) {
+export function estimateSample(input: string, locale: Locale = "id") {
   const raw = input.trim();
-  if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(raw)) return null;
+  if (!grouped[locale].test(raw)) return null;
 
-  const amount = BigInt(raw.replaceAll(".", ""));
+  const amount = BigInt(raw.replaceAll(groupSeparator[locale], ""));
   if (amount < 10000n || amount > 100000000n) return null;
 
   const fee = (amount + 100n) / 200n;
   const microTokens = (amount - fee) / 4n;
-  return { amount, fee, tokens: formatAtomic(microTokens.toString(), 6) };
+  return { amount, fee, tokens: formatAtomic(microTokens.toString(), 6, locale) };
 }
 
-export function setupEstimator(form: HTMLFormElement) {
+type EstimatorCopy = {
+  invalidAmount: string;
+  announce: (tokens: string, fee: string) => string;
+  doneTitle: string;
+  doneDetail: string;
+};
+
+export function setupEstimator(form: HTMLFormElement, locale: Locale, copy: EstimatorCopy) {
   const main = form.closest("main");
   const input = form.querySelector<HTMLInputElement>("#nominal");
   const help = form.querySelector("#amount-help");
@@ -62,16 +74,16 @@ export function setupEstimator(form: HTMLFormElement) {
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
   let announcementTimer: number | undefined;
+  const rupiah = (value: bigint) => formatRupiah(value, locale);
 
   const update = (showEmptyError = false) => {
-    const quote = estimateSample(input.value);
+    const quote = estimateSample(input.value, locale);
     const hasError = !quote && (showEmptyError || input.value.trim() !== "");
-    const error = "Masukkan nominal antara Rp10.000 dan Rp100.000.000.";
 
     if (hasError) input.setAttribute("aria-invalid", "true");
     else input.removeAttribute("aria-invalid");
 
-    help.textContent = hasError ? error : "";
+    help.textContent = hasError ? copy.invalidAmount : "";
     tokenOutput.textContent = quote?.tokens ?? "—";
     feeOutput.textContent = quote ? rupiah(quote.fee) : "—";
     reviewButton.disabled = !quote;
@@ -81,9 +93,7 @@ export function setupEstimator(form: HTMLFormElement) {
         String(button.dataset.amount === quote?.amount.toString()),
       );
     }
-    const message = quote
-      ? `Estimasi ${quote.tokens} token. Biaya ${rupiah(quote.fee)}.`
-      : help.textContent;
+    const message = quote ? copy.announce(quote.tokens, rupiah(quote.fee)) : help.textContent;
     window.clearTimeout(announcementTimer);
     announcementTimer = window.setTimeout(() => {
       announcements.textContent = message;
@@ -101,7 +111,7 @@ export function setupEstimator(form: HTMLFormElement) {
     button.addEventListener(
       "click",
       () => {
-        input.value = number.format(BigInt(preset));
+        input.value = formatNumber(BigInt(preset), locale);
         update();
       },
       options,
@@ -112,8 +122,8 @@ export function setupEstimator(form: HTMLFormElement) {
   input.addEventListener(
     "blur",
     () => {
-      const quote = estimateSample(input.value);
-      if (quote) input.value = number.format(quote.amount);
+      const quote = estimateSample(input.value, locale);
+      if (quote) input.value = formatNumber(quote.amount, locale);
       else if (input.value.trim() === "") update(true);
     },
     options,
@@ -123,7 +133,7 @@ export function setupEstimator(form: HTMLFormElement) {
     "submit",
     (event) => {
       event.preventDefault();
-      const quote = estimateSample(input.value);
+      const quote = estimateSample(input.value, locale);
 
       if (!quote) {
         update(true);
@@ -154,8 +164,8 @@ export function setupEstimator(form: HTMLFormElement) {
   finishPreview.addEventListener(
     "click",
     () => {
-      portfolioState.textContent = "Pratinjau selesai";
-      portfolioDetail.textContent = "Pratinjau ini tidak menarik rupiah atau mengirim token.";
+      portfolioState.textContent = copy.doneTitle;
+      portfolioDetail.textContent = copy.doneDetail;
       showInput();
       portfolioTitle.focus({ preventScroll: true });
       portfolio.scrollIntoView({ block: "start" });

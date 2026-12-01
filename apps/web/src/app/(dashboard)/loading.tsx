@@ -1,9 +1,11 @@
+import { getTranslations } from "next-intl/server";
 import { panel } from "@/components/layout/legacy-styles";
 
-export default function DashboardLoading() {
+export default async function DashboardLoading() {
+  const t = await getTranslations("common");
   return (
     <p role="status" className={`${panel} text-sm text-landing-muted`}>
-      Memuat halaman…
+      {t("loadingPage")}
     </p>
   );
 }

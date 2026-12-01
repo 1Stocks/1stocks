@@ -1,11 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { LanguageToggle } from "@/components/layout/language-toggle";
 import { LandingEntry } from "@/features/landing/components/landing-entry";
 import { LandingInformation } from "@/features/landing/components/landing-information";
+import { defaultLocale, isLocale } from "@/i18n/config";
+import { formatRupiah } from "@/lib/formatters";
 
 const contentWidth = "mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-16 xl:px-25";
 
-function MarketSnapshot() {
+async function MarketSnapshot() {
+  const t = await getTranslations("landing");
+  const locale = await getLocale();
+  const active = isLocale(locale) ? locale : defaultLocale;
   return (
     <section
       aria-labelledby="apple-snapshot"
@@ -15,8 +22,10 @@ function MarketSnapshot() {
         <h2 id="apple-snapshot" className="text-[11px]/[18px] font-normal text-landing-muted">
           APPLE INC. (AAPL)
         </h2>
-        <p className="text-[28px]/10 font-semibold text-foreground">Rp5.857.470</p>
-        <p className="text-xs/[18px] text-landing-accent">+0,91% · Harga simulasi</p>
+        <p className="text-[28px]/10 font-semibold text-foreground">
+          {formatRupiah(5_857_470, active)}
+        </p>
+        <p className="text-xs/[18px] text-landing-accent">{t("snapshotChange")}</p>
       </div>
 
       <Image
@@ -29,28 +38,32 @@ function MarketSnapshot() {
       />
 
       <dl
-        aria-label="Perbandingan simulasi token Apple"
+        aria-label={t("comparison")}
         className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-5 gap-y-1.5 text-xs/[18px] sm:col-span-2 lg:col-span-1 lg:justify-self-end"
       >
         <dt className="text-landing-muted">AAPLB</dt>
-        <dd className="text-right text-[13px]/5 text-landing-muted">Tidak tersedia</dd>
+        <dd className="text-right text-[13px]/5 text-landing-muted">{t("notAvailable")}</dd>
         <dt className="text-landing-muted">AAPLx · xStocks</dt>
-        <dd className="text-right text-[13px]/5 font-medium">Rp5.907.326</dd>
+        <dd className="text-right text-[13px]/5 font-medium">{formatRupiah(5_907_326, active)}</dd>
         <dt className="text-landing-muted">AAPLon · Ondo</dt>
-        <dd className="text-right text-[13px]/5 font-medium text-landing-ondo">Rp5.915.859</dd>
+        <dd className="text-right text-[13px]/5 font-medium text-landing-ondo">
+          {formatRupiah(5_915_859, active)}
+        </dd>
       </dl>
     </section>
   );
 }
 
-export function LandingPage() {
+export async function LandingPage() {
+  const t = await getTranslations("landing");
+  const common = await getTranslations("common");
   return (
     <div className="landing-page min-h-svh bg-landing-canvas text-landing-text scheme-dark">
       <a
         href="#utama"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10 focus:bg-landing-accent focus:p-3 focus:text-landing-action"
       >
-        Ke konten utama
+        {common("skipToContent")}
       </a>
       <header className={`${contentWidth} pt-6 lg:pt-9`}>
         <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-4 lg:h-11 lg:grid-cols-[1fr_auto_auto] lg:gap-7">
@@ -62,20 +75,21 @@ export function LandingPage() {
             OneStocks
           </Link>
           <nav
-            aria-label="Navigasi utama"
+            aria-label={t("mainNav")}
             className="col-span-2 col-start-1 row-start-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm/5 font-medium lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:gap-7"
           >
             <Link href="/markets" className="hover:text-landing-accent">
-              Pasar
+              {t("markets")}
             </Link>
             <a href="#cara-kerja" className="hover:text-landing-accent">
-              Cara kerja
+              {t("howItWorks")}
             </a>
             <a href="#disclaimer" className="text-landing-muted hover:text-landing-accent">
-              Disclaimer
+              {t("disclaimer")}
             </a>
           </nav>
-          <div className="col-start-2 row-start-1 justify-self-end lg:col-start-3">
+          <div className="col-start-2 row-start-1 flex items-center gap-2 justify-self-end lg:col-start-3">
+            <LanguageToggle />
             <LandingEntry compact />
           </div>
         </div>
@@ -92,19 +106,17 @@ export function LandingPage() {
             className="flex scroll-mt-6 flex-col items-center gap-5 text-center lg:my-auto lg:min-h-[353px]"
           >
             <p className="rounded-full border border-solid border-landing-badge-border bg-landing-badge px-3.5 py-1.5 text-xs/[18px] text-landing-accent">
-              Pratinjau saham AS · Simulasi dengan rupiah
+              {t("badge")}
             </p>
             <h1
               id="judul-landing"
               className="max-w-[820px] text-4xl/10 font-semibold text-balance text-foreground [font-optical-sizing:none] lg:text-[56px]/16"
             >
-              <span className="lg:block">Investasi saham AS,</span>{" "}
-              <span className="lg:block">semuanya di satu tempat.</span>
+              {t.rich("headline", {
+                line: (chunks) => <span className="lg:block">{chunks}</span>,
+              })}
             </h1>
-            <p className="max-w-[640px] text-base/6 lg:text-[17px]/[26px]">
-              Simulasikan pembelian token saham Apple dengan rupiah. OneStocks membandingkan
-              estimasi dari xStocks dan Ondo.
-            </p>
+            <p className="max-w-[640px] text-base/6 lg:text-[17px]/[26px]">{t("intro")}</p>
             <div className="flex w-full flex-col items-center gap-3.5 sm:w-auto sm:flex-row sm:items-start">
               <div className="grid w-full justify-items-center gap-2 text-sm sm:w-[220px]">
                 <LandingEntry />
@@ -113,7 +125,7 @@ export function LandingPage() {
                 href="/stocks/aapl"
                 className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-solid border-landing-border bg-landing-card px-4 text-[15px]/5 font-medium text-landing-text hover:border-landing-accent sm:w-[150px]"
               >
-                Lihat estimasi
+                {t("viewEstimate")}
               </Link>
             </div>
           </section>

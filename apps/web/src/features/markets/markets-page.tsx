@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { MarketSearch } from "@/features/markets/components/market-search";
 import { pageTitle, panel } from "@/components/layout/legacy-styles";
 import { issuers, searchCatalog } from "@1stocks/asset-catalog/catalog";
@@ -10,6 +11,7 @@ export async function MarketsPage({
 }: {
   searchParams: Promise<{ q?: string | string[]; halaman?: string }>;
 }) {
+  const t = await getTranslations("markets");
   const { q, halaman } = await searchParams;
   const query = typeof q === "string" ? q.trim().slice(0, 80) : "";
   const results = searchCatalog(query);
@@ -26,10 +28,8 @@ export async function MarketsPage({
     <div className="grid gap-[18px]">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="grid gap-1">
-          <h1 className={pageTitle}>Pasar</h1>
-          <p className="text-sm text-landing-muted">
-            Jelajahi token saham AS. Pratinjau pembelian tersedia untuk Apple.
-          </p>
+          <h1 className={pageTitle}>{t("title")}</h1>
+          <p className="text-sm text-landing-muted">{t("intro")}</p>
         </div>
         <MarketSearch
           key={query}
@@ -38,25 +38,25 @@ export async function MarketsPage({
           className="w-full sm:w-[300px]"
         />
       </header>
-      <section aria-label="Daftar saham" className={panel}>
+      <section aria-label={t("list")} className={panel}>
         {stocks.length > 0 ? (
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr>
                 <th scope="col" className={headingClass}>
-                  Saham
+                  {t("stock")}
                 </th>
                 <th scope="col" className={`${headingClass} ${secondaryColumn}`}>
-                  Harga
+                  {t("price")}
                 </th>
                 <th scope="col" className={`${headingClass} ${secondaryColumn}`}>
-                  24 jam
+                  {t("change")}
                 </th>
                 <th scope="col" className={`${headingClass} hidden md:table-cell`}>
-                  Grafik
+                  {t("chart")}
                 </th>
                 <th scope="col" className={`${headingClass} text-right`}>
-                  Penerbit
+                  {t("issuers")}
                 </th>
               </tr>
             </thead>
@@ -95,10 +95,10 @@ export async function MarketsPage({
                       </Link>
                     </th>
                     <td className={`${secondaryColumn} px-2.5 text-landing-muted`}>
-                      <span aria-label="Harga belum tersedia">—</span>
+                      <span aria-label={t("priceUnavailable")}>—</span>
                     </td>
                     <td className={`${secondaryColumn} px-2.5 text-landing-muted`}>
-                      <span aria-label="Perubahan belum tersedia">—</span>
+                      <span aria-label={t("changeUnavailable")}>—</span>
                     </td>
                     <td className="hidden px-2.5 md:table-cell">
                       {available && (
@@ -111,7 +111,7 @@ export async function MarketsPage({
                             unoptimized
                           />
                           <figcaption className="text-[10px] text-landing-muted">
-                            Ilustrasi
+                            {t("illustration")}
                           </figcaption>
                         </figure>
                       )}
@@ -135,38 +135,34 @@ export async function MarketsPage({
         ) : (
           <div className="grid min-h-36 content-center justify-items-center gap-2 text-center">
             <h2 className="max-w-full text-base font-semibold wrap-anywhere">
-              Tidak ada hasil untuk “{query}”
+              {t("noResults", { query })}
             </h2>
-            <p className="text-sm text-landing-muted">Coba cari Apple atau AAPL.</p>
+            <p className="text-sm text-landing-muted">{t("tryApple")}</p>
             <Link
               href="/markets"
               className="mt-2 text-sm font-medium text-landing-accent hover:underline"
             >
-              Tampilkan semua saham
+              {t("showAll")}
             </Link>
           </div>
         )}
       </section>
       {total > 1 && (
-        <nav aria-label="Halaman katalog" className="flex gap-4 text-sm">
+        <nav aria-label={t("pages")} className="flex gap-4 text-sm">
           {index > 1 && (
             <Link href={href(index - 1)} className="text-landing-accent">
-              ← Sebelumnya
+              {t("previous")}
             </Link>
           )}
-          <span>
-            Halaman {index} / {total}
-          </span>
+          <span>{t("pageStatus", { index, total })}</span>
           {index < total && (
             <Link href={href(index + 1)} className="text-landing-accent">
-              Berikutnya →
+              {t("next")}
             </Link>
           )}
         </nav>
       )}
-      <p className="text-xs text-landing-muted">
-        Estimasi aktual tersedia di halaman Apple setelah kamu memasukkan nominal.
-      </p>
+      <p className="text-xs text-landing-muted">{t("footnote")}</p>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   SignInControl,
   SignOutControl,
@@ -9,24 +10,25 @@ import { useWalletSession } from "@/features/account/use-wallet-session";
 import { primaryButton, secondaryButton } from "@/components/layout/legacy-styles";
 
 export function AccountGreeting() {
+  const t = useTranslations("account");
   const session = useWalletSession();
   const name = session.status === "signed-in" ? session.google?.name : undefined;
   return (
     <p className="text-xs font-medium tracking-wider text-landing-muted uppercase">
-      {name ? `Halo, ${name}` : "Selamat datang"}
+      {name ? t("greeting", { name }) : t("welcome")}
     </p>
   );
 }
 
 export function AccountProfile({ security = false }: { security?: boolean }) {
+  const t = useTranslations("account");
+  const common = useTranslations("common");
   const session = useWalletSession();
   if (session.status !== "signed-in") {
     return (
       <div className="grid justify-items-start gap-3">
         {session.status === "unconfigured" && (
-          <p className="text-sm text-landing-muted">
-            Mode tamu. Informasi akun dan dompet tersedia setelah masuk.
-          </p>
+          <p className="text-sm text-landing-muted">{t("guestAccount")}</p>
         )}
         <SignInControl className={primaryButton} />
       </div>
@@ -39,23 +41,23 @@ export function AccountProfile({ security = false }: { security?: boolean }) {
         {security ? (
           <>
             <div>
-              <dt className="text-landing-muted">Metode masuk</dt>
+              <dt className="text-landing-muted">{t("signInMethod")}</dt>
               <dd>{session.google ? "Google" : "Privy"}</dd>
             </div>
             <div>
-              <dt className="text-landing-muted">Sesi di browser ini</dt>
-              <dd>Aktif</dd>
+              <dt className="text-landing-muted">{t("browserSession")}</dt>
+              <dd>{t("active")}</dd>
             </div>
           </>
         ) : (
           <>
             <div>
-              <dt className="text-landing-muted">Nama</dt>
-              <dd>{session.google?.name || "Belum tersedia"}</dd>
+              <dt className="text-landing-muted">{t("name")}</dt>
+              <dd>{session.google?.name || common("notAvailable")}</dd>
             </div>
             <div>
-              <dt className="text-landing-muted">Email Google</dt>
-              <dd className="wrap-anywhere">{session.google?.email || "Belum tersedia"}</dd>
+              <dt className="text-landing-muted">{t("googleEmail")}</dt>
+              <dd className="wrap-anywhere">{session.google?.email || common("notAvailable")}</dd>
             </div>
           </>
         )}
@@ -67,15 +69,12 @@ export function AccountProfile({ security = false }: { security?: boolean }) {
 }
 
 export function PortfolioWallet() {
+  const t = useTranslations("account");
   const session = useWalletSession();
   if (session.status === "signed-in") {
     return <WalletDetails wallet={session.wallet} buttonClass={secondaryButton} showBalance />;
   }
   if (session.status === "unconfigured")
-    return (
-      <p className="text-landing-muted">
-        Dompet tersedia setelah masuk dengan akun yang terhubung.
-      </p>
-    );
+    return <p className="text-landing-muted">{t("guestWallet")}</p>;
   return <SignInControl className={secondaryButton} />;
 }

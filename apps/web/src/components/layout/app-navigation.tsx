@@ -3,28 +3,30 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 const navigation = [
-  { href: "/home", label: "Beranda", icon: "home-inactive", activeIcon: "home" },
+  { href: "/home", label: "home", icon: "home-inactive", activeIcon: "home" },
   {
     href: "/markets",
-    label: "Pasar",
+    label: "markets",
     icon: "market",
     activeIcon: "market-active",
     related: "/stocks/",
   },
-  { href: "/portfolio", label: "Portofolio", icon: "portfolio" },
-  { href: "/history", label: "Riwayat", icon: "history" },
-  { href: "/help", label: "Bantuan", icon: "help" },
-  { href: "/settings", label: "Pengaturan", icon: "settings" },
+  { href: "/portfolio", label: "portfolio", icon: "portfolio" },
+  { href: "/history", label: "history", icon: "history" },
+  { href: "/help", label: "help", icon: "help" },
+  { href: "/settings", label: "settings", icon: "settings" },
 ] as const;
 
 export function AppNavigation() {
   const pathname = usePathname();
+  const t = useTranslations("navigation");
 
   return (
     <nav
-      aria-label="Navigasi aplikasi"
+      aria-label={t("app")}
       className="col-span-2 row-start-2 flex min-w-0 flex-wrap gap-1 lg:flex-1 lg:flex-col"
     >
       {navigation.map((item) => {
@@ -49,7 +51,7 @@ export function AppNavigation() {
               unoptimized
               className="hidden sm:block"
             />
-            {item.label}
+            {t(item.label)}
           </Link>
         );
       })}

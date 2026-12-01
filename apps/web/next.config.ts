@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 import { resolve } from "node:path";
 
 const config: NextConfig = {
@@ -8,4 +9,5 @@ const config: NextConfig = {
   turbopack: { root: resolve(__dirname, "../..") },
 };
 
-export default config;
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+export default withNextIntl(config);
