@@ -8,7 +8,7 @@ import { useRef, useState } from "react";
 import { formatAtomic } from "@/features/buy-stock/quote-display";
 import { SignInButton } from "@/features/account/components/sign-in-button";
 import { useWalletSession } from "@/features/account/use-wallet-session";
-import { panel, primaryButton, secondaryButton } from "@/components/layout/legacy-styles";
+import { panel, primaryButton, secondaryButton } from "@/components/layout/surface-styles";
 import { useActiveLocale } from "@/i18n/use-locale";
 import {
   checkTransfer,

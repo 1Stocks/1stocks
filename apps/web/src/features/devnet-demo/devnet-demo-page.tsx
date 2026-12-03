@@ -1,7 +1,7 @@
 import type { DemoToken } from "@1stocks/asset-catalog/demo";
 import type { Address } from "@solana/kit";
 import { getTranslations } from "next-intl/server";
-import { pageTitle } from "@/components/layout/legacy-styles";
+import { pageTitle } from "@/components/layout/surface-styles";
 import { DevnetDemo } from "./devnet-demo";
 
 export async function DevnetDemoPage({

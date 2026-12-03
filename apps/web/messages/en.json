@@ -142,7 +142,16 @@
       "doneDetail": "This preview does not charge rupiah or send tokens."
     },
     "disclaimerBody": "Prices on the home page are illustrations. The preview does not accept deposits, debit rupiah, or send tokens. AAPLB is not available to buy through OneStocks. Estimates and token-holder rights depend on each issuer's offer and terms.",
-    "viewAppleEstimate": "View the Apple estimate"
+    "viewAppleEstimate": "View the Apple estimate",
+    "brandName": "OneStocks",
+    "snapshotCompany": "APPLE INC. (AAPL)",
+    "backedToken": "AAPLB",
+    "xstocksToken": "AAPLx · xStocks",
+    "ondoToken": "AAPLon · Ondo",
+    "calculator": {
+      "invalidAmount": "Enter an amount between Rp10,000 and Rp100,000,000.",
+      "emptyValue": "—"
+    }
   },
   "home": {
     "title": "Home",
