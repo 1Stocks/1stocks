@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { DepositPage } from "@/features/deposit-withdraw/deposit-page";
+import { DepositPage } from "@/features/deposit-withdraw";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata");

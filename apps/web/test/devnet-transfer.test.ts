@@ -16,7 +16,7 @@ import {
 import {
   signedTransferSignature,
   transferStatus,
-} from "../src/features/devnet-demo/devnet-transfer";
+} from "../src/features/devnet-demo/model/devnet-transfer";
 
 test("only on-chain confirmed or finalized statuses count as success", () => {
   assert.equal(transferStatus(null), "pending");

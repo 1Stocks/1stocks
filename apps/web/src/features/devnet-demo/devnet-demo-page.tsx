@@ -3,7 +3,7 @@ import type { Address } from "@solana/kit";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/common/page-header";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
-import { DevnetDemo } from "./devnet-demo";
+import { DevnetDemo } from "./components/devnet-demo";
 
 export async function DevnetDemoPage({
   mint,

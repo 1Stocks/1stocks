@@ -4,7 +4,7 @@ import {
   canPreviewStock,
   embeddedSolanaAddress,
   isPrivyAppIdValid,
-} from "../src/features/account/session-policy";
+} from "../src/features/account/model/session-policy";
 
 test("a configured Apple preview requires a signed-in session and supports the unconfigured quote demo", () => {
   assert.equal(canPreviewStock("signed-in"), true);

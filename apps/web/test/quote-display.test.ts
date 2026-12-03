@@ -5,7 +5,7 @@ import {
   isCurrentQuote,
   readRupiah,
   type QuotedToken,
-} from "../src/features/buy-stock/quote-display";
+} from "../src/features/buy-stock/model/quote-display";
 
 test("rupiah input accepts whole numbers and standard Indonesian grouping only", () => {
   assert.equal(readRupiah("100000"), "100000");

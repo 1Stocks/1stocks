@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { SecuritySettingsPage } from "@/features/settings/security-settings-page";
+import { SecuritySettingsPage } from "@/features/settings";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata");

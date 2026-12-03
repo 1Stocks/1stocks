@@ -1,13 +1,13 @@
 "use client";
 
 import type { SupportedSymbol } from "@1stocks/asset-catalog/supported-stocks";
-import { canPreviewStock } from "@/features/account/session-policy";
-import { useWalletSession } from "@/features/account/use-wallet-session";
+import { canPreviewStock } from "@/features/account/model/session-policy";
+import { useWalletSession } from "@/features/account/model/use-wallet-session";
 import { CompareStep } from "./components/compare-step";
 import { OrderReview } from "./components/order-review";
 import { PurchaseSuccess } from "./components/purchase-success";
 import { StockDetail } from "./components/stock-detail";
-import { useBuyFlow } from "./use-buy-flow";
+import { useBuyStock } from "./use-buy-stock";
 
 export function BuyStockPage({ symbol }: { symbol: SupportedSymbol }) {
   const session = useWalletSession();
@@ -18,7 +18,7 @@ export function BuyStockPage({ symbol }: { symbol: SupportedSymbol }) {
 }
 
 function BuyStockFlow({ symbol, canQuote }: { symbol: SupportedSymbol; canQuote: boolean }) {
-  const flow = useBuyFlow(symbol);
+  const flow = useBuyStock(symbol);
   const step = flow.step;
   switch (step.name) {
     case "detail":

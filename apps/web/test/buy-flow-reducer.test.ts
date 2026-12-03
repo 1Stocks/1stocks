@@ -6,9 +6,9 @@ import type {
   IssuerSelection,
   StockQuotesResponse,
 } from "@1stocks/shared";
-import { buyFlowReducer } from "../src/features/buy-stock/buy-flow-reducer";
-import type { QuoteSet, Step } from "../src/features/buy-stock/buy-types";
-import type { QuotedToken } from "../src/features/buy-stock/quote-display";
+import { buyFlowReducer } from "../src/features/buy-stock/model/buy-flow-reducer";
+import type { QuoteSet, Step } from "../src/features/buy-stock/model/buy-types";
+import type { QuotedToken } from "../src/features/buy-stock/model/quote-display";
 
 const future = "2026-06-01T00:00:10.000Z";
 const past = "2026-06-01T00:00:00.000Z";

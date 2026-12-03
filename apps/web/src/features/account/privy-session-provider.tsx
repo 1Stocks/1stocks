@@ -21,8 +21,8 @@ import {
   useSyncExternalStore,
 } from "react";
 import { brandColors } from "@/lib/brand-colors";
-import { type WalletSession, WalletSessionContext } from "./use-wallet-session";
-import { embeddedSolanaAddress, isPrivyAppIdValid } from "./session-policy";
+import { type WalletSession, WalletSessionContext } from "./model/use-wallet-session";
+import { embeddedSolanaAddress, isPrivyAppIdValid } from "./model/session-policy";
 
 const appId = process.env.NEXT_PUBLIC_PRIVY_APP_ID || undefined;
 const clientId = process.env.NEXT_PUBLIC_PRIVY_CLIENT_ID || undefined;

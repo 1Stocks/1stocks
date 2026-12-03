@@ -41,33 +41,28 @@ Gunakan satu branch dan satu pull request per perubahan untuk review tim.
 
 ## Folder structure
 
+Coding standards for agents and contributors: [AGENTS.md](AGENTS.md).
+
 - `apps/`
   - `web/` — the Next.js app
-    - `messages/`
-      - `id.json`, `en.json` — user-facing text, grouped by feature
-    - `src/app/` — thin routes
-      - `layout.tsx`, `providers.tsx`, `globals.css`, `page.tsx` (landing)
-      - `(dashboard)/` — `home`, `markets`, `markets/[assetId]`, `stocks/[symbol]`, `portfolio`, `history`, `help`, `settings`, `settings/security`, `deposit`, `withdraw`, `demo-devnet`
-      - `api/` — `quotes/[symbol]`, `analysis/[symbol]`, `wallet/solana-balance`, `wallet/official-holdings`
-    - `src/features/` — one folder per part of the app
-      - `buy-stock/` — view, controller hook, quote service, schema, reducer, `components/`
-      - `account/`, `landing/`, `home/`, `markets/`, `portfolio/`, `history/`, `deposit-withdraw/`, `settings/`, `help/`, `devnet-demo/`
-    - `src/components/`
-      - `ui/` — shadcn components
-      - `layout/` — app shell, sidebar, header, language toggle, price ticker
-      - `common/` — page header, detail list, stock logo, currency input, and similar shared pieces
-    - `src/lib/` — HTTP client, API paths, formatters, `cn`, `brand-colors.ts`
-    - `src/server/` — server-only quote and session code. Server env vars are read from `process.env`; public ones use `NEXT_PUBLIC_*`. The names are listed in `apps/web/.env.example`.
-    - `src/i18n/` — next-intl request config and the `NEXT_LOCALE` cookie
-- `packages/`
-  - `core/` — quotes, issuer ranking, eligibility, AI analysis, Solana reads (`@1stocks/core`)
-  - `shared/` — shared types and constants (`@1stocks/shared`)
-  - `asset-catalog/` — stocks, issuers, and `supported-stocks.ts` (`@1stocks/asset-catalog`)
-- `contracts/solana/` — devnet demo token scripts (`@1stocks/solana-tooling`)
+    - `messages/` — `id.json`, `en.json` (same shape)
+    - `src/app/` — thin routes; `(dashboard)/` shell; `api/` handlers
+    - `src/features/` — one capability folder each (`buy-stock`, `account`, `landing`, …)
+      - Feature root: `index.ts`, `*-page.tsx`, `use-*.ts`, `*.constants.ts` when needed; plus nested `components/` units and `model/`
+      - UI nests recursively: `components/<unit>/<unit>.tsx` with optional `use-*`, constants, and child `components/`
+      - `devnet-demo` — Solana **testnet** SPL transfer demo (`/demo-devnet`), not stock trading
+    - `src/services/` — client HTTP (`endpoint.constant.ts` = base paths; `*.service.ts` builds full URLs)
+    - `src/types/` — web/API DTOs (domain types stay in `@1stocks/shared`)
+    - `src/components/` — `ui/` (shadcn), `layout/`, `common/`
+    - `src/lib/` — HTTP client, formatters, `cn`, brand colors
+    - `src/server/` — server-only quote/session code (`process.env` / `NEXT_PUBLIC_*`; see `apps/web/.env.example`)
+    - `src/i18n/` — next-intl + `NEXT_LOCALE` cookie
+- `packages/` — `core`, `shared`, `asset-catalog`
+- `contracts/solana/` — devnet demo token scripts
 
 ## View, hook, and service
 
-A route only loads the page. The page renders. The hook owns state and calls a service.
+A route only loads the page. The page renders. The hook owns state and calls `src/services`.
 
 ```tsx
 // src/app/(dashboard)/stocks/[symbol]/page.tsx
@@ -79,12 +74,11 @@ export default async function StockRoute({ params }: { params: Promise<{ symbol:
 
 // src/features/buy-stock/buy-stock-page.tsx
 export function BuyStockPage({ symbol }: { symbol: SupportedSymbol }) {
-  const flow = useBuyFlow(symbol);
-  if (flow.step.name === "review") return <OrderReview {...flow.review} />;
-  return <StockDetail flow={flow} />;
+  const flow = useBuyStock(symbol);
+  // …
 }
 
-// use-buy-flow.ts calls requestQuotes() in quote-service.ts, which fetches /api/quotes/[symbol].
+// use-buy-stock.ts → @/services/quote.service → /api/quotes/[symbol]
 ```
 
 ## Translations

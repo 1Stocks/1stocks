@@ -8,7 +8,7 @@ import { useActiveLocale } from "@/i18n/use-locale";
 import { SignInButton } from "@/features/account/components/sign-in-button";
 import { SignOutButton } from "@/features/account/components/sign-out-button";
 import { WalletDetails } from "@/features/account/components/wallet-details";
-import { useWalletSession } from "@/features/account/use-wallet-session";
+import { useWalletSession } from "@/features/account/model/use-wallet-session";
 import {
   DropdownMenu,
   DropdownMenuContent,

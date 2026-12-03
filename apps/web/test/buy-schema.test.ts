@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { amountSchema, parseAmount } from "../src/features/buy-stock/buy-schema";
+import { amountSchema, parseAmount } from "../src/features/buy-stock/model/buy-schema";
 
 test("amount schema accepts Indonesian and English grouping", () => {
   assert.equal(parseAmount("50.000"), "50000");

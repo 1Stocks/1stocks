@@ -1,0 +1,108 @@
+"use client";
+
+import type { RefObject } from "react";
+import type { SupportedSymbol } from "@1stocks/asset-catalog/supported-stocks";
+import { useTranslations } from "next-intl";
+import { BackLink } from "@/components/common/back-link";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { useActiveLocale } from "@/i18n/use-locale";
+import type { OfferSummary, QuoteProblem, Step } from "../../model/buy-types";
+import { isCurrentQuote } from "../../model/quote-display";
+import { formatIdr } from "../../model/quote-format";
+import { DecisionCallout } from "./components/decision-callout";
+import { IssuerAnalysis } from "./components/issuer-analysis-card";
+import { IssuerTermsTable } from "./components/issuer-terms-table";
+import { MultichainQuotes } from "./components/multichain-quotes";
+import { QuoteComparisonTable } from "./components/quote-comparison-table";
+import { RequestError } from "../request-error";
+
+export function CompareStep({
+  symbol,
+  step,
+  now,
+  isRequesting,
+  requestError,
+  summary,
+  headingRef,
+  onBack,
+  onRefresh,
+  onSelect,
+  onReview,
+}: {
+  symbol: SupportedSymbol;
+  step: Extract<Step, { name: "compare" }>;
+  now: number;
+  isRequesting: boolean;
+  requestError: QuoteProblem | null;
+  summary: OfferSummary | null;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+  onBack: () => void;
+  onRefresh: () => void;
+  onSelect: (quoteId: string) => void;
+  onReview: () => void;
+}) {
+  const t = useTranslations("buyStock");
+  const locale = useActiveLocale();
+  const canReview = step.selected !== null && isCurrentQuote(step.selected, now) && !isRequesting;
+  const analysisKey =
+    step.set.data.quotes
+      .map((quote) => (quote.status === "quoted" ? quote.quoteId : quote.token))
+      .join(":") + (step.set.data.multichain?.benchmark?.fetchedAt ?? "");
+
+  return (
+    <section className="grid gap-4" aria-busy={isRequesting}>
+      <BackLink onClick={onBack}>{t("editAmount")}</BackLink>
+      <h1
+        tabIndex={-1}
+        ref={headingRef}
+        className="text-2xl font-semibold tracking-tight outline-none"
+      >
+        {t("compareTitle")}
+      </h1>
+      <p className="max-w-prose text-sm text-muted-foreground">{t("compareIntro")}</p>
+      <Card>
+        <CardHeader className="flex-row items-center justify-between gap-3">
+          <div>
+            <CardDescription>{t("amount")}</CardDescription>
+            <CardTitle className="font-mono tabular-nums">
+              {formatIdr(step.set.amount, locale)}
+            </CardTitle>
+          </div>
+          <Button variant="secondary" type="button" disabled={isRequesting} onClick={onRefresh}>
+            {isRequesting ? t("refreshing") : t("refreshEstimate")}
+          </Button>
+        </CardHeader>
+        <CardContent className="grid gap-4">
+          {summary ? <DecisionCallout title={summary.title} detail={summary.detail} /> : null}
+          <RequestError problem={requestError} />
+          <QuoteComparisonTable
+            set={step.set}
+            selected={step.selected}
+            now={now}
+            isRequesting={isRequesting}
+            onSelect={onSelect}
+          />
+        </CardContent>
+        <CardFooter className="flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
+          <p className="text-sm text-muted-foreground">{t("compareFootnote")}</p>
+          <Button type="button" disabled={!canReview} onClick={onReview}>
+            {t("reviewEstimate")}
+          </Button>
+        </CardFooter>
+      </Card>
+      {step.set.data.multichain ? (
+        <MultichainQuotes preview={step.set.data.multichain} now={now} />
+      ) : null}
+      <IssuerTermsTable set={step.set} />
+      <IssuerAnalysis key={analysisKey} amount={step.set.amount} symbol={symbol} />
+    </section>
+  );
+}

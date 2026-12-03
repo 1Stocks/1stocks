@@ -45,33 +45,22 @@ Smoke test memakai `http://localhost:3000` secara default. Gunakan URL itu juga 
 
 ## Folder structure
 
-- `messages/` — `id.json` and `en.json`
-- `src/app/` — routes only
-  - `page.tsx` — landing
-  - `(dashboard)/layout.tsx` — app shell
-  - `(dashboard)/home`, `markets`, `markets/[assetId]`, `stocks/[symbol]`, `portfolio`, `history`, `help`, `settings`, `settings/security`, `deposit`, `withdraw`, `demo-devnet`
-  - `api/quotes/[symbol]`, `api/analysis/[symbol]`, `api/wallet/solana-balance`, `api/wallet/official-holdings`
-- `src/features/` — one folder per screen
-  - `buy-stock/` — `buy-stock-page.tsx`, `use-buy-flow.ts`, `quote-service.ts`, `buy-schema.ts`, `components/`
-  - `account/`, `landing/`, `home/`, `markets/`, `portfolio/`, `history/`, `deposit-withdraw/`, `settings/`, `help/`, `devnet-demo/`
-- `src/components/ui/` — shadcn
-- `src/components/layout/` — shell, sidebar, header, language toggle
-- `src/components/common/` — shared pieces such as page header and currency input
-- `src/lib/`, `src/server/`, `src/i18n/` — helpers, server-only code, and locale setup. Env vars are read from `process.env` and listed in `.env.example`.
+Standards: [../../AGENTS.md](../../AGENTS.md). Full tree: [../../README.md](../../README.md).
+
+- `src/app/` — thin routes + `api/`
+- `src/features/<name>/` — `index.ts`, `*-page.tsx`, `use-*.ts`, nested `components/<unit>/`, `model/`
+- `src/services/` — `endpoint.constant.ts` (bases) + `*.service.ts`
+- `src/types/` — web/API DTOs
+- `src/components/`, `src/lib/`, `src/server/`, `src/i18n/`
 
 ## View, hook, and service
 
 ```tsx
-// src/app/(dashboard)/stocks/[symbol]/page.tsx
 const stock = findSupportedStock((await params).symbol);
 if (!stock) notFound();
 return <BuyStockPage symbol={stock.symbol} />;
-
-// src/features/buy-stock/buy-stock-page.tsx renders useBuyFlow(symbol).
-// use-buy-flow.ts calls requestQuotes() from quote-service.ts.
+// use-buy-stock.ts → @/services/quote.service → /api/quotes/[symbol]
 ```
-
-The route stays thin. The page renders the current step. The hook owns state, and `quote-service.ts` calls `/api/quotes/[symbol]`.
 
 ## Translations
 

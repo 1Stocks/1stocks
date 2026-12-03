@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { catalog } from "@1stocks/asset-catalog/catalog";
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
-import { BuyStockPage } from "@/features/buy-stock/buy-stock-page";
+import { BuyStockPage } from "@/features/buy-stock";
 
 export async function generateMetadata({
   params,

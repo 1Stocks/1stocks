@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { estimateSample } from "../src/features/landing/sample-estimate";
+import { estimateSample } from "../src/features/landing/model/sample-estimate";
 
 test("sample estimate preserves rupiah grouping and rounds the example fee and token amount", () => {
   assert.deepEqual(estimateSample(" 250.000 "), {

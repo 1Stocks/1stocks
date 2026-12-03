@@ -10,7 +10,7 @@ import { LandingEntry } from "@/features/landing/components/landing-entry";
 import { LandingHeroActions } from "@/features/landing/components/landing-hero-actions";
 import { LandingInformation } from "@/features/landing/components/landing-information";
 import { LandingCalculatorProvider } from "@/features/landing/landing-calculator-context";
-import { illustrativeSnapshot } from "@/features/landing/landing-constants";
+import { illustrativeSnapshot } from "@/features/landing/landing.constants";
 import { defaultLocale, isLocale } from "@/i18n/config";
 import { formatRupiah } from "@/lib/formatters";
 
