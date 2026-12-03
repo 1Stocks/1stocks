@@ -521,6 +521,9 @@
     "signing": "Menyiapkan dan meminta tanda tangan…",
     "confirmed": "Transfer dikonfirmasi di Solana devnet.",
     "balances": "Saldo token demo pengirim dari RPC · sebelum {before} · sesudah {after}.",
+    "balanceSource": "Saldo token demo pengirim dari RPC",
+    "balanceBefore": "Sebelum",
+    "balanceAfter": "Sesudah",
     "failed": "Solana devnet melaporkan transaksi gagal.",
     "recheck": "Periksa ulang status",
     "explorer": "Solana Explorer · {signature}",
@@ -531,7 +534,10 @@
       "insufficientSol": "Dompet memerlukan SOL devnet untuk biaya jaringan.",
       "messageChanged": "Isi transaksi berubah setelah ditandatangani.",
       "unverified": "Pengiriman belum terverifikasi. Periksa status sebelum mencoba transfer lain.",
-      "notSent": "Transfer belum dikirim. Periksa jaringan, SOL devnet, atau konfirmasi tanda tangan."
+      "notSent": "Transfer belum dikirim. Periksa jaringan, SOL devnet, atau konfirmasi tanda tangan.",
+      "recipientRequired": "Alamat dompet penerima wajib diisi.",
+      "invalidRecipient": "Alamat dompet penerima tidak valid.",
+      "consentRequired": "Setujui pengiriman token demo sebelum melanjutkan."
     }
   },
   "errors": {
