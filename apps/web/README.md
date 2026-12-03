@@ -33,15 +33,13 @@ npm run lint
 npm run build # Termasuk typecheck.
 ```
 
-Setelah `npm run dev`, jalankan smoke test HTTP di terminal kedua.
+End-to-end tests live in `apps/web/e2e/`. From the repo root:
 
 ```bash
-node --test apps/web/tests/smoke.test.mjs
+npm run test:e2e
 ```
 
-Smoke test memakai `http://localhost:3000` secara default. Gunakan URL itu juga sebagai `baseURL` pada pemeriksaan Playwright lokal. Smoke test guest preview dijalankan dengan App ID Privy kosong.
-
-`apps/web/tests/smoke.test.mjs` needs a running server. `npm test` runs `test/*.test.ts` only and does not run the smoke file.
+Playwright builds the app and starts it. See [e2e/README.md](e2e/README.md). `npm test` still runs `test/*.test.ts` only.
 
 ## Folder structure
 
@@ -97,7 +95,7 @@ File baru:
 - `apps/web/package.json`: manifes workspace `@1stocks/web` (dependency serta skrip npm). Lockfile tetap satu di root repo, bukan di `apps/web`.
 - `apps/web/tsconfig.json`, `eslint.config.mjs`, `next.config.ts`: konfigurasi TypeScript, ESLint, dan batas root Turbopack.
 - `apps/web/app/layout.tsx`, `app/page.tsx`, `app/globals.css`: layout, metadata, dan halaman bootstrap.
-- `apps/web/tests/smoke.test.mjs`: smoke test HTTP menggunakan test runner bawaan Node.
+- `apps/web/e2e/`: tes browser Playwright. File smoke HTTP `apps/web/tests/smoke.test.mjs` diganti oleh spec di folder ini.
 - `apps/web/README.md`: panduan lokal dan ringkasan pengerjaan ini.
 
 Tidak mengubah `AGENTS.md`, `docs/`, `.git/info/exclude`, atau README root yang sudah ada sebelumnya. Konteks lokal tetap diabaikan lewat `.git/info/exclude`.
