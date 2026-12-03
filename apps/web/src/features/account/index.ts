@@ -1,4 +1,4 @@
-export { PrivySessionProvider } from "./privy-session-provider";
+export { PrivySessionProvider } from "@/features/account/session-provider";
 export {
   useWalletSession,
   WalletSessionContext,

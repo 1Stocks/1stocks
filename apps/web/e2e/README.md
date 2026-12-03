@@ -53,7 +53,7 @@ Two checks do hit the local server on purpose:
 - Invalid input, such as `amountIdrx=0` or a malformed wallet address. The route returns 400 before any provider client is constructed.
 - A valid quote or balance when the provider environment variables are empty. The route returns 503 (`QUOTE_NOT_CONFIGURED` or `RPC_NOT_CONFIGURED`) and does not open a network connection.
 
-The Playwright server is started with empty provider credentials. It also sets `NEXT_PUBLIC_E2E_FIXTURES=1`. That flag is read only by the browser bundle built for this server. With the flag on, a test can set an `e2e-session` cookie to `signed-out` or `signed-in`. The signed-in cookie is a local stand-in: it does not create a Privy user, and its access token is the fixed string `e2e-fixture-token`. Do not set `NEXT_PUBLIC_E2E_FIXTURES` on a deployed environment.
+The Playwright server is started with empty provider credentials. It also sets `NEXT_PUBLIC_E2E_FIXTURES=1`. That flag is read only by the browser bundle built for this server. With the flag on, a test can set an `e2e-session` cookie to `signed-out` or `signed-in`. The cookie helpers and the fake session live in `e2e/fixtures/app/`. The Next.js config aliases `@/features/account/session-provider` to that wrapper only when the flag is set, so a production build never compiles it. The signed-in cookie is a local stand-in: it does not create a Privy user, and its access token is the fixed string `e2e-fixture-token`. Do not set `NEXT_PUBLIC_E2E_FIXTURES` on a deployed environment.
 
 `npm test`, `npm run check`, and `npm run build` do not run this suite. A Vercel build stays `npm install` and `npm run build`.
 
