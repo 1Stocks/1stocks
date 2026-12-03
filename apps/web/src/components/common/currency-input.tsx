@@ -4,7 +4,6 @@ import { useState, type ComponentProps } from "react";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatNumber } from "@/lib/formatters";
 import type { Locale } from "@/i18n/config";
-import { cn } from "@/lib/utils";
 import {
   InputGroup,
   InputGroupAddon,
@@ -44,7 +43,7 @@ export function CurrencyInput({
   const digits = digitsOnly(value ?? uncontrolled);
 
   return (
-    <InputGroup>
+    <InputGroup className={className}>
       <InputGroupAddon>
         <InputGroupText>Rp</InputGroupText>
       </InputGroupAddon>
@@ -52,7 +51,7 @@ export function CurrencyInput({
       <InputGroupInput
         inputMode="numeric"
         autoComplete="off"
-        className={cn("font-mono tabular-nums", className)}
+        className="font-mono tabular-nums"
         value={formatDigits(digits, locale)}
         onChange={(event) => {
           const next = digitsOnly(event.target.value);
