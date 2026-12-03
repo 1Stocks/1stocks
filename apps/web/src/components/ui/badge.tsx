@@ -6,10 +6,10 @@ import { cn } from "@/lib/utils";
 /**
  * OneStock Status Badge — shadcn base, restyled from Figcraft
  * Tones: Neutral / Positive / Negative / Warning / Info
- * Flat panel surface + 1px tone border (no glow)
+ * Flat card surface + 1px tone border (no glow)
  */
 const badgeVariants = cva(
-  "group/badge inline-flex h-[30px] w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border bg-panel px-2.5 text-xs font-normal leading-[18px] whitespace-nowrap transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 [&>svg]:pointer-events-none [&>svg]:size-3!",
+  "group/badge inline-flex h-7.5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border bg-card px-2.5 text-xs font-normal leading-[18px] whitespace-nowrap transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 [&>svg]:pointer-events-none [&>svg]:size-3!",
   {
     variants: {
       variant: {
@@ -17,8 +17,7 @@ const badgeVariants = cva(
         default: "border-border text-muted-foreground",
         secondary: "border-border text-muted-foreground",
         outline: "border-border text-muted-foreground",
-        // Positive — up
-        positive: "border-up text-up",
+        positive: "border-success text-success",
         // Negative — down / destructive
         destructive: "border-destructive text-destructive",
         // Warning — warn

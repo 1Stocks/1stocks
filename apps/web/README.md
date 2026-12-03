@@ -41,6 +41,65 @@ node --test apps/web/tests/smoke.test.mjs
 
 Smoke test memakai `http://localhost:3000` secara default. Gunakan URL itu juga sebagai `baseURL` pada pemeriksaan Playwright lokal. Smoke test guest preview dijalankan dengan App ID Privy kosong.
 
+`apps/web/tests/smoke.test.mjs` needs a running server. `npm test` runs `test/*.test.ts` only and does not run the smoke file.
+
+## Folder structure
+
+- `messages/` — `id.json` and `en.json`
+- `src/app/` — routes only
+  - `page.tsx` — landing
+  - `(dashboard)/layout.tsx` — app shell
+  - `(dashboard)/home`, `markets`, `markets/[assetId]`, `stocks/[symbol]`, `portfolio`, `history`, `help`, `settings`, `settings/security`, `deposit`, `withdraw`, `demo-devnet`
+  - `api/quotes/[symbol]`, `api/analysis/[symbol]`, `api/wallet/solana-balance`, `api/wallet/official-holdings`
+- `src/features/` — one folder per screen
+  - `buy-stock/` — `buy-stock-page.tsx`, `use-buy-flow.ts`, `quote-service.ts`, `buy-schema.ts`, `components/`
+  - `account/`, `landing/`, `home/`, `markets/`, `portfolio/`, `history/`, `deposit-withdraw/`, `settings/`, `help/`, `devnet-demo/`
+- `src/components/ui/` — shadcn
+- `src/components/layout/` — shell, sidebar, header, language toggle
+- `src/components/common/` — shared pieces such as page header and currency input
+- `src/lib/`, `src/server/`, `src/i18n/` — helpers, server-only code, and locale setup. Env vars are read from `process.env` and listed in `.env.example`.
+
+## View, hook, and service
+
+```tsx
+// src/app/(dashboard)/stocks/[symbol]/page.tsx
+const stock = findSupportedStock((await params).symbol);
+if (!stock) notFound();
+return <BuyStockPage symbol={stock.symbol} />;
+
+// src/features/buy-stock/buy-stock-page.tsx renders useBuyFlow(symbol).
+// use-buy-flow.ts calls requestQuotes() from quote-service.ts.
+```
+
+The route stays thin. The page renders the current step. The hook owns state, and `quote-service.ts` calls `/api/quotes/[symbol]`.
+
+## Translations
+
+Add the same key to `messages/id.json` and `messages/en.json`. A test fails if the key sets differ.
+
+The language cookie is `NEXT_LOCALE` (`id` or `en`). The header toggle sets it and refreshes the page. There is no locale segment in the URL. With no cookie, the app uses the browser language, then Indonesian.
+
+## shadcn components
+
+```bash
+cd apps/web && npx shadcn@latest add <name>
+```
+
+Never pass `--overwrite` for `button`, `badge`, `alert`, `input`, `input-group`, or `textarea`.
+
+## Theme tokens
+
+The app is dark green. `primary` is `#b3dc62` and `primary-hover` is `#7fae2c`.
+
+- `background` `#0b100a`, `foreground` `#eaefed`, `card` `#121a10`
+- `secondary` / `muted` / `accent` `#192417`, `muted-foreground` `#8fa18c`
+- `border` `#233020`, `input` `#3c6f63`, `ring` `#b3dc62`
+- `destructive` `#ffaaa1`, `success` `#b3dc62`, `warning` `#f3b544`, `info` `#6fa8ff`
+- `brand-subtle` `#26351a`
+- `issuer-ondo` `#dda071`, `issuer-ondo-bg` `#322112`, `issuer-ondo-border` `#573b23`
+
+Use classes such as `bg-background`, `bg-card`, and `border-border`. Hex values belong in `src/app/globals.css` or `src/lib/brand-colors.ts`.
+
 ## Ringkasan historis GER-14
 
 File baru:

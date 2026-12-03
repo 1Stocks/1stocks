@@ -12,7 +12,7 @@ const alertVariants = cva(
     variants: {
       variant: {
         default:
-          "border-border bg-panel text-foreground *:data-[slot=alert-description]:text-muted-foreground",
+          "border-border bg-card text-foreground *:data-[slot=alert-description]:text-muted-foreground",
         success:
           "border-alert-success-border bg-alert-success text-alert-success-foreground *:data-[slot=alert-description]:text-alert-success-foreground",
         warning:

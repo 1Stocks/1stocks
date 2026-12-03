@@ -17,7 +17,6 @@
   --primary: #b3dc62;
   --primary-foreground: #0d1608;
   --primary-hover: #7fae2c;
-  --primary-active: #7fae2c;
   --secondary: #192417;
   --secondary-foreground: #eaefed;
   --secondary-hover: #2a3c28;
@@ -32,18 +31,6 @@
   --input: #3c6f63;
   --ring: #b3dc62;
 
-  /* Names still used by the PR #8 components */
-  --panel: #121a10;
-  --panel2: #192417;
-  --line: #233020;
-  --line2: #3c6f63;
-  --dim: #8fa18c;
-  --accent2: #7fae2c;
-  --accent-ink: #0d1608;
-
-  --up: #b3dc62;
-  --down: #ffaaa1;
-  --warn: #f3b544;
   --info: #6fa8ff;
   --success: #b3dc62;
   --success-foreground: #0d1608;
@@ -98,7 +85,6 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-hover: var(--primary-hover);
-  --color-primary-active: var(--primary-active);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary-hover: var(--secondary-hover);
@@ -125,17 +111,6 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Brand aliases used by existing components */
-  --color-panel: var(--panel);
-  --color-panel2: var(--panel2);
-  --color-line: var(--line);
-  --color-line2: var(--line2);
-  --color-dim: var(--dim);
-  --color-accent2: var(--accent2);
-  --color-accent-ink: var(--accent-ink);
-  --color-up: var(--up);
-  --color-down: var(--down);
-  --color-warn: var(--warn);
   --color-info: var(--info);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
@@ -203,19 +178,6 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-
-  /* TEMPORARY: removed in the cleanup issue. Do not use in new code. */
-  --color-landing-canvas: var(--background);
-  --color-landing-card: var(--card);
-  --color-landing-border: var(--border);
-  --color-landing-badge: var(--secondary);
-  --color-landing-badge-border: var(--input);
-  --color-landing-text: var(--foreground);
-  --color-landing-muted: var(--muted-foreground);
-  --color-landing-accent: var(--primary);
-  --color-landing-accent-hover: var(--primary-hover);
-  --color-landing-action: var(--primary-foreground);
-  --color-landing-ondo: var(--issuer-ondo);
 }
 
 #privy-dialog {
@@ -244,24 +206,6 @@
   h3 {
     font-family: var(--font-sora), "Sora", ui-sans-serif, system-ui, sans-serif;
   }
-
-  .dashboard :where(*) {
-    border-width: 0;
-  }
-  .dashboard :where(h1, h2, h3, p, dl, dd) {
-    margin: 0;
-  }
-  .dashboard :where(button, input) {
-    font-family: inherit;
-  }
-  .dashboard :where(a) {
-    color: inherit;
-    text-decoration: none;
-  }
-  .dashboard :focus-visible {
-    outline: 2px solid var(--color-landing-accent);
-    outline-offset: 3px;
-  }
 }
 
 @layer utilities {
@@ -283,5 +227,18 @@
     letter-spacing: var(--text-eyebrow--letter-spacing);
     font-weight: var(--text-eyebrow--font-weight);
     text-transform: uppercase;
+  }
+
+  /* Recharts paints these strokes inline. Selectors live here so components stay free of hex. */
+  .chart-surface .recharts-cartesian-grid line[stroke="#ccc"] {
+    stroke: color-mix(in oklab, var(--color-border) 50%, transparent);
+  }
+  .chart-surface .recharts-polar-grid [stroke="#ccc"],
+  .chart-surface .recharts-reference-line [stroke="#ccc"] {
+    stroke: var(--color-border);
+  }
+  .chart-surface .recharts-dot[stroke="#fff"],
+  .chart-surface .recharts-sector[stroke="#fff"] {
+    stroke: transparent;
   }
 }

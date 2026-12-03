@@ -18,9 +18,9 @@ const inputGroupVariants = cva(
     variants: {
       size: {
         // Amount Input — 52px / 12px radius / px-14
-        default: "h-[52px] rounded-[12px] px-3.5",
+        default: "h-13 rounded-[12px] px-3.5",
         // Compact text-style group
-        sm: "h-[46px] gap-2 rounded-[10px] px-3",
+        sm: "h-11.5 gap-2 rounded-lg px-3",
       },
     },
     defaultVariants: {

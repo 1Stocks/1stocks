@@ -11,9 +11,7 @@ export function stockQuoteService(symbol: string) {
   if (existing) return existing;
   const fromAddress = process.env.LIFI_QUOTE_FROM_ADDRESS || "";
   if (!isSolanaPublicAddress(fromAddress)) return undefined;
-  // TODO(cleanup): drop the old name
-  const multichainPreview =
-    (process.env.MULTICHAIN_QUOTE_PREVIEW ?? process.env.APPLE_MULTICHAIN_QUOTE_PREVIEW) === "true";
+  const multichainPreview = process.env.MULTICHAIN_QUOTE_PREVIEW === "true";
   const service = createStockQuoteService({
     symbol: stock.symbol,
     fromAddress,
