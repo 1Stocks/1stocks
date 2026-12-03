@@ -6,8 +6,21 @@ import { issuerJurisdictionPolicy } from "@1stocks/asset-catalog/issuer-policies
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
 import { issuerProfiles } from "@1stocks/shared";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Spinner } from "@/components/ui/spinner";
 import { useWalletSession } from "@/features/account/use-wallet-session";
-import { useIssuerAnalysis } from "@/features/buy-stock/use-issuer-analysis";
+import {
+  useIssuerAnalysis,
+  type IssuerAnalysisState,
+} from "@/features/buy-stock/use-issuer-analysis";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatDateTime } from "@/lib/formatters";
 
@@ -52,13 +65,34 @@ function evidenceLabel(id: string, t: ReturnType<typeof useTranslations<"buyStoc
   }
 }
 
-export function IssuerAnalysis({ amount }: { amount: string }) {
+function actionLabel(
+  state: IssuerAnalysisState,
+  t: ReturnType<typeof useTranslations<"buyStock">>,
+) {
+  if (typeof state === "object") return t("analysis.refresh");
+  switch (state) {
+    case "loading":
+      return t("analysis.loading");
+    case "idle":
+    case "error":
+    case "session-expired":
+    case "rate-limited":
+      return t("analysis.request");
+    default: {
+      const unreachable: never = state;
+      return unreachable;
+    }
+  }
+}
+
+export function IssuerAnalysis({ amount, symbol }: { amount: string; symbol: string }) {
   const t = useTranslations("buyStock");
   const locale = useActiveLocale();
   const session = useWalletSession();
-  const analysis = useIssuerAnalysis("AAPL");
+  const analysis = useIssuerAnalysis(symbol);
   const state = analysis.state;
   const clock = { timeStyle: "medium" } as const;
+  const catalogId = findSupportedStock(symbol)?.catalogId;
 
   async function load() {
     if (session.status !== "signed-in") return;
@@ -80,87 +114,102 @@ export function IssuerAnalysis({ amount }: { amount: string }) {
       : "";
 
   return (
-    <section
-      className="grid justify-items-start gap-3 rounded-xl border border-solid border-landing-border bg-landing-card p-4"
-      aria-label={t("analysis.label")}
-    >
-      <h2>{t("analysis.title")}</h2>
-      <p className="text-sm text-landing-muted">{t("analysis.intro")}</p>
-      {typeof state === "object" && (
-        <>
-          <ul className="m-0 grid gap-3 pl-5 text-sm">
-            {state.points.map((point, index) => (
-              <li key={index}>
-                {point.text}
-                <span className="mt-1 block text-xs text-landing-muted">
-                  {point.evidence.map((id, i) => (
-                    <span key={`${id}-${i}`}>
-                      {i > 0 && " · "}
-                      {documents[id] ? (
-                        <a
-                          href={documents[id]}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-landing-accent underline!"
-                        >
-                          {evidenceLabel(id, t)}
-                        </a>
-                      ) : id === "catalog-xstocks" ||
-                        id === "catalog-ondo" ||
-                        id === "catalog-bstocks" ? (
-                        <Link
-                          href={`/markets/${findSupportedStock("AAPL")?.catalogId}`}
-                          className="text-landing-accent underline!"
-                        >
-                          {evidenceLabel(id, t)}
-                        </Link>
-                      ) : (
-                        evidenceLabel(id, t)
-                      )}
-                    </span>
-                  ))}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs text-landing-muted">
-            {t("analysis.freshnessNote", { model: state.model, items: freshness })}
-          </p>
-        </>
-      )}
-      {state === "error" && (
-        <p role="alert" className="text-sm">
-          {t("analysis.unavailable")}
-        </p>
-      )}
-      {state === "session-expired" && (
-        <p role="alert" className="text-sm">
-          {t("analysis.sessionExpired")}
-        </p>
-      )}
-      {state === "rate-limited" && (
-        <p role="status" className="text-sm">
-          {t("analysis.rateLimited")}
-        </p>
-      )}
-      {session.status !== "signed-in" ? (
-        <Alert variant="info" role="status">
-          <AlertDescription>{t("analysis.signIn")}</AlertDescription>
-        </Alert>
-      ) : (
-        <button
-          type="button"
-          disabled={state === "loading"}
-          onClick={load}
-          className="rounded-lg border border-solid border-landing-border bg-landing-badge px-3 py-2 text-sm text-landing-accent!"
-        >
-          {state === "loading"
-            ? t("analysis.loading")
-            : typeof state === "object"
-              ? t("analysis.refresh")
-              : t("analysis.request")}
-        </button>
-      )}
-    </section>
+    <Card aria-label={t("analysis.label")}>
+      <CardHeader>
+        <CardTitle>{t("analysis.title")}</CardTitle>
+        <CardDescription>{t("analysis.intro")}</CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-3">
+        {typeof state === "object" ? (
+          <>
+            <ul className="m-0 grid gap-3 pl-5 text-sm">
+              {state.points.map((point, index) => (
+                <li key={`${point.text}-${index}`}>
+                  {point.text}
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    {point.evidence.map((id, evidenceIndex) => (
+                      <span key={`${id}-${evidenceIndex}`}>
+                        {evidenceIndex > 0 ? " · " : null}
+                        <EvidenceLink id={id} catalogId={catalogId} label={evidenceLabel(id, t)} />
+                      </span>
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-muted-foreground">
+              {t("analysis.freshnessNote", { model: state.model, items: freshness })}
+            </p>
+          </>
+        ) : null}
+        {state === "error" ? (
+          <Alert variant="destructive">
+            <AlertDescription>{t("analysis.unavailable")}</AlertDescription>
+          </Alert>
+        ) : null}
+        {state === "session-expired" ? (
+          <Alert variant="warning">
+            <AlertDescription>{t("analysis.sessionExpired")}</AlertDescription>
+          </Alert>
+        ) : null}
+        {state === "rate-limited" ? (
+          <Alert variant="warning" role="status">
+            <AlertDescription>{t("analysis.rateLimited")}</AlertDescription>
+          </Alert>
+        ) : null}
+      </CardContent>
+      <CardFooter>
+        {session.status !== "signed-in" ? (
+          <Alert variant="info" role="status" className="w-full">
+            <AlertDescription>{t("analysis.signIn")}</AlertDescription>
+          </Alert>
+        ) : (
+          <Button type="button" disabled={state === "loading"} onClick={() => void load()}>
+            {state === "loading" ? <Spinner /> : null}
+            {actionLabel(state, t)}
+          </Button>
+        )}
+      </CardFooter>
+    </Card>
   );
+}
+
+function EvidenceLink({
+  id,
+  catalogId,
+  label,
+}: {
+  id: string;
+  catalogId: string | undefined;
+  label: string;
+}) {
+  const href = documents[id];
+  if (href) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        className="text-primary underline underline-offset-4"
+      >
+        {label}
+      </a>
+    );
+  }
+  if (
+    (id === "catalog-xstocks" || id === "catalog-ondo" || id === "catalog-bstocks") &&
+    catalogId
+  ) {
+    return (
+      <Button
+        variant="link"
+        className="h-auto px-0"
+        nativeButton={false}
+        render={<Link href={`/markets/${catalogId}`} />}
+      >
+        {label}
+      </Button>
+    );
+  }
+  return label;
 }
