@@ -78,12 +78,14 @@ Never pass `--overwrite` for `button`, `badge`, `alert`, `input`, `input-group`,
 
 ## Theme tokens
 
-The app is dark green. `primary` is `#b3dc62` and `primary-hover` is `#7fae2c`.
+The app is dark green. Tokens track the Figcraft **Design System** page in `OneStock.figcraft`.
 
+- `primary` `#b3dc62`, `primary-hover` `#cbe88e`, `primary-foreground` `#0d1608`
 - `background` `#0b100a`, `foreground` `#eaefed`, `card` `#121a10`
 - `secondary` / `muted` / `accent` `#192417`, `muted-foreground` `#8fa18c`
-- `border` `#233020`, `input` `#3c6f63`, `ring` `#b3dc62`
-- `destructive` `#ffaaa1`, `success` `#b3dc62`, `warning` `#f3b544`, `info` `#6fa8ff`
+- `border` `#233020`, `input` `#2c5e54`, `ring` `#b3dc62`
+- `destructive` `#f2554f`, `success` `#2bd08f`, `warning` `#dda071`, `info` `#6fa8ff`
+- Typography utilities: `text-hero-display` / `text-section-display` (Instrument Serif), `text-big-num` (Sora), `text-mono-num` (JetBrains Mono)
 - `brand-subtle` `#26351a`
 - `issuer-ondo` `#dda071`, `issuer-ondo-bg` `#322112`, `issuer-ondo-border` `#573b23`
 
