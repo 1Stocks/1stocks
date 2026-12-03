@@ -52,7 +52,7 @@ async function MarketSnapshot() {
             <DetailRow
               label={t("xstocksToken")}
               value={formatRupiah(illustrativeSnapshot.aaplx, active)}
-              mono
+              numeric
             />
             <DetailRow
               label={t("ondoToken")}
@@ -61,7 +61,7 @@ async function MarketSnapshot() {
                   {formatRupiah(illustrativeSnapshot.aaplon, active)}
                 </span>
               }
-              mono
+              numeric
             />
           </DetailList>
         </section>

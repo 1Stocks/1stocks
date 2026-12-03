@@ -61,15 +61,15 @@ export function PurchaseSuccess({
             <DetailRow
               label={t("rupiahAmount")}
               value={formatIdr(review.set.amount, locale)}
-              mono
+              numeric
             />
             <DetailRow label={t("issuer")} value={tokenRegistry[quote.token].issuer} />
             <DetailRow
               label={t("estimatedReceived")}
               value={formatQuantity(quote.output, locale)}
-              mono
+              numeric
             />
-            <DetailRow label={t("minimumReceived")} value={formatMinimum(quote, locale)} mono />
+            <DetailRow label={t("minimumReceived")} value={formatMinimum(quote, locale)} numeric />
             <DetailRow
               label={t("estimateTime")}
               value={t("timeWithZone", { time: formatQuoteTime(quote.fetchedAt, locale) })}

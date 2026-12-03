@@ -251,8 +251,8 @@ function DevnetTransfer({
         <div className="grid gap-2">
           <p className="text-sm text-muted-foreground">{t("balanceSource")}</p>
           <DetailList>
-            <DetailRow label={t("balanceBefore")} value={beforeBalance ?? ""} mono />
-            <DetailRow label={t("balanceAfter")} value={afterBalance} mono />
+            <DetailRow label={t("balanceBefore")} value={beforeBalance ?? ""} numeric />
+            <DetailRow label={t("balanceAfter")} value={afterBalance} numeric />
           </DetailList>
         </div>
       ) : null}

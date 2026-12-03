@@ -46,7 +46,7 @@ export function OfferSummary({
               <DetailRow
                 label={t("estimatedReceived")}
                 value={formatQuantity(quote.output, locale)}
-                mono
+                numeric
               />
             </DetailList>
           </CardContent>

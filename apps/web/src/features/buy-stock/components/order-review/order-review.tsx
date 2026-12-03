@@ -62,16 +62,20 @@ export function OrderReview({
       </CardHeader>
       <CardContent className="grid gap-4">
         <DetailList>
-          <DetailRow label={t("rupiahAmount")} value={formatIdr(review.set.amount, locale)} mono />
+          <DetailRow
+            label={t("rupiahAmount")}
+            value={formatIdr(review.set.amount, locale)}
+            numeric
+          />
           <DetailRow label={t("token")} value={quote.token} />
           <DetailRow label={t("issuer")} value={tokenRegistry[quote.token].issuer} />
           <DetailRow label={t("instrument")} value={issuerField(quote.token, "instrument", t)} />
           <DetailRow
             label={t("estimatedReceived")}
             value={<strong>{formatQuantity(quote.output, locale)}</strong>}
-            mono
+            numeric
           />
-          <DetailRow label={t("minimumReceived")} value={formatMinimum(quote, locale)} mono />
+          <DetailRow label={t("minimumReceived")} value={formatMinimum(quote, locale)} numeric />
           <DetailRow
             label={t("estimateStatus")}
             value={

@@ -112,12 +112,12 @@ function EstimateForm() {
           <DetailRow
             label={t("sample.fee")}
             value={estimate ? formatRupiah(estimate.fee, locale) : t("calculator.emptyValue")}
-            mono
+            numeric
           />
           <DetailRow
             label={t("sample.tokens")}
             value={estimate?.tokens ?? t("calculator.emptyValue")}
-            mono
+            numeric
           />
         </DetailList>
         <Button type="submit" shape="pill" disabled={!estimate}>
@@ -151,11 +151,15 @@ function EstimateReview() {
           <DetailRow
             label={t("sample.amount")}
             value={formatRupiah(estimate.amount, locale)}
-            mono
+            numeric
           />
-          <DetailRow label={t("sample.fee")} value={formatRupiah(estimate.fee, locale)} mono />
-          <DetailRow label={t("sample.total")} value={formatRupiah(estimate.amount, locale)} mono />
-          <DetailRow label={t("sample.tokens")} value={estimate.tokens} mono />
+          <DetailRow label={t("sample.fee")} value={formatRupiah(estimate.fee, locale)} numeric />
+          <DetailRow
+            label={t("sample.total")}
+            value={formatRupiah(estimate.amount, locale)}
+            numeric
+          />
+          <DetailRow label={t("sample.tokens")} value={estimate.tokens} numeric />
         </DetailList>
         <p className="text-sm text-muted-foreground">{t("sample.feeNote")}</p>
         <div className="flex flex-wrap gap-2">

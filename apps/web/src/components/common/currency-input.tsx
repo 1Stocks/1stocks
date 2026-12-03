@@ -52,7 +52,7 @@ export function CurrencyInput({
       <InputGroupInput
         inputMode="numeric"
         autoComplete="off"
-        className={cn("font-mono tabular-nums", className)}
+        className={cn("tabular-nums", className)}
         value={formatDigits(digits, locale)}
         onChange={(event) => {
           const next = digitsOnly(event.target.value);

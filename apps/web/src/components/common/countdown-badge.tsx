@@ -29,7 +29,7 @@ export function CountdownBadge({
   }, []);
 
   return (
-    <Badge suppressHydrationWarning className={cn("font-mono tabular-nums", className)}>
+    <Badge suppressHydrationWarning className={cn("tabular-nums", className)}>
       {formatCountdown(target, now)}
     </Badge>
   );

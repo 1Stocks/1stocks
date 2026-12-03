@@ -72,9 +72,7 @@ export function CompareStep({
         <CardHeader className="flex-row items-center justify-between gap-3">
           <div>
             <CardDescription>{t("amount")}</CardDescription>
-            <CardTitle className="font-mono tabular-nums">
-              {formatIdr(step.set.amount, locale)}
-            </CardTitle>
+            <CardTitle className="tabular-nums">{formatIdr(step.set.amount, locale)}</CardTitle>
           </div>
           <Button variant="secondary" type="button" disabled={isRequesting} onClick={onRefresh}>
             {isRequesting ? t("refreshing") : t("refreshEstimate")}

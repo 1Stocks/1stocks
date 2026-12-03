@@ -9,19 +9,19 @@ export function DetailRow({
   label,
   value,
   hint,
-  mono = false,
+  numeric = false,
   align = "start",
 }: {
   label: ReactNode;
   value: ReactNode;
   hint?: ReactNode;
-  mono?: boolean;
+  numeric?: boolean;
   align?: "start" | "end";
 }) {
   return (
     <div className={cn("grid gap-1", align === "end" && "text-end")}>
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className={cn(mono && "font-mono tabular-nums")}>
+      <dd className={cn(numeric && "tabular-nums")}>
         {value}
         {hint ? (
           <span className="mt-1 block font-sans text-xs font-normal text-muted-foreground">

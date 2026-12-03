@@ -118,7 +118,7 @@ export default async function DevUiPage() {
         />
       </div>
       <DetailList>
-        <DetailRow label={landing("sample.fee")} value="Rp500" mono />
+        <DetailRow label={landing("sample.fee")} value="Rp500" numeric />
         <DetailRow label={buy("amount")} value="Rp100.000" hint={buy("amountHelp")} align="end" />
       </DetailList>
       <Field>

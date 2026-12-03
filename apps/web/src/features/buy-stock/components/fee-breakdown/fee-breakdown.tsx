@@ -59,7 +59,7 @@ export function FeeBreakdown({ title, costs }: { title: string; costs: QuoteFee[
                 </>
               }
               value={formatQuantity(fee.amount, locale)}
-              mono
+              numeric
             />
           ))}
         </DetailList>

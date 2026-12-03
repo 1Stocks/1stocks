@@ -133,10 +133,10 @@ function QuoteTable({
               </TableCell>
               {row.quote ? (
                 <>
-                  <TableCell className="text-right font-mono tabular-nums">
+                  <TableCell className="text-right tabular-nums">
                     {formatQuantity(row.quote.output, locale)}
                   </TableCell>
-                  <TableCell className="text-right font-mono tabular-nums">
+                  <TableCell className="text-right tabular-nums">
                     {formatMinimum(row.quote, locale)}
                   </TableCell>
                   <TableCell className="whitespace-normal">
@@ -194,10 +194,10 @@ function QuoteList({
                   {row.token}
                   <span className="font-normal text-muted-foreground">{row.issuer}</span>
                 </ItemTitle>
-                <ItemDescription className="line-clamp-none font-mono tabular-nums">
+                <ItemDescription className="line-clamp-none tabular-nums">
                   {formatQuantity(row.quote.output, locale)}
                 </ItemDescription>
-                <p className="font-mono text-sm text-muted-foreground tabular-nums">
+                <p className="text-sm text-muted-foreground tabular-nums">
                   {t("columnMinimum")}: {formatMinimum(row.quote, locale)}
                 </p>
                 <Availability row={row} />

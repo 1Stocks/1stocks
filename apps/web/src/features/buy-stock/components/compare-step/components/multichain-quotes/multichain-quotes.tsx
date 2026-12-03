@@ -95,7 +95,7 @@ function NetworkOffer({ offer }: { offer: Offer }) {
           {offer.token} · {offer.network}
         </ItemTitle>
         <p>{routeCopy(offer, t)}</p>
-        <p className="font-mono wrap-anywhere tabular-nums">
+        <p className="wrap-anywhere tabular-nums">
           {t("multichain.estimate", {
             amount: formatAtomic(offer.output.amountAtomic, offer.output.decimals, locale),
             minimum: formatAtomic(offer.minimumOutputAtomic, offer.output.decimals, locale),
