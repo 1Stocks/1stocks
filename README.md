@@ -103,13 +103,13 @@ Dark green only. Use the token classes (`bg-background`, `text-primary`, `border
 
 - `background` `#0b100a`, `foreground` `#eaefed`
 - `card` and `popover` `#121a10`
-- `primary` `#b3dc62`, `primary-hover` `#7fae2c`, `primary-foreground` `#0d1608`
+- `primary` `#b3dc62`, `primary-hover` `#cbe88e`, `primary-foreground` `#0d1608`
 - `secondary`, `muted`, and `accent` `#192417`
-- `muted-foreground` `#8fa18c`
+- `muted-foreground` `#8fa18c` (Figcraft `text/secondary`; dimmer copy is `#7a8d77`)
 - `brand-subtle` `#26351a`
-- `border` `#233020`, `input` `#3c6f63`, `ring` `#b3dc62`
-- `destructive` `#ffaaa1` with `destructive-foreground` `#0d1608`
-- `success` matches `primary`; `warning` `#f3b544`; `info` `#6fa8ff`
+- `border` `#233020`, `input` `#2c5e54`, `ring` `#b3dc62`
+- `destructive` `#f2554f` with `destructive-foreground` `#0d1608`
+- `success` `#2bd08f` (market up; brand lime stays `primary`); `warning` `#dda071`; `info` `#6fa8ff`
 - Ondo issuer: `#dda071` / `#322112` / `#573b23` (`issuer-ondo`, `issuer-ondo-bg`, `issuer-ondo-border`)
 
 `globals.css` also defines sidebar, chart, and alert surface tokens. Privy reads `background` and `primary` from `src/lib/brand-colors.ts` because it cannot use CSS variables.

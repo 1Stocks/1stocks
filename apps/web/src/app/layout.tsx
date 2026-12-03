@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Inter, JetBrains_Mono, Sora } from "next/font/google";
+import { Instrument_Serif, Inter, JetBrains_Mono, Sora } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { Providers } from "@/app/providers";
@@ -16,6 +16,13 @@ const sora = Sora({
   subsets: ["latin"],
   weight: ["600"],
   variable: "--font-sora",
+  display: "swap",
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-instrument-serif",
   display: "swap",
 });
 
@@ -40,7 +47,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html
       lang={locale}
-      className={`dark ${inter.variable} ${sora.variable} ${jetbrainsMono.variable}`}
+      className={`dark ${inter.variable} ${sora.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
