@@ -5,7 +5,6 @@ import { issuerProfiles, quotedStock } from "@1stocks/shared";
 import { useTranslations } from "next-intl";
 import { DetailList, DetailRow } from "@/components/common/detail-list";
 import { ExternalLink } from "@/components/common/external-link";
-import { illustrativeChartSrc } from "@/lib/illustrative-chart";
 
 export function StockOverview() {
   const t = useTranslations("buyStock");
@@ -13,7 +12,7 @@ export function StockOverview() {
     <div className="grid gap-5">
       <figure className="m-0 grid gap-3 border-b pb-5">
         <Image
-          src={illustrativeChartSrc}
+          src="/app-ui/apple-chart.svg"
           alt=""
           width={820}
           height={260}
