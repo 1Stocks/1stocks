@@ -14,6 +14,7 @@
     "start": "npm run start -w apps/web",
     "lint": "eslint apps packages",
     "test": "npm run test -w packages/core -w packages/shared -w apps/web",
+    "test:e2e": "npm run test:e2e -w apps/web",
     "typecheck": "npm run typecheck -w packages/core -w packages/shared -w apps/web",
     "build": "npm run typecheck && npm run build -w apps/web",
     "format": "prettier --write .",

@@ -21,8 +21,23 @@ import {
   useSyncExternalStore,
 } from "react";
 import { brandColors } from "@/lib/brand-colors";
+import { E2eFixtureSession } from "./e2e-fixture-session";
+import { readE2eFixtureCookie, type E2eFixture } from "./model/e2e-fixture";
 import { type WalletSession, WalletSessionContext } from "./model/use-wallet-session";
 import { embeddedSolanaAddress, isPrivyAppIdValid } from "./model/session-policy";
+
+function subscribeToE2eFixture() {
+  return () => {};
+}
+
+function readClientE2eFixture(): E2eFixture | null {
+  if (process.env.NEXT_PUBLIC_E2E_FIXTURES !== "1") return null;
+  return readE2eFixtureCookie(document.cookie);
+}
+
+function useE2eFixture(): E2eFixture | null {
+  return useSyncExternalStore(subscribeToE2eFixture, readClientE2eFixture, () => null);
+}
 
 const appId = process.env.NEXT_PUBLIC_PRIVY_APP_ID || undefined;
 const clientId = process.env.NEXT_PUBLIC_PRIVY_CLIENT_ID || undefined;
@@ -38,6 +53,12 @@ const subscribeOrigin = () => () => {};
 const getServerOriginStatus = () => "loading" as const;
 
 export function PrivySessionProvider({ children }: { children: ReactNode }) {
+  const fixture = useE2eFixture();
+  if (fixture) return <E2eFixtureSession initial={fixture}>{children}</E2eFixtureSession>;
+  return <LiveSession>{children}</LiveSession>;
+}
+
+function LiveSession({ children }: { children: ReactNode }) {
   const t = useTranslations("account");
   const origin = useSyncExternalStore<"loading" | "ready" | "misconfigured">(
     subscribeOrigin,
