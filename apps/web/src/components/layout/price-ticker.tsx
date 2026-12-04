@@ -2,27 +2,40 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { supportedStocks } from "@1stocks/asset-catalog/supported-stocks";
-import { Badge } from "@/components/ui/badge";
+import { StockLogo } from "@/components/common/stock-logo";
 
-const tickerStocks = supportedStocks.map((stock) => ({
-  symbol: stock.symbol,
-  href: `/stocks/${stock.symbol.toLowerCase()}`,
-}));
+const TICKER_ITEMS = [
+  { symbol: "AAPL", priceUsd: "$351.80", change: "+0,91%", available: true, href: "/stocks/aapl" },
+  { symbol: "TSLA", available: false, href: "/markets?q=TSLA" },
+  { symbol: "NVDA", available: false, href: "/markets?q=NVDA" },
+  { symbol: "MSFT", available: false, href: "/markets?q=MSFT" },
+  { symbol: "GOOGL", available: false, href: "/markets?q=GOOGL" },
+  { symbol: "AMZN", available: false, href: "/markets?q=AMZN" },
+  { symbol: "META", available: false, href: "/markets?q=META" },
+] as const;
 
 export function PriceTicker() {
   const t = useTranslations("navigation");
   return (
-    <div className="flex min-h-9 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-1.5 text-xs sm:px-4">
-      {tickerStocks.map((stock) => (
-        <Link key={stock.symbol} href={stock.href} className="font-medium hover:text-primary">
-          {stock.symbol}
+    <div className="flex min-h-10 w-full min-w-0 items-center gap-5 overflow-x-auto border-b border-border bg-background/60 px-3 py-1.5 text-xs whitespace-nowrap sm:px-5">
+      {TICKER_ITEMS.map((item) => (
+        <Link
+          key={item.symbol}
+          href={item.href}
+          className="inline-flex shrink-0 items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <StockLogo symbol={item.symbol} className="size-4" />
+          <span className="font-semibold text-foreground">{item.symbol}</span>
+          {item.available ? (
+            <>
+              <span className="tabular-nums text-foreground">{item.priceUsd}</span>
+              <span className="tabular-nums font-medium text-primary">{item.change}</span>
+            </>
+          ) : (
+            <span className="text-muted-foreground/80">{t("comingSoon")}</span>
+          )}
         </Link>
       ))}
-      <Badge variant="brand">{t("previewAvailable")}</Badge>
-      <Link href="/markets" className="ml-auto text-muted-foreground hover:text-primary">
-        {t("viewMarkets")}
-      </Link>
     </div>
   );
 }

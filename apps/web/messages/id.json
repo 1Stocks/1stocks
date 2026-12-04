@@ -89,17 +89,39 @@
     "home": "Beranda",
     "markets": "Pasar",
     "portfolio": "Portofolio",
+    "earn": "Earn",
+    "earnSubtitle": "Dapatkan return dari token saham AS yang Anda miliki.",
+    "earnCardTitle": "1Stocks Earn",
+    "earnCardDescription": "Fitur Earn segera tersedia untuk pemegang token saham terverifikasi.",
+    "earnCta": "Lihat portofolio →",
     "history": "Riwayat",
     "help": "Bantuan",
     "settings": "Pengaturan",
     "homeLink": "1Stocks, Beranda",
     "purchasePreview": "Pratinjau pembelian",
+    "marketStatusWeekend": "Akhir pekan · onchain 24/7",
     "notifications": "Notifikasi",
     "noNotifications": "Belum ada notifikasi.",
     "deposit": "Deposit",
+    "withdraw": "Withdraw",
+    "comingSoon": "Segera hadir",
     "previewAvailable": "Pratinjau tersedia",
     "viewMarkets": "Lihat pasar →",
     "toggleSidebar": "Buka atau tutup menu"
+  },
+  "notifications": {
+    "title": "Notifikasi",
+    "header": "Notifikasi",
+    "markAllRead": "Tandai semua dibaca",
+    "markSelectedRead": "Tandai {count} dibaca",
+    "empty": "Belum ada notifikasi di kategori ini.",
+    "viewAll": "Lihat semua ({count})",
+    "tabs": {
+      "all": "Semua",
+      "transaction": "Transaksi",
+      "security": "Keamanan",
+      "bank": "Rekening & e-wallet"
+    }
   },
   "account": {
     "greeting": "Halo, {name}",
@@ -214,7 +236,41 @@
     "viewApple": "Lihat Apple",
     "recentActivity": "Aktivitas terbaru",
     "all": "Semua",
-    "noTransactions": "Belum ada transaksi."
+    "noTransactions": "Belum ada transaksi.",
+    "currencyToggle": "Pilih mata uang",
+    "rangeLast": "{range} terakhir",
+    "buyStock": "Beli {name}",
+    "stockHeld": "{name} dimiliki",
+    "sharesUnit": "saham",
+    "buyOrSell": "Beli atau jual",
+    "earnTitle": "Earn",
+    "earnSubtitle": "Dapatkan return dari saham Anda",
+    "startEarn": "Mulai Earn",
+    "loadError": "Gagal memuat data beranda.",
+    "restrictedTitle": "Akun dibatasi",
+    "restrictedBody": "Hasil verifikasi identitas menunjukkan Anda US person. Anda tidak bisa beli atau deposit lagi, tapi tetap bisa menjual {name} dan withdraw Rupiah ke rekening Anda.",
+    "weekendBanner": "Akhir pekan. Bursa AS tutup, tapi token {name} tetap bisa dibeli dan dijual onchain. Selisih harga biasanya lebih lebar, dan Ondo menjeda mint/redeem.",
+    "marketClosedBanner": "Bursa AS sedang tutup. Token {name} tetap bisa diperdagangkan onchain 24/7.",
+    "dateRange": {
+      "title": "Pilih rentang tanggal",
+      "from": "Dari",
+      "to": "Sampai",
+      "cancel": "Batal",
+      "apply": "Terapkan",
+      "customOption": "Rentang kustom…",
+      "presets": {
+        "24h": "24 jam",
+        "7d": "7 hari",
+        "30d": "1 bulan",
+        "90d": "90 hari",
+        "1y": "1 tahun"
+      },
+      "errors": {
+        "missingDates": "Pilih tanggal mulai dan tanggal akhir.",
+        "endBeforeStart": "Tanggal akhir harus setelah atau sama dengan tanggal mulai.",
+        "futureDate": "Tanggal akhir tidak boleh melebihi hari ini."
+      }
+    }
   },
   "markets": {
     "title": "Pasar",
@@ -235,7 +291,28 @@
     "previous": "← Sebelumnya",
     "pageStatus": "Halaman {index} / {total}",
     "next": "Berikutnya →",
-    "footnote": "Estimasi aktual tersedia di halaman Apple setelah kamu memasukkan nominal.",
+    "footnote": "Saham selain Apple segera hadir dan belum bisa ditransaksikan. Market cap adalah perkiraan.",
+    "categoriesLabel": "Kategori saham",
+    "exchangesLabel": "Filter bursa",
+    "marketCap": "Market cap",
+    "sevenDays": "7 hari",
+    "actions": "Aksi",
+    "buyAction": "Beli",
+    "sellAction": "Jual",
+    "comingSoonBadge": "Segera hadir",
+    "showingRange": "Menampilkan {start}–{end} dari {total} saham",
+    "noFilteredResults": "Tidak ada saham di kategori atau bursa ini.",
+    "loadError": "Gagal memuat daftar pasar.",
+    "categories": {
+      "all": "Semua",
+      "tech": "Teknologi",
+      "communication": "Layanan komunikasi",
+      "consumer": "Konsumen",
+      "finance": "Keuangan"
+    },
+    "exchanges": {
+      "all": "Semua bursa"
+    },
     "globalSearch": "Pencarian saham global",
     "filter": "Filter pasar",
     "searchLabel": "Cari saham",

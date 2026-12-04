@@ -7,10 +7,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("markets") };
 }
 
-export default function MarketsRoute({
+export default async function MarketsRoute({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string | string[]; halaman?: string }>;
 }) {
-  return <MarketsPage searchParams={searchParams} />;
+  const { q, halaman } = await searchParams;
+  const initialQuery = typeof q === "string" ? q.trim().slice(0, 80) : "";
+  const initialPage = Math.max(1, Number.parseInt(halaman ?? "1", 10) || 1);
+  return <MarketsPage initialQuery={initialQuery} initialPage={initialPage} />;
 }
