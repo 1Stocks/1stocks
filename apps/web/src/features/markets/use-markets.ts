@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { getMarkets } from "@/services/markets.service";
 import type {
@@ -24,11 +25,7 @@ export function useMarkets({
   const [dir, setDir] = useState<MarketSortDir>("desc");
   const [page, setPage] = useState(initialPage);
   const pageSize = 8;
-
-  useEffect(() => {
-    setQuery(initialQuery);
-    setPage(1);
-  }, [initialQuery]);
+  const router = useRouter();
 
   const result = useQuery({
     queryKey: ["markets", query, category, exchange, sort, dir, page, pageSize],
@@ -70,6 +67,7 @@ export function useMarkets({
     setCategory("all");
     setExchange("all");
     setPage(1);
+    router.push("/markets");
   }
 
   return {

@@ -22,9 +22,7 @@ export function FeaturedStockCard({
   const locale = useActiveLocale();
   const isPositive = stock.change24hPct >= 0;
   const priceLabel =
-    currency === "USD"
-      ? formatUsd(stock.priceUsd, locale)
-      : formatRupiah(stock.priceIdr, locale);
+    currency === "USD" ? formatUsd(stock.priceUsd, locale) : formatRupiah(stock.priceIdr, locale);
   const changeFormatted = `${isPositive ? "+" : "-"}${formatNumber(
     Math.abs(stock.change24hPct),
     locale,

@@ -18,13 +18,7 @@ const VALID_EXCHANGES = new Set<MarketExchange>(["all", "NASDAQ", "NYSE"]);
 const VALID_SORTS = new Set<MarketSortField>(["name", "price", "change", "marketCap"]);
 
 export async function GET(request: NextRequest) {
-  if (process.env.USE_MOCK_DATA !== "true") {
-    return NextResponse.json(
-      { code: "NOT_IMPLEMENTED", message: "Markets API backend is not configured yet." },
-      { status: 501 },
-    );
-  }
-
+  // The list is the local asset catalog. Search stays available when the demo mock flag is off.
   const { searchParams } = request.nextUrl;
   const q = searchParams.get("q") ?? "";
   const rawCat = searchParams.get("category") as MarketCategory | null;
@@ -37,7 +31,5 @@ export async function GET(request: NextRequest) {
   const page = Number.parseInt(searchParams.get("page") ?? "1", 10) || 1;
   const pageSize = Number.parseInt(searchParams.get("pageSize") ?? "8", 10) || 8;
 
-  return NextResponse.json(
-    getMockMarkets({ q, category, exchange, sort, dir, page, pageSize }),
-  );
+  return NextResponse.json(getMockMarkets({ q, category, exchange, sort, dir, page, pageSize }));
 }

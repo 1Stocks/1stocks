@@ -12,7 +12,12 @@ export function useHome() {
   const [customTo, setCustomTo] = useState<string>("2026-11-30");
 
   const query = useQuery({
-    queryKey: ["home-dashboard", range, range === "custom" ? customFrom : null, range === "custom" ? customTo : null],
+    queryKey: [
+      "home-dashboard",
+      range,
+      range === "custom" ? customFrom : null,
+      range === "custom" ? customTo : null,
+    ],
     queryFn: ({ signal }) =>
       getHomeDashboard({
         range,

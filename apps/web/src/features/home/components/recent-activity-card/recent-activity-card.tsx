@@ -30,7 +30,10 @@ export function RecentActivityCard({ items }: { items: RecentActivityItem[] }) {
         {items.length > 0 ? (
           <ul className="divide-y divide-border/60">
             {items.map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+              <li
+                key={item.id}
+                className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+              >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-foreground">{item.title}</p>
                   <p className="text-xs text-muted-foreground">

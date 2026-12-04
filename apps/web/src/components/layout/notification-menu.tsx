@@ -12,12 +12,7 @@ import { cn } from "@/lib/utils";
 import { getNotifications, markNotificationsRead } from "@/services/notifications.service";
 import type { NotificationCategory, NotificationItem } from "@/types/notifications.types";
 
-const CATEGORY_TABS: readonly NotificationCategory[] = [
-  "all",
-  "transaction",
-  "security",
-  "bank",
-];
+const CATEGORY_TABS: readonly NotificationCategory[] = ["all", "transaction", "security", "bank"];
 
 function CategoryIcon({ category }: { category: NotificationItem["category"] }) {
   switch (category) {
@@ -100,22 +95,26 @@ export function NotificationMenu() {
             {t("header")}
           </span>
           {selectedIds.length > 0 ? (
-            <button
+            <Button
               type="button"
+              variant="link"
+              size="sm"
+              className="h-auto gap-1 px-0 text-xs font-medium"
               onClick={() => markReadMutation.mutate(selectedIds)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
             >
               <Check className="size-3.5" />
               {t("markSelectedRead", { count: selectedIds.length })}
-            </button>
+            </Button>
           ) : unreadCount > 0 ? (
-            <button
+            <Button
               type="button"
+              variant="link"
+              size="sm"
+              className="h-auto px-0 text-xs font-medium"
               onClick={() => markReadMutation.mutate(undefined)}
-              className="text-xs font-medium text-primary hover:underline"
             >
               {t("markAllRead")}
-            </button>
+            </Button>
           ) : null}
         </div>
 
@@ -123,12 +122,16 @@ export function NotificationMenu() {
           {CATEGORY_TABS.map((cat) => {
             const active = activeTab === cat;
             return (
-              <button
+              <Button
                 key={cat}
                 type="button"
+                variant="outline"
+                size="xs"
+                shape="pill"
+                aria-pressed={active}
                 onClick={() => setActiveTab(cat)}
                 className={cn(
-                  "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                  "h-auto shrink-0 gap-1.5 px-2.5 py-1 text-xs font-medium",
                   active
                     ? "border-primary/60 bg-primary/10 text-foreground"
                     : "border-border bg-background/40 text-muted-foreground hover:text-foreground",
@@ -136,7 +139,7 @@ export function NotificationMenu() {
               >
                 <span>{t(`tabs.${cat}`)}</span>
                 <span className="text-[11px] text-muted-foreground">{counts[cat]}</span>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -180,9 +183,7 @@ export function NotificationMenu() {
               );
             })
           ) : (
-            <div className="px-4 py-8 text-center text-sm text-muted-foreground">
-              {t("empty")}
-            </div>
+            <div className="px-4 py-8 text-center text-sm text-muted-foreground">{t("empty")}</div>
           )}
         </div>
 

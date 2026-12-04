@@ -2,6 +2,7 @@
 
 import { Building2, Cpu, Globe, LayoutGrid, MessageSquare, ShoppingBag } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { MarketCategory, MarketExchange } from "@/types/markets.types";
 
@@ -35,18 +36,25 @@ export function MarketFilters({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label={t("categoriesLabel")}>
+      <div
+        className="flex flex-wrap items-center gap-2"
+        role="tablist"
+        aria-label={t("categoriesLabel")}
+      >
         {CATEGORIES.map(({ id, icon: Icon }) => {
           const active = category === id;
           return (
-            <button
+            <Button
               key={id}
               type="button"
               role="tab"
+              variant="outline"
+              size="sm"
+              shape="pill"
               aria-selected={active}
               onClick={() => onCategoryChange(id)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                "h-auto gap-1.5 px-3 py-1.5 text-xs font-medium",
                 active
                   ? "border-primary/70 bg-primary/10 text-foreground"
                   : "border-border bg-card/70 text-muted-foreground hover:text-foreground",
@@ -57,7 +65,7 @@ export function MarketFilters({
               <span className="text-[11px] text-muted-foreground tabular-nums">
                 {countsByCategory[id]}
               </span>
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -70,12 +78,15 @@ export function MarketFilters({
         {EXCHANGES.map((ex) => {
           const active = exchange === ex;
           return (
-            <button
+            <Button
               key={ex}
               type="button"
+              variant="ghost"
+              size="sm"
+              shape="pill"
               onClick={() => onExchangeChange(ex)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors",
+                "h-auto gap-1.5 px-3 py-1 text-xs font-medium",
                 active
                   ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
@@ -83,7 +94,7 @@ export function MarketFilters({
             >
               {ex === "all" ? <Globe className="size-3.5" /> : null}
               <span>{ex === "all" ? t("exchanges.all") : ex}</span>
-            </button>
+            </Button>
           );
         })}
       </div>

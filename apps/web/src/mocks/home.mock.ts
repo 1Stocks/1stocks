@@ -3,12 +3,10 @@ import type { AssetHistoryPoint, DateRangePreset, HomeDashboardData } from "@/ty
 const USD_TO_IDR = 16650;
 
 const BASE_SERIES_OFFSETS = [
-  -5600, -9200, -7800, -2100, 1400, -1800, -4500, -6100, -8300, -4200,
-  -1100, 900, -2400, 600, 2100, -900, 1800, 3400, 2600, 4100,
-  1900, -1200, 800, 2700, 1200, -600, 1600, 2900, 900, -2800,
-  -1400, 1100, 3100, 2200, 400, -1900, 600, 2800, 1700, 3500,
-  4200, 2100, 700, -800, 1900, 3800, 2500, 1400, -3400, -1200,
-  1700, 3600, 4100, 2900, 5683,
+  -5600, -9200, -7800, -2100, 1400, -1800, -4500, -6100, -8300, -4200, -1100, 900, -2400, 600, 2100,
+  -900, 1800, 3400, 2600, 4100, 1900, -1200, 800, 2700, 1200, -600, 1600, 2900, 900, -2800, -1400,
+  1100, 3100, 2200, 400, -1900, 600, 2800, 1700, 3500, 4200, 2100, 700, -800, 1900, 3800, 2500,
+  1400, -3400, -1200, 1700, 3600, 4100, 2900, 5683,
 ];
 
 function buildHistory(range: DateRangePreset, from?: string, to?: string): AssetHistoryPoint[] {
@@ -48,6 +46,25 @@ function buildHistory(range: DateRangePreset, from?: string, to?: string): Asset
   });
 }
 
+/** Unconfigured account: no recorded balances or activity, with the Apple preview still available. */
+export function getEmptyHomeDashboard(): HomeDashboardData {
+  const preview = getMockHomeDashboard();
+  return {
+    ...preview,
+    userName: "",
+    marketStatus: "open",
+    totalAssetsIdr: 0,
+    pnlIdr: 0,
+    pnlPct: 0,
+    rupiahBalanceIdr: 0,
+    stockValueIdr: 0,
+    sharesHeld: 0,
+    history: [],
+    recentActivity: [],
+    isEmptyAccount: true,
+  };
+}
+
 export function getMockHomeDashboard(params?: {
   range?: DateRangePreset;
   from?: string;
@@ -76,8 +93,8 @@ export function getMockHomeDashboard(params?: {
       priceUsd: 351.8,
       change24hPct: 0.91,
       sparkline: [
-        345.2, 346.1, 344.8, 347.0, 346.5, 348.2, 347.9, 349.1, 348.6, 350.4,
-        349.8, 351.1, 350.5, 351.8,
+        345.2, 346.1, 344.8, 347.0, 346.5, 348.2, 347.9, 349.1, 348.6, 350.4, 349.8, 351.1, 350.5,
+        351.8,
       ],
       href: "/stocks/aapl",
     },

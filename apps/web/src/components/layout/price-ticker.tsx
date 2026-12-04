@@ -28,8 +28,8 @@ export function PriceTicker() {
           <span className="font-semibold text-foreground">{item.symbol}</span>
           {item.available ? (
             <>
-              <span className="tabular-nums text-foreground">{item.priceUsd}</span>
-              <span className="tabular-nums font-medium text-primary">{item.change}</span>
+              <span className="text-foreground tabular-nums">{item.priceUsd}</span>
+              <span className="font-medium text-primary tabular-nums">{item.change}</span>
             </>
           ) : (
             <span className="text-muted-foreground/80">{t("comingSoon")}</span>

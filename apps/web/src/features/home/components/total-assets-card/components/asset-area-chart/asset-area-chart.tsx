@@ -12,6 +12,21 @@ import {
 } from "lightweight-charts";
 import type { AssetHistoryPoint, CurrencyCode } from "@/types/home.types";
 
+function themeColor(name: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function withAlpha(color: string, alpha: number) {
+  const hex = color.replace("#", "");
+  const channels =
+    hex.length === 3
+      ? hex.split("").map((channel) => `${channel}${channel}`)
+      : [hex.slice(0, 2), hex.slice(2, 4), hex.slice(4, 6)];
+  const [red, green, blue] = channels.map((channel) => Number.parseInt(channel, 16));
+  if ([red, green, blue].some((channel) => Number.isNaN(channel))) return color;
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+}
+
 function formatCompactPrice(value: number, currency: CurrencyCode): string {
   if (currency === "USD") {
     return `$${value.toFixed(0)}`;
@@ -44,22 +59,25 @@ export function AssetAreaChart({
     const container = containerRef.current;
     if (!container) return;
 
-    const lineColor = isProfit ? "#b3dc62" : "#f2554f";
-    const topColor = isProfit ? "rgba(179, 220, 98, 0.28)" : "rgba(242, 85, 79, 0.25)";
-    const bottomColor = isProfit ? "rgba(179, 220, 98, 0.0)" : "rgba(242, 85, 79, 0.0)";
+    const lineColor = themeColor(isProfit ? "--primary" : "--destructive");
+    const mutedColor = themeColor("--muted-foreground");
+    const topColor = withAlpha(lineColor, isProfit ? 0.28 : 0.25);
+    const bottomColor = withAlpha(lineColor, 0);
+    const gridColor = withAlpha(mutedColor, 0.08);
+    const crosshairColor = withAlpha(lineColor, 0.35);
 
     const chart = createChart(container, {
       height,
       layout: {
         background: { type: ColorType.Solid, color: "transparent" },
-        textColor: "#8fa18c",
+        textColor: mutedColor,
         fontFamily: "var(--font-sans), Inter, sans-serif",
         fontSize: 11,
         attributionLogo: false,
       },
       grid: {
         vertLines: { visible: false },
-        horzLines: { color: "rgba(143, 161, 140, 0.08)", style: LineStyle.Dashed },
+        horzLines: { color: gridColor, style: LineStyle.Dashed },
       },
       rightPriceScale: {
         borderVisible: false,
@@ -71,12 +89,12 @@ export function AssetAreaChart({
       },
       crosshair: {
         vertLine: {
-          color: "rgba(179, 220, 98, 0.35)",
+          color: crosshairColor,
           style: LineStyle.Dashed,
           labelVisible: false,
         },
         horzLine: {
-          color: "rgba(179, 220, 98, 0.35)",
+          color: crosshairColor,
           style: LineStyle.Dashed,
         },
       },

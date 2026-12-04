@@ -51,18 +51,20 @@ function SortHeaderButton({
 }) {
   const active = activeField === field;
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="sm"
       onClick={() => onSort(field)}
       className={cn(
-        "inline-flex items-center gap-1 text-xs font-medium tracking-wider uppercase transition-colors hover:text-foreground",
+        "h-auto gap-1 px-0 text-xs font-medium tracking-wider uppercase hover:bg-transparent hover:text-foreground",
         align === "right" && "ml-auto",
         active ? "text-foreground" : "text-muted-foreground",
       )}
     >
       <span>{label}</span>
       <ArrowUpDown className="size-3 opacity-60" />
-    </button>
+    </Button>
   );
 }
 
@@ -170,7 +172,10 @@ export function MarketTable({
                           {stock.priceIdr !== null ? (
                             formatRupiah(stock.priceIdr, locale)
                           ) : (
-                            <span className="text-muted-foreground" aria-label={t("priceUnavailable")}>
+                            <span
+                              className="text-muted-foreground"
+                              aria-label={t("priceUnavailable")}
+                            >
                               —
                             </span>
                           )}
@@ -186,7 +191,10 @@ export function MarketTable({
                               %
                             </span>
                           ) : (
-                            <span className="text-muted-foreground" aria-label={t("changeUnavailable")}>
+                            <span
+                              className="text-muted-foreground"
+                              aria-label={t("changeUnavailable")}
+                            >
                               —
                             </span>
                           )}
@@ -226,7 +234,10 @@ export function MarketTable({
                               </Button>
                             </div>
                           ) : (
-                            <Badge variant="outline" className="border-border text-muted-foreground">
+                            <Badge
+                              variant="outline"
+                              className="border-border text-muted-foreground"
+                            >
                               {t("comingSoonBadge")}
                             </Badge>
                           )}
@@ -289,6 +300,7 @@ export function MarketTable({
                         "size-8 p-0 tabular-nums",
                         p === page && "border-primary text-foreground",
                       )}
+                      aria-current={p === page ? "page" : undefined}
                       onClick={() => onPageChange(p)}
                     >
                       {p}

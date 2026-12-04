@@ -1,7 +1,4 @@
-export type DateRangeValidationError =
-  | "missingDates"
-  | "endBeforeStart"
-  | "futureDate";
+export type DateRangeValidationError = "missingDates" | "endBeforeStart" | "futureDate";
 
 export function validateCustomDateRange(
   from: string,

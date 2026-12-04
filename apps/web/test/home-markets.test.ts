@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { validateCustomDateRange } from "../src/features/home/model/date-range";
-import { getMockHomeDashboard } from "../src/mocks/home.mock";
+import { getEmptyHomeDashboard, getMockHomeDashboard } from "../src/mocks/home.mock";
 import { getMockMarkets } from "../src/mocks/markets.mock";
 
 test("validateCustomDateRange accepts valid ranges and rejects invalid ones", () => {
@@ -20,6 +20,15 @@ test("validateCustomDateRange accepts valid ranges and rejects invalid ones", ()
     valid: false,
     error: "futureDate",
   });
+});
+
+test("getEmptyHomeDashboard records no assets and keeps the Apple preview", () => {
+  const data = getEmptyHomeDashboard();
+  assert.equal(data.isEmptyAccount, true);
+  assert.equal(data.totalAssetsIdr, 0);
+  assert.equal(data.recentActivity.length, 0);
+  assert.equal(data.featuredStock.name, "Apple");
+  assert.equal(data.featuredStock.href, "/stocks/aapl");
 });
 
 test("getMockHomeDashboard returns featured stock and history points", () => {
@@ -42,4 +51,9 @@ test("getMockMarkets filters by category, exchange, and query", () => {
   const empty = getMockMarkets({ q: "nonexistent-ticker-xyz" });
   assert.equal(empty.items.length, 0);
   assert.equal(empty.total, 0);
+
+  const byName = getMockMarkets({ q: "MercadoLibre" });
+  const meli = byName.items.find((item) => item.ticker === "MELI");
+  assert.equal(meli?.name, "MercadoLibre");
+  assert.ok(getMockMarkets({ q: "MELI" }).items.some((item) => item.name === "MercadoLibre"));
 });

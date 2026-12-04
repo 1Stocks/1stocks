@@ -70,12 +70,7 @@ export function TotalAssetsCard({
 
   const isProfit = data.pnlIdr >= 0;
   const pnlSign = isProfit ? "+" : "-";
-  const absPnlFormatted = formatMoney(
-    Math.abs(data.pnlIdr),
-    currency,
-    data.usdToIdrRate,
-    locale,
-  );
+  const absPnlFormatted = formatMoney(Math.abs(data.pnlIdr), currency, data.usdToIdrRate, locale);
   const pctFormatted = formatNumber(Math.abs(data.pnlPct), locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -86,10 +81,7 @@ export function TotalAssetsCard({
 
   return (
     <>
-      <Card
-        className="border border-border bg-card/90"
-        aria-labelledby="total-aset"
-      >
+      <Card className="border border-border bg-card/90" aria-labelledby="total-aset">
         <CardHeader className="gap-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="grid gap-1.5">
@@ -132,7 +124,9 @@ export function TotalAssetsCard({
                     {absPnlFormatted} ({pnlSign}
                     {pctFormatted}%)
                   </span>
-                  <span className="text-muted-foreground">· {t("rangeLast", { range: rangeLabel })}</span>
+                  <span className="text-muted-foreground">
+                    · {t("rangeLast", { range: rangeLabel })}
+                  </span>
                 </p>
               ) : null}
             </div>

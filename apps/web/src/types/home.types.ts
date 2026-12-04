@@ -19,13 +19,7 @@ export type FeaturedStock = {
   href: string;
 };
 
-export type RecentActivityType =
-  | "deposit"
-  | "buy"
-  | "sell"
-  | "withdraw"
-  | "dividend"
-  | "earn";
+export type RecentActivityType = "deposit" | "buy" | "sell" | "withdraw" | "dividend" | "earn";
 
 export type RecentActivityItem = {
   id: string;
