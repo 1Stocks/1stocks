@@ -14,14 +14,23 @@ const TICKER_ITEMS = [
   { symbol: "META", available: false, href: "/markets?q=META" },
 ] as const;
 
-export function PriceTicker() {
-  const t = useTranslations("navigation");
+function TickerTrack({
+  comingSoonLabel,
+  duplicate = false,
+}: {
+  comingSoonLabel: string;
+  duplicate?: boolean;
+}) {
   return (
-    <div className="flex min-h-10 w-full min-w-0 items-center gap-5 overflow-x-auto border-b border-border bg-background/60 px-3 py-1.5 text-xs whitespace-nowrap sm:px-5">
+    <div
+      aria-hidden={duplicate || undefined}
+      className="flex shrink-0 items-center gap-6 pr-6 whitespace-nowrap"
+    >
       {TICKER_ITEMS.map((item) => (
         <Link
           key={item.symbol}
           href={item.href}
+          tabIndex={duplicate ? -1 : undefined}
           className="inline-flex shrink-0 items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
         >
           <StockLogo symbol={item.symbol} className="size-4" />
@@ -32,10 +41,24 @@ export function PriceTicker() {
               <span className="font-medium text-primary tabular-nums">{item.change}</span>
             </>
           ) : (
-            <span className="text-muted-foreground/80">{t("comingSoon")}</span>
+            <span className="text-muted-foreground/80">{comingSoonLabel}</span>
           )}
         </Link>
       ))}
+    </div>
+  );
+}
+
+export function PriceTicker() {
+  const t = useTranslations("navigation");
+  const comingSoonLabel = t("comingSoon");
+
+  return (
+    <div className="group relative flex min-h-10 w-full min-w-0 items-center overflow-hidden border-b border-border bg-background/60 py-1.5 text-xs">
+      <div className="flex w-max shrink-0 items-center animate-ticker-marquee group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] motion-reduce:animate-none">
+        <TickerTrack comingSoonLabel={comingSoonLabel} />
+        <TickerTrack comingSoonLabel={comingSoonLabel} duplicate />
+      </div>
     </div>
   );
 }
