@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { WheelEvent } from "react";
 import { useTranslations } from "next-intl";
 import { StockLogo } from "@/components/common/stock-logo";
 
@@ -37,8 +38,8 @@ function TickerTrack({
           <span className="font-semibold text-foreground">{item.symbol}</span>
           {item.available ? (
             <>
-              <span className="text-foreground tabular-nums">{item.priceUsd}</span>
-              <span className="font-medium text-primary tabular-nums">{item.change}</span>
+              <span className="tabular-nums text-foreground">{item.priceUsd}</span>
+              <span className="tabular-nums font-medium text-primary">{item.change}</span>
             </>
           ) : (
             <span className="text-muted-foreground/80">{comingSoonLabel}</span>
@@ -53,9 +54,19 @@ export function PriceTicker() {
   const t = useTranslations("navigation");
   const comingSoonLabel = t("comingSoon");
 
+  function handleWheel(event: WheelEvent<HTMLDivElement>) {
+    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+      event.preventDefault();
+      event.currentTarget.scrollLeft += event.deltaY;
+    }
+  }
+
   return (
-    <div className="group relative flex min-h-10 w-full min-w-0 items-center overflow-hidden border-b border-border bg-background/60 py-1.5 text-xs">
-      <div className="flex w-max shrink-0 items-center animate-ticker-marquee group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] motion-reduce:animate-none">
+    <div
+      onWheel={handleWheel}
+      className="ticker-marquee-group no-scrollbar relative flex min-h-10 w-full min-w-0 items-center overflow-x-auto border-b border-border bg-background/60 px-3 py-1.5 text-xs sm:px-5"
+    >
+      <div className="flex w-max shrink-0 items-center animate-ticker-marquee motion-reduce:animate-none">
         <TickerTrack comingSoonLabel={comingSoonLabel} />
         <TickerTrack comingSoonLabel={comingSoonLabel} duplicate />
       </div>
