@@ -286,3 +286,30 @@
     stroke: transparent;
   }
 }
+
+@keyframes ticker-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-ticker-marquee {
+  animation: ticker-marquee 28s linear infinite;
+}
+
+.ticker-marquee-group:hover .animate-ticker-marquee,
+.ticker-marquee-group:focus-within .animate-ticker-marquee {
+  animation-play-state: paused;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

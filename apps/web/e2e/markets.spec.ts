@@ -24,7 +24,11 @@ test.describe("markets", () => {
 
     await expect(page.getByRole("button", { name: "Berikutnya →" })).toBeVisible();
     await page.getByRole("button", { name: "Berikutnya →" }).click();
-    await expect(page.getByText(/Halaman 2 \//)).toBeVisible();
+    await expect(page.getByRole("button", { name: "2", exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(page.getByText(/Menampilkan 9–\d+ dari \d+ saham/)).toBeVisible();
   });
 
   test("opens issuer details for a listed asset and a preview asset", async ({ page }) => {

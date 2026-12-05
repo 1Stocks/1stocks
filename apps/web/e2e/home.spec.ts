@@ -20,7 +20,7 @@ test.describe("home", () => {
     );
 
     await page.getByRole("button", { name: "Notifikasi" }).click();
-    await expect(page.getByText("Belum ada notifikasi.")).toBeVisible();
+    await expect(page.getByText("Belum ada notifikasi di kategori ini.")).toBeVisible();
 
     await openAppNav(page);
     await page.getByRole("link", { name: "Portofolio", exact: true }).click();
