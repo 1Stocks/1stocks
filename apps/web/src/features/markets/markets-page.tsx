@@ -34,6 +34,7 @@ export function MarketsPage({
     toggleSort,
     page,
     setPage,
+    setQuery,
     pageSize,
     resetFilters,
   } = useMarkets({ initialQuery, initialPage });
@@ -52,7 +53,17 @@ export function MarketsPage({
         className="[&>div:last-child]:w-full sm:[&>div:last-child]:w-75"
         title={t("title")}
         description={t("intro")}
-        actions={<MarketSearch key={query} id="pencarian-pasar" query={query} className="w-full" />}
+        actions={
+          <MarketSearch
+            id="pencarian-pasar"
+            query={query}
+            className="w-full"
+            onValueChange={(value) => {
+              setQuery(value);
+              setPage(1);
+            }}
+          />
+        }
       />
 
       <MarketFilters
