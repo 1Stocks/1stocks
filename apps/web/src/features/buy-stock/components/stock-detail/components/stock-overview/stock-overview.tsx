@@ -1,25 +1,26 @@
 "use client";
 
-import Image from "next/image";
 import { issuerProfiles, quotedStock } from "@1stocks/shared";
 import { useTranslations } from "next-intl";
 import { DetailList, DetailRow } from "@/components/common/detail-list";
 import { ExternalLink } from "@/components/common/external-link";
+import { SymbolOverviewChart } from "./components/symbol-overview-chart";
 
 export function StockOverview() {
   const t = useTranslations("buyStock");
   return (
     <div className="grid gap-5">
       <figure className="m-0 grid gap-3 border-b pb-5">
-        <Image
-          src="/app-ui/apple-chart.svg"
-          alt=""
-          width={820}
-          height={260}
-          className="block h-auto max-w-full"
-          unoptimized
-        />
-        <figcaption className="text-xs text-muted-foreground">{t("chartCaption")}</figcaption>
+        <SymbolOverviewChart symbol="NASDAQ:AAPL" />
+        <figcaption className="text-xs text-muted-foreground">
+          {t.rich("chartCaption", {
+            source: (chunks) => (
+              <ExternalLink href="https://www.tradingview.com/symbols/NASDAQ-AAPL/">
+                {chunks}
+              </ExternalLink>
+            ),
+          })}
+        </figcaption>
       </figure>
       <section className="grid gap-3 border-b pb-5" aria-labelledby="stock-terms">
         <h2 id="stock-terms" className="text-lg font-semibold">

@@ -341,7 +341,7 @@
     "issuerCatalog": "Katalog penerbit",
     "company": "Apple Inc.",
     "productCount": "{ticker} · {count} produk token saham",
-    "chartCaption": "Ilustrasi grafik. Harga referensi belum tersedia.",
+    "chartCaption": "Grafik referensi saham tercatat, bukan harga token. Data dari <source>TradingView</source>.",
     "aboutTitle": "Tentang token Apple",
     "aboutBody": "1Stocks memeriksa penawaran xStocks dan Ondo untuk nominal yang kamu masukkan. Ketentuan hukum, hak pemegang, dan risiko mengikuti dokumen masing-masing penerbit.",
     "summaryTitle": "Ringkasan Apple",

@@ -341,7 +341,7 @@
     "issuerCatalog": "Issuer catalog",
     "company": "Apple Inc.",
     "productCount": "{ticker} · {count} stock-token products",
-    "chartCaption": "Chart illustration. A reference price is not available yet.",
+    "chartCaption": "Reference chart for the listed stock, not the token price. Data from <source>TradingView</source>.",
     "aboutTitle": "About the Apple tokens",
     "aboutBody": "1Stocks checks xStocks and Ondo offers for the amount you enter. Legal terms, holder rights, and risk follow each issuer's documents.",
     "summaryTitle": "Apple summary",
