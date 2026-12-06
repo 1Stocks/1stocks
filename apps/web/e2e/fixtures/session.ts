@@ -1,5 +1,5 @@
 import type { BrowserContext, Page } from "@playwright/test";
-import { e2eSessionCookie, type E2eFixture } from "../../src/features/account/model/e2e-fixture";
+import { e2eSessionCookie, type E2eFixture } from "./app/fixture-cookie";
 import { baseURL } from "../constants";
 import { expect } from "./test";
 

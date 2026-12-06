@@ -1,4 +1,4 @@
-import { e2eFixtureWallet } from "../src/features/account/model/e2e-fixture";
+import { e2eFixtureWallet } from "./fixtures/app/fixture-cookie";
 import { setFixtureSession, waitForFixture } from "./fixtures/session";
 import { expect, test } from "./fixtures/test";
 

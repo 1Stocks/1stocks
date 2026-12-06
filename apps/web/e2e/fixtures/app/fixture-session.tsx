@@ -1,8 +1,11 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import { e2eFixtureToken, e2eFixtureWallet, type E2eFixture } from "./model/e2e-fixture";
-import { WalletSessionContext, type WalletSession } from "./model/use-wallet-session";
+import {
+  WalletSessionContext,
+  type WalletSession,
+} from "@/features/account/model/use-wallet-session";
+import { e2eFixtureToken, e2eFixtureWallet, type E2eFixture } from "./fixture-cookie";
 
 export function E2eFixtureSession({
   initial,
