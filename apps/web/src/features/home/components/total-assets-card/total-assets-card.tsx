@@ -66,11 +66,11 @@ export function TotalAssetsCard({
           <div className="grid gap-1">
             <h2
               id="total-aset"
-              className="text-[11px] font-semibold tracking-[0.14em] text-[#8A948D] uppercase"
+              className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase"
             >
               {t("totalAssets")}
             </h2>
-            <p className="text-[40px] leading-none font-semibold tracking-tight text-[#EAEFED] tabular-nums">
+            <p className="text-[40px] leading-none font-semibold tracking-tight text-foreground tabular-nums">
               {formatRupiah(data.totalAssetsIdr, locale)}
             </p>
           </div>
@@ -92,28 +92,28 @@ export function TotalAssetsCard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <p className={cn("text-sm tabular-nums", isProfit ? "text-[#2BD08F]" : "text-[#FF3B30]")}>
+          <p className={cn("text-sm tabular-nums", isProfit ? "text-success" : "text-destructive")}>
             {sign}
             {pnl} ({sign}
             {pct}%)
           </p>
-          <span className="text-sm text-[#6E7871]">
+          <span className="text-sm text-muted-foreground">
             · {t("rangeTrailing", { range: rangeLabel })}
           </span>
         </div>
 
         <div className="flex">
           <DropdownMenu>
-            <DropdownMenuTrigger className="inline-flex h-[27px] items-center gap-1 rounded-lg border border-white/10 bg-[#111412] px-2 text-xs text-[#EAEFED]">
+            <DropdownMenuTrigger className="inline-flex h-[27px] items-center gap-1 rounded-lg border border-white/10 bg-card px-2 text-xs text-foreground">
               <span>{rangeLabel}</span>
               <ChevronDown className="size-3.5" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-44 border-white/8 bg-[#111412]">
+            <DropdownMenuContent align="start" className="w-44 border-white/8 bg-card">
               {PRESET_OPTIONS.map((preset) => (
                 <DropdownMenuItem
                   key={preset}
                   onClick={() => onSelectPreset(preset)}
-                  className={cn(range === preset && "bg-[#161B15]")}
+                  className={cn(range === preset && "bg-secondary")}
                 >
                   {t(`dateRange.presets.${preset}`)}
                 </DropdownMenuItem>
@@ -152,8 +152,10 @@ export function TotalAssetsCard({
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="grid gap-1">
-      <p className="text-[11px] font-medium tracking-[0.12em] text-[#8A948D] uppercase">{label}</p>
-      <p className="text-sm font-semibold text-[#EAEFED] tabular-nums">{value}</p>
+      <p className="text-[11px] font-medium tracking-[0.12em] text-muted-foreground uppercase">
+        {label}
+      </p>
+      <p className="text-sm font-semibold text-foreground tabular-nums">{value}</p>
     </div>
   );
 }

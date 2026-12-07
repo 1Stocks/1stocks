@@ -39,6 +39,8 @@
   --info-foreground: #0b100a;
   --brand-subtle: #26351a;
   --avatar: #f4f1ec;
+  --avatar-from: #b3dc62;
+  --avatar-to: #4d7a1f;
   --issuer-ondo: #dda071;
   --issuer-ondo-bg: #322112;
   --issuer-ondo-border: #573b23;
@@ -119,6 +121,8 @@
   --color-info-foreground: var(--info-foreground);
   --color-brand-subtle: var(--brand-subtle);
   --color-avatar: var(--avatar);
+  --color-avatar-from: var(--avatar-from);
+  --color-avatar-to: var(--avatar-to);
   --color-issuer-ondo: var(--issuer-ondo);
   --color-issuer-ondo-bg: var(--issuer-ondo-bg);
   --color-issuer-ondo-border: var(--issuer-ondo-border);

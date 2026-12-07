@@ -50,7 +50,7 @@ export function MarketSearch({
 
   return (
     <search aria-label={label} className={cn("relative", className)} onBlur={blur}>
-      <InputGroup size="sm" className="h-10 rounded-lg bg-[#111412]">
+      <InputGroup size="sm" className="h-10 rounded-lg bg-card">
         <InputGroupAddon>
           <Search />
         </InputGroupAddon>
@@ -71,8 +71,8 @@ export function MarketSearch({
         />
       </InputGroup>
       {suggest && open && term.length > 0 ? (
-        <div className="absolute top-[calc(100%+8px)] left-0 z-50 w-full overflow-hidden rounded-xl bg-[#111412] py-2 shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
-          <p className="px-3 py-1 text-[10px] tracking-wide text-[#6E7871] uppercase">
+        <div className="absolute top-[calc(100%+8px)] left-0 z-50 w-full overflow-hidden rounded-xl bg-card py-2 shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
+          <p className="px-3 py-1 text-[10px] tracking-wide text-muted-foreground uppercase">
             {t("searchResults")}
           </p>
           {items.length === 0 ? null : (

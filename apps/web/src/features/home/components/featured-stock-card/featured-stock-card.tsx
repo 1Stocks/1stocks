@@ -9,7 +9,7 @@ import { formatNumber, formatRupiah } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { AssetHistoryPoint, FeaturedStock } from "@/types/home.types";
 
-const card = "rounded-2xl border border-white/8 bg-[#111412] p-6";
+const card = "rounded-2xl border border-border bg-card p-6";
 
 export function FeaturedStockCard({
   stock,
@@ -34,23 +34,23 @@ export function FeaturedStockCard({
           <div className="min-w-0">
             <h2
               id="featured-stock-heading"
-              className="truncate text-sm font-semibold text-[#EAEFED]"
+              className="truncate text-sm font-semibold text-foreground"
             >
               {stock.name}
             </h2>
-            <p className="truncate text-[11px] text-[#8A948D]">NASDAQ: {stock.symbol}</p>
+            <p className="truncate text-[11px] text-muted-foreground">NASDAQ: {stock.symbol}</p>
           </div>
         </div>
         <Sparkline points={series} up={up} />
       </div>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[28px] leading-none font-semibold tracking-tight text-[#EAEFED] tabular-nums">
+        <p className="text-[28px] leading-none font-semibold tracking-tight text-foreground tabular-nums">
           {formatRupiah(stock.priceIdr, locale)}
         </p>
         <span
           className={cn(
             "rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
-            up ? "bg-[#143028] text-[#2BD08F]" : "bg-[#3A1514] text-[#FF3B30]",
+            up ? "bg-alert-success text-success" : "bg-alert-destructive text-destructive",
           )}
         >
           {change}
@@ -83,14 +83,14 @@ function Sparkline({ points, up }: { points: AssetHistoryPoint[]; up: boolean })
     })
     .join(" ");
   return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden className="shrink-0">
-      <path
-        d={d}
-        fill="none"
-        stroke={up ? "#B3DC62" : "#FF3B30"}
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
+    <svg
+      width={w}
+      height={h}
+      viewBox={`0 0 ${w} ${h}`}
+      aria-hidden
+      className={cn("shrink-0", up ? "text-primary" : "text-destructive")}
+    >
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
     </svg>
   );
 }

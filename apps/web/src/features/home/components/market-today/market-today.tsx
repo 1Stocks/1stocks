@@ -20,11 +20,11 @@ export function MarketToday() {
 
   return (
     <section
-      className="grid gap-4 rounded-2xl border border-white/8 bg-[#111412] p-6"
+      className="grid gap-4 rounded-2xl border border-white/8 bg-card p-6"
       aria-labelledby="market-today"
     >
       <div className="flex items-center justify-between">
-        <h2 id="market-today" className="text-sm font-semibold text-[#EAEFED]">
+        <h2 id="market-today" className="text-sm font-semibold text-foreground">
           {t("marketToday")}
         </h2>
         <Button
@@ -64,25 +64,25 @@ function MarketRow({
       variant="ghost"
       nativeButton={false}
       render={<Link href={row.href} />}
-      className="h-12 w-full justify-between gap-3 rounded-lg px-0 py-4 font-normal hover:bg-[#161B15]"
+      className="h-12 w-full justify-between gap-3 rounded-lg px-0 py-4 font-normal hover:bg-secondary"
     >
       <span className="flex min-w-0 items-center gap-2.5">
         <StockLogo symbol={row.symbol} className="size-7" />
         <span className="min-w-0">
-          <span className="block truncate text-[13px] leading-4 font-semibold text-[#EAEFED]">
+          <span className="block truncate text-[13px] leading-4 font-semibold text-foreground">
             {row.name}
           </span>
-          <span className="block text-[11px] leading-3 text-[#8A948D]">{row.symbol}</span>
+          <span className="block text-[11px] leading-3 text-muted-foreground">{row.symbol}</span>
         </span>
       </span>
       <span className="flex items-center gap-2">
-        <span className="text-[13px] text-[#EAEFED] tabular-nums">
+        <span className="text-[13px] text-foreground tabular-nums">
           {formatRupiah(row.priceIdr, locale)}
         </span>
         <span
           className={cn(
             "rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
-            up ? "bg-[#143028] text-[#2BD08F]" : "bg-[#3A1514] text-[#FF3B30]",
+            up ? "bg-alert-success text-success" : "bg-alert-destructive text-destructive",
           )}
         >
           {change}

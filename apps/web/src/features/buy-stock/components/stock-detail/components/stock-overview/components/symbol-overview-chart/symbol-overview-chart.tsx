@@ -5,14 +5,11 @@ import { useActiveLocale } from "@/i18n/use-locale";
 
 const WIDGET_SRC = "https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js";
 
-/** OneStock Figcraft: stage, hairline, moss lime, market up/down. */
-const STAGE = "#0b100a";
-const GRID = "rgba(35, 48, 32, 0.85)";
-const LIME = "#b3dc62";
-const UP = "#2bd08f";
-const DOWN = "#f2554f";
-const MUTED = "#8fa18c";
 const CHART_HEIGHT = 480;
+
+function themeColor(name: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
 
 /**
  * TradingView Symbol Overview, chart only (no symbol header).
@@ -58,15 +55,15 @@ export function SymbolOverviewChart({ symbol = "NASDAQ:AAPL" }: { symbol?: strin
       lineWidth: 2,
       lineType: 0,
       dateRanges: ["1d|1", "1m|30", "3m|60", "12m|1D", "60m|1W", "all|1M"],
-      backgroundColor: STAGE,
-      gridLineColor: GRID,
-      fontColor: MUTED,
-      widgetFontColor: "#eaefed",
-      lineColor: LIME,
-      topColor: "rgba(179, 220, 98, 0.28)",
-      bottomColor: "rgba(11, 16, 10, 0)",
-      upColor: UP,
-      downColor: DOWN,
+      backgroundColor: themeColor("--background"),
+      gridLineColor: themeColor("--border"),
+      fontColor: themeColor("--muted-foreground"),
+      widgetFontColor: themeColor("--foreground"),
+      lineColor: themeColor("--primary"),
+      topColor: themeColor("--primary"),
+      bottomColor: themeColor("--background"),
+      upColor: themeColor("--success"),
+      downColor: themeColor("--destructive"),
     });
 
     container.append(widget, script);

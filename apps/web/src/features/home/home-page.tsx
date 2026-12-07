@@ -37,12 +37,12 @@ function EarnPromo({ apy }: { apy: number }) {
   const t = useTranslations("home");
   const label = `${apy.toFixed(2).replace(".", ",")} % APY`;
   return (
-    <section className="flex items-center justify-between gap-4 rounded-2xl border border-white/8 bg-[#111412] px-6 py-5">
+    <section className="flex items-center justify-between gap-4 rounded-2xl border border-white/8 bg-card px-6 py-5">
       <div className="grid gap-0.5">
-        <p className="text-sm font-semibold text-[#EAEFED]">
-          {t("earnTitle")} <span className="text-[11px] font-semibold text-[#2BD08F]">{label}</span>
+        <p className="text-sm font-semibold text-foreground">
+          {t("earnTitle")} <span className="text-[11px] font-semibold text-success">{label}</span>
         </p>
-        <p className="text-[11px] text-[#8A948D]">{t("earnSubtitle")}</p>
+        <p className="text-[11px] text-muted-foreground">{t("earnSubtitle")}</p>
       </div>
       <Button variant="secondary" nativeButton={false} render={<Link href="/earn" />}>
         {t("startEarn")}
@@ -64,8 +64,8 @@ function RightColumn({ data, earn }: { data: HomeDashboardData; earn?: boolean }
 function Onboarding() {
   const t = useTranslations("home");
   return (
-    <section className="grid justify-items-center gap-8 rounded-2xl border border-white/8 bg-[#111412] px-8 py-10 text-center">
-      <h2 className="text-sm font-semibold text-[#EAEFED]">{t("startSteps")}</h2>
+    <section className="grid justify-items-center gap-8 rounded-2xl border border-white/8 bg-card px-8 py-10 text-center">
+      <h2 className="text-sm font-semibold text-foreground">{t("startSteps")}</h2>
       <div className="flex w-full max-w-md items-start justify-center gap-4">
         <Step n="1" title={t("stepDepositTitle")} hint={t("stepDepositHint")} icon="↓" />
         <span className="mt-5 h-px w-10 bg-white/15" aria-hidden />
@@ -85,14 +85,14 @@ function Onboarding() {
 function Step({ n, title, hint, icon }: { n: string; title: string; hint: string; icon: string }) {
   return (
     <div className="grid w-36 justify-items-center gap-2">
-      <span className="relative grid size-12 place-items-center rounded-xl border border-white/10 bg-[#161B15] text-lg text-[#EAEFED]">
+      <span className="relative grid size-12 place-items-center rounded-xl border border-white/10 bg-secondary text-lg text-foreground">
         {icon}
         <span className="absolute -top-1.5 -right-1.5 grid size-4 place-items-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
           {n}
         </span>
       </span>
-      <p className="text-sm font-semibold text-[#EAEFED]">{title}</p>
-      <p className="text-[11px] leading-4 text-[#8A948D]">{hint}</p>
+      <p className="text-sm font-semibold text-foreground">{title}</p>
+      <p className="text-[11px] leading-4 text-muted-foreground">{hint}</p>
     </div>
   );
 }
@@ -119,8 +119,8 @@ export function HomePage() {
     return (
       <div className="grid gap-4.5">
         <PageHeader eyebrow={<AccountGreeting />} title={t("title")} />
-        <section className="flex flex-col items-start gap-3 rounded-2xl border border-white/8 bg-[#111412] px-6 py-8">
-          <p className="text-sm text-[#8A948D]">{t("loadError")}</p>
+        <section className="flex flex-col items-start gap-3 rounded-2xl border border-white/8 bg-card px-6 py-8">
+          <p className="text-sm text-muted-foreground">{t("loadError")}</p>
           <Button type="button" size="sm" onClick={() => void refetch()}>
             {common("tryAgain")}
           </Button>
@@ -144,14 +144,14 @@ export function HomePage() {
         <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,698fr)_minmax(280px,419fr)]">
           <section className="grid content-start gap-4">
             <div>
-              <p className="text-[11px] font-semibold tracking-[0.14em] text-[#8A948D] uppercase">
+              <p className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
                 {t("rupiahBalance")}
               </p>
-              <p className="text-[40px] leading-none font-semibold tracking-tight text-[#EAEFED] tabular-nums">
+              <p className="text-[40px] leading-none font-semibold tracking-tight text-foreground tabular-nums">
                 {formatRupiah(data.rupiahBalanceIdr, locale)}
               </p>
             </div>
-            <p className="max-w-sm text-sm text-[#8A948D]">{t("buyPrompt")}</p>
+            <p className="max-w-sm text-sm text-muted-foreground">{t("buyPrompt")}</p>
             <Button
               nativeButton={false}
               render={<Link href={data.featuredStock.href} />}

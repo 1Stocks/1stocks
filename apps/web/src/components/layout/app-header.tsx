@@ -24,7 +24,7 @@ import { intlTag } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 const AVATAR_CLASS =
-  "grid size-8 place-items-center rounded-full bg-[linear-gradient(135deg,#B3DC62_0%,#4D7A1F_100%)] text-sm font-medium text-[#0D1608]";
+  "grid size-8 place-items-center rounded-full bg-linear-to-br from-avatar-from to-avatar-to text-sm font-medium text-primary-foreground";
 
 type MenuItem = {
   href: string;
@@ -65,17 +65,17 @@ function NavLink({
 }
 
 const menuCardClass =
-  "rounded-xl border-0 bg-[#111412] p-[9px] text-popover-foreground shadow-[0_16px_40px_rgba(0,0,0,0.45)] ring-0";
+  "rounded-xl border-0 bg-card p-[9px] text-popover-foreground shadow-[0_16px_40px_rgba(0,0,0,0.45)] ring-0";
 
 function MenuCardItem({ item }: { item: MenuItem }) {
   return (
     <DropdownMenuItem
-      className="h-[53px] flex-col items-start justify-center gap-0.5 rounded-[10px] px-3 py-0 focus:bg-[#161B15] data-highlighted:bg-[#161B15]"
+      className="h-[53px] flex-col items-start justify-center gap-0.5 rounded-[10px] px-3 py-0 focus:bg-secondary data-highlighted:bg-secondary"
       render={<Link href={item.href} />}
     >
-      <span className="text-sm leading-4 font-semibold text-[#EAEFED]">{item.title}</span>
+      <span className="text-sm leading-4 font-semibold text-foreground">{item.title}</span>
       {item.description ? (
-        <span className="text-xs leading-[15px] text-[#8A948D]">{item.description}</span>
+        <span className="text-xs leading-[15px] text-muted-foreground">{item.description}</span>
       ) : null}
     </DropdownMenuItem>
   );
@@ -145,17 +145,19 @@ function AccountLanguage() {
             ["en", t("localeEn")],
           ] as const
         ).map(([value, label]) => (
-          <button
+          <Button
             key={value}
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => void choose(value)}
             className={cn(
-              "rounded-md px-2 py-1.5 text-xs",
-              locale === value ? "bg-[#1A2416] text-primary" : "text-muted-foreground",
+              "h-auto rounded-md px-2 py-1.5 text-xs",
+              locale === value ? "bg-secondary text-primary" : "text-muted-foreground",
             )}
           >
             {label}
-          </button>
+          </Button>
         ))}
       </div>
     </div>
