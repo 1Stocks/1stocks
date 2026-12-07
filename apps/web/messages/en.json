@@ -297,6 +297,7 @@
       "cancel": "Cancel",
       "apply": "Apply",
       "customOption": "Custom",
+      "change": "Change",
       "presets": {
         "24h": "24 hours",
         "7d": "1 week",

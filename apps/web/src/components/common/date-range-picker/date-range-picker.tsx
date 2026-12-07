@@ -100,7 +100,7 @@ export function DateRangePicker({
   );
 }
 
-function whenfieldInvalid(error: DateRangeValidationError | null, value: string) {
+function fieldInvalid(error: DateRangeValidationError | null, value: string) {
   if (error === "endBeforeStart" || error === "futureDate") return true;
   return error === "missingDates" && !value.trim();
 }

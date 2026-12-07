@@ -48,8 +48,9 @@ export function TotalAssetsCard({
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
+  const menuLabel = range === "custom" ? t("dateRange.customOption") : t(`dateRange.presets.${range}`);
   const rangeLabel =
-    range === "custom" ? `${customFrom} – ${customTo}` : t(`dateRange.presets.${range}`);
+    range === "custom" ? formatCustomRange(customFrom, customTo, locale) : t(`dateRange.presets.${range}`);
   const shares = formatNumber(data.sharesHeld, locale, {
     minimumFractionDigits: 4,
     maximumFractionDigits: 4,
@@ -95,15 +96,25 @@ export function TotalAssetsCard({
               {pct}%)
             </p>
             <span className="text-sm text-muted-foreground">
-              · {t("rangeTrailing", { range: rangeLabel })}
+              · {range === "custom" ? rangeLabel : t("rangeTrailing", { range: rangeLabel })}
             </span>
+            {range === "custom" ? (
+              <Button
+                type="button"
+                variant="link"
+                className="h-auto px-0 text-sm font-semibold"
+                onClick={() => setDateDialogOpen(true)}
+              >
+                {t("dateRange.change")}
+              </Button>
+            ) : null}
           </div>
         )}
 
         <div className="flex">
           <DropdownMenu>
             <DropdownMenuTrigger className="inline-flex h-[29px] items-center gap-2 rounded-lg border border-white/10 bg-secondary px-3 text-[13px] text-foreground data-popup-open:border-primary">
-              <span>{rangeLabel}</span>
+              <span>{menuLabel}</span>
               <ChevronDown className="size-3" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-[168px]">
@@ -169,6 +180,21 @@ export function TotalAssetsCard({
       />
     </>
   );
+}
+
+function formatCustomRange(from: string, to: string, locale: string) {
+  const formatted = new Intl.DateTimeFormat(locale === "id" ? "id-ID" : "en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  return `${formatIsoDate(from, formatted)} – ${formatIsoDate(to, formatted)}`;
+}
+
+function formatIsoDate(iso: string, formatted: Intl.DateTimeFormat) {
+  const [year, month, day] = iso.split("-").map(Number);
+  if (!year || !month || !day) return iso;
+  return formatted.format(new Date(year, month - 1, day));
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
