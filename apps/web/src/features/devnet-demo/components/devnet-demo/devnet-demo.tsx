@@ -138,7 +138,7 @@ function DevnetTransfer({
   } = transfer;
   const recipientError = fieldMessage(form.formState.errors.recipient?.message, t);
   const consentError = fieldMessage(form.formState.errors.agreed?.message, t);
-  const tokenItems = Object.fromEntries(tokens.map((token) => [token.mint, token.symbol]));
+  const tokenItems = Object.fromEntries(tokens.map((token) => [token.mint, token.displaySymbol]));
 
   return (
     <div className="grid gap-4">
@@ -159,7 +159,7 @@ function DevnetTransfer({
             <SelectContent>
               {tokens.map((token) => (
                 <SelectItem key={token.mint} value={token.mint}>
-                  {token.symbol}
+                  {token.displaySymbol}
                 </SelectItem>
               ))}
             </SelectContent>

@@ -3,6 +3,7 @@
   "DEMO-USDC-1STOCKS": { "underlying": "USD", "decimals": 6 },
   "DEMO-AAPLX-1STOCKS": { "underlying": "AAPL", "decimals": 8 },
   "DEMO-AAPLON-1STOCKS": { "underlying": "AAPL", "decimals": 9 },
+  "DEMO-AAPLB-1STOCKS": { "underlying": "AAPL", "decimals": 18 },
   "DEMO-AAPL-1STOCKS": { "underlying": "AAPL", "decimals": 2 },
   "DEMO-TSLA-1STOCKS": { "underlying": "TSLA", "decimals": 2 },
   "DEMO-NVDA-1STOCKS": { "underlying": "NVDA", "decimals": 2 }

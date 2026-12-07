@@ -4,7 +4,7 @@ Workspace ini berisi tooling operator SPL Token klasik. Build Next.js tidak menj
 
 Prasyarat lokal: Node versi repo, npm ci, Solana CLI, dan spl-token CLI. Simpan keypair baru khusus devnet di luar checkout. Deployer membayar biaya, mint authority menandatangani mint, dan dompet Privy penerima/pengirim tetap memegang otoritas akun masing-masing. Jangan gunakan keypair mainnet.
 
-Konfigurasi nama token dan desimal ada di `config/demo-tokens.json`. Konfigurasi mencakup token pendanaan IDRX dan USDC, dua representasi uji Apple, serta token demo generik Apple, Tesla, dan NVIDIA. Token demo tidak memberi hak ekuitas, hak penebusan, atau nilai finansial. Metadata demo disimpan secara lokal dan tidak mengatasnamakan penerbit resmi.
+Konfigurasi nama token dan desimal ada di `config/demo-tokens.json`. Konfigurasi mencakup token pendanaan IDRX dan USDC, tiga representasi uji Apple, serta token demo generik Apple, Tesla, dan NVIDIA. Token demo tidak memberi hak ekuitas, hak penebusan, atau nilai finansial. Metadata demo disimpan secara lokal dan tidak mengatasnamakan penerbit resmi.
 
 Dari root, jalankan operator dengan `node --import tsx contracts/solana/scripts/token.ts <operasi> <simbol> [alamat] [jumlah]`.
 
@@ -15,7 +15,7 @@ Dari root, jalankan operator dengan `node --import tsx contracts/solana/scripts/
 - Gunakan output Explorer dan simpan signature publik untuk catatan demo. Jika status pengiriman belum bisa diverifikasi, periksa jaringan sebelum mengulang operasi.
 - Mint authority tetap aktif saat perlu menyiapkan saldo demo. Setup tidak membuat freeze authority dan tidak mencabut authority. Cabut mint authority hanya lewat keputusan operator terpisah setelah provisioning selesai.
 
-Untuk UI, isi `SOLANA_DEMO_TOKEN_REGISTRY` dengan objek JSON yang memetakan simbol DEMO ke mint publik yang telah lolos `verify`. Konfigurasi lama `SOLANA_DEMO_TOKEN_MINT` tetap menjadi fallback. Penerima transfer Privy harus sudah punya akun token terkait. Jangan menyimpan keypair, mnemonic atau secret di env web.
+Untuk UI, isi `SOLANA_DEMO_TOKEN_REGISTRY` dengan objek JSON yang memetakan simbol DEMO ke mint publik yang telah lolos `verify`. Halaman Solana Devnet menampilkan ticker pendek untuk token uji yang dikenal. Konfigurasi lama `SOLANA_DEMO_TOKEN_MINT` tetap menjadi fallback. Penerima transfer Privy harus sudah punya akun token terkait. Jangan menyimpan keypair, mnemonic atau secret di env web.
 
 ## Uji validator lokal
 

@@ -90,3 +90,20 @@ test("provider HTTP failures and repeated pages reject instead of replacing a sn
     /pagination/,
   );
 });
+
+test("uses ticker labels only for configured devnet demo assets", () => {
+  const mint = "11111111111111111111111111111111";
+  for (const [key, ticker] of [
+    ["DEMO-IDRX-1STOCKS", "IDRX"],
+    ["DEMO-USDC-1STOCKS", "USDC"],
+    ["DEMO-AAPLX-1STOCKS", "AAPLx"],
+    ["DEMO-AAPLON-1STOCKS", "AAPLon"],
+    ["DEMO-AAPLB-1STOCKS", "AAPLB"],
+  ]) {
+    const [asset] = readDemoRegistry(JSON.stringify({ [key]: mint }));
+    assert.equal(asset?.symbol, key);
+    assert.equal(asset?.displaySymbol, ticker);
+    assert.equal(asset?.assetType, "demo");
+    assert.deepEqual(readDemoRegistry(JSON.stringify({ [ticker]: mint })), []);
+  }
+});
