@@ -1,5 +1,10 @@
-import { SettingsPanel } from "@/features/settings/components/settings-panel";
+import { SecurityPanel } from "@/features/settings/components/security-panel";
+import { SettingsGate } from "@/features/settings/components/settings-gate";
 
 export function SecuritySettingsPage() {
-  return <SettingsPanel security />;
+  return (
+    <SettingsGate>
+      <SecurityPanel />
+    </SettingsGate>
+  );
 }

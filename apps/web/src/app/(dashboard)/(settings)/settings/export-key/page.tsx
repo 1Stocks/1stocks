@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { ProfileSettingsPage } from "@/features/settings";
+import { ExportKeyPage } from "@/features/settings";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata");
-  return { title: t("settings") };
+  return { title: t("exportKey") };
 }
 
-export default function SettingsRoute() {
-  return <ProfileSettingsPage />;
+export default function ExportKeyRoute() {
+  return <ExportKeyPage />;
 }

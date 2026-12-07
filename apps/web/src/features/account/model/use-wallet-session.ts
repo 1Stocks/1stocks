@@ -17,6 +17,7 @@ export type WalletSession =
       google?: { name: string | null; email: string };
       wallet: Wallet;
       logout: () => void;
+      exportWallet: () => Promise<void>;
       pending: boolean;
       failed: boolean;
     };

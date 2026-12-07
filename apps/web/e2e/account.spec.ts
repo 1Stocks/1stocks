@@ -41,11 +41,17 @@ test.describe("account", () => {
     const main = page.getByRole("main");
     await expect(main.getByText("Fixture Account")).toBeVisible();
     await expect(main.getByText("fixture@example.com")).toBeVisible();
-    await expect(main.getByText("1111…1111")).toBeVisible();
-    await expect(main.getByRole("button", { name: "Salin alamat" })).toBeVisible();
+
+    await page.goto("/settings/advanced");
+    await waitForFixture(page, "signed-in");
+    await expect(page.getByText(e2eFixtureWallet)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Salin" })).toBeVisible();
     expect(e2eFixtureWallet.startsWith("1111")).toBe(true);
 
-    await main.getByRole("button", { name: "Keluar" }).click();
-    await expect(main.getByRole("button", { name: "Masuk dengan Google" })).toBeVisible();
+    await page.goto("/settings");
+    await waitForFixture(page, "signed-in");
+    await page.getByRole("button", { name: "Keluar" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Keluar" }).click();
+    await expect(page.getByRole("button", { name: "Masuk dengan Google" })).toBeVisible();
   });
 });
