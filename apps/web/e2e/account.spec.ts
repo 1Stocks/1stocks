@@ -67,18 +67,24 @@ test.describe("account", () => {
     page.on("pageerror", (error) => errors.push(error.message));
 
     await setFixtureSession(page.context(), "external-solana");
+    await page.route("**/api/wallet/solana-balance?*", async (route) => {
+      expect(new URL(route.request().url()).searchParams.get("address")).toBe(e2eFixtureWallet);
+      await route.fulfill({ json: { cluster: "devnet", lamports: "1500000000" } });
+    });
     await page.goto("/settings");
     await waitForFixture(page, "external-solana");
     const main = page.getByRole("main");
     await expect(main.getByText("Wallet eksternal Solana", { exact: true })).toBeVisible();
 
-    await page.getByRole("button", { name: "English" }).click();
+    await page.getByRole("button", { name: "Akun", exact: true }).click();
+    await page.getByRole("button", { name: "EN · English" }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(main.getByText("External Solana wallet", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Account", exact: true }).click();
-    await expect(
-      page.getByRole("menu").getByText("External Solana wallet", { exact: true }),
-    ).toBeVisible();
+    const account = page.getByRole("button", { name: "Account", exact: true });
+    const menu = page.getByRole("menu");
+    if (!(await menu.isVisible())) await account.click();
+    await expect(menu.getByText("External Solana wallet", { exact: true })).toBeVisible();
+    await expect(menu.getByText("Devnet balance 1.5 SOL", { exact: true })).toBeVisible();
     expect(errors).toEqual([]);
   });
 
@@ -86,7 +92,10 @@ test.describe("account", () => {
     await setFixtureSession(page.context(), "signed-in");
     await page.goto("/home");
     await waitForFixture(page, "signed-in");
-    await expect(page.getByRole("main").getByText("Halo, Fixture Account")).toBeVisible();
+    await page.getByRole("button", { name: "Akun", exact: true }).click();
+    await expect(
+      page.getByRole("menu").getByText("Fixture Account", { exact: true }),
+    ).toBeVisible();
 
     await page.goto("/settings");
     await waitForFixture(page, "signed-in");

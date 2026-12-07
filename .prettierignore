@@ -3,3 +3,4 @@ package-lock.json
 packages/asset-catalog/registry/*.json
 .agents
 docs
+contracts/solana/.state/

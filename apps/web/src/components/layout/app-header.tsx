@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { NotificationMenu } from "@/components/layout/notification-menu";
@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { MarketSearch } from "@/features/markets/components/market-search";
 import { SignInButton } from "@/features/account/components/sign-in-button";
+import { WalletDetails } from "@/features/account/components/wallet-details";
 import { useWalletSession } from "@/features/account/model/use-wallet-session";
 import { setLocale } from "@/i18n/set-locale";
 import { useActiveLocale } from "@/i18n/use-locale";
@@ -170,13 +171,13 @@ function AvatarMenu() {
   const locale = useActiveLocale();
   const router = useRouter();
   const session = useWalletSession();
+  const [open, setOpen] = useState(false);
   const signedIn = session.status === "signed-in";
+  const email = signedIn ? session.email || session.google?.email : undefined;
   const label = signedIn
-    ? session.google?.name || session.google?.email || account("accountFallback")
+    ? session.google?.name || email || account("accountFallback")
     : account("menu");
-  const detail = signedIn
-    ? session.google?.email || account("activeSession")
-    : account("purchasePreview");
+  const detail = signedIn ? email || account("activeSession") : account("purchasePreview");
   const initial = label.slice(0, 1).toLocaleUpperCase(intlTag(locale));
   const beforeLanguage: MenuItem[] = [
     { href: "/settings", title: t("profile") },
@@ -197,7 +198,7 @@ function AvatarMenu() {
   }
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         openOnHover
         closeDelay={150}
@@ -214,6 +215,11 @@ function AvatarMenu() {
             <span className="block truncate text-xs text-muted-foreground">{detail}</span>
           </span>
         </div>
+        {signedIn ? (
+          <div className="grid gap-2 px-3 py-2">
+            <WalletDetails wallet={session.wallet} showBalance={open} size="sm" />
+          </div>
+        ) : null}
         {beforeLanguage.map((item) => (
           <DropdownMenuItem
             key={item.title}
