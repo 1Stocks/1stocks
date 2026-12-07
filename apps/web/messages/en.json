@@ -140,7 +140,6 @@
     "title": "Notifications",
     "header": "Notifications",
     "markAllRead": "Mark all read",
-    "markSelectedRead": "Mark {count} read",
     "empty": "No notifications in this category.",
     "viewAll": "View all ({count})",
     "tabs": {
