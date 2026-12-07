@@ -7,9 +7,9 @@
 /* OneStock design tokens */
 :root,
 .dark {
-  --background: #0b100a;
+  --background: #0b0c0b;
   --foreground: #eaefed;
-  --card: #121a10;
+  --card: #111412;
   --card-foreground: #eaefed;
   --popover: #121a10;
   --popover-foreground: #eaefed;
@@ -17,7 +17,7 @@
   --primary: #b3dc62;
   --primary-foreground: #0d1608;
   --primary-hover: #cbe88e;
-  --secondary: #161b15;
+  --secondary: #161B15;
   --secondary-foreground: #eaefed;
   --secondary-hover: #2a3c28;
   --muted: #192417;
@@ -121,8 +121,6 @@
   --color-info-foreground: var(--info-foreground);
   --color-brand-subtle: var(--brand-subtle);
   --color-avatar: var(--avatar);
-  --color-avatar-from: var(--avatar-from);
-  --color-avatar-to: var(--avatar-to);
   --color-issuer-ondo: var(--issuer-ondo);
   --color-issuer-ondo-bg: var(--issuer-ondo-bg);
   --color-issuer-ondo-border: var(--issuer-ondo-border);
