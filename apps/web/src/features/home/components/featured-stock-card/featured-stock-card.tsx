@@ -2,78 +2,80 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { SparklineSvg } from "@/components/common/sparkline-svg";
 import { StockLogo } from "@/components/common/stock-logo";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { useActiveLocale } from "@/i18n/use-locale";
-import { formatNumber, formatRupiah, formatUsd } from "@/lib/formatters";
-import type { CurrencyCode, FeaturedStock } from "@/types/home.types";
+import { formatNumber, formatRupiah } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
+import type { AssetHistoryPoint, FeaturedStock } from "@/types/home.types";
 
-export function FeaturedStockCard({
-  stock,
-  currency,
-}: {
-  stock: FeaturedStock;
-  currency: CurrencyCode;
-}) {
+const card = "rounded-2xl border border-white/8 bg-[#111412] p-6";
+
+export function FeaturedStockCard({ stock, series }: { stock: FeaturedStock; series: AssetHistoryPoint[] }) {
   const t = useTranslations("home");
   const locale = useActiveLocale();
-  const isPositive = stock.change24hPct >= 0;
-  const priceLabel =
-    currency === "USD" ? formatUsd(stock.priceUsd, locale) : formatRupiah(stock.priceIdr, locale);
-  const changeFormatted = `${isPositive ? "+" : "-"}${formatNumber(
-    Math.abs(stock.change24hPct),
-    locale,
-    { minimumFractionDigits: 2, maximumFractionDigits: 2 },
-  )}%`;
+  const up = stock.change24hPct >= 0;
+  const change = `${up ? "+" : "−"}${formatNumber(Math.abs(stock.change24hPct), locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}%`;
 
   return (
-    <Card className="border border-border bg-card/90" aria-labelledby="featured-stock-heading">
-      <CardContent className="grid gap-4 pt-5">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <StockLogo symbol={stock.symbol} className="size-10" />
-            <div className="min-w-0">
-              <h2 id="featured-stock-heading" className="truncate text-base font-semibold">
-                {stock.name}
-              </h2>
-              <p className="truncate text-xs text-muted-foreground">{stock.subtitle}</p>
-            </div>
+    <section className={cn(card, "grid gap-3")} aria-labelledby="featured-stock-heading">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <StockLogo symbol={stock.symbol} className="size-9" />
+          <div className="min-w-0">
+            <h2 id="featured-stock-heading" className="truncate text-sm font-semibold text-[#EAEFED]">
+              {stock.name}
+            </h2>
+            <p className="truncate text-[11px] text-[#8A948D]">NASDAQ: {stock.symbol}</p>
           </div>
-          <SparklineSvg
-            values={stock.sparkline}
-            width={104}
-            height={34}
-            positive={isPositive}
-            className="shrink-0"
-          />
         </div>
-
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-2xl font-semibold tracking-tight tabular-nums">{priceLabel}</span>
-          <Badge
-            variant="outline"
-            className={
-              isPositive
-                ? "border-primary/40 bg-primary/10 text-primary tabular-nums"
-                : "border-destructive/40 bg-destructive/10 text-destructive tabular-nums"
-            }
-          >
-            {changeFormatted}
-          </Badge>
-        </div>
-
-        <Button
-          className="w-full font-semibold"
-          size="lg"
-          nativeButton={false}
-          render={<Link href={stock.href} />}
+        <Sparkline points={series} up={up} />
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[28px] leading-none font-semibold tracking-tight text-[#EAEFED] tabular-nums">
+          {formatRupiah(stock.priceIdr, locale)}
+        </p>
+        <span
+          className={cn(
+            "rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
+            up ? "bg-[#143028] text-[#2BD08F]" : "bg-[#3A1514] text-[#FF3B30]",
+          )}
         >
-          {t("buyOrSell")}
-        </Button>
-      </CardContent>
-    </Card>
+          {change}
+        </span>
+      </div>
+      <Button
+        nativeButton={false}
+        render={<Link href={stock.href} />}
+        className="h-[45px] w-full rounded-[10px]"
+      >
+        {t("buyOrSell")}
+      </Button>
+    </section>
+  );
+}
+
+function Sparkline({ points, up }: { points: AssetHistoryPoint[]; up: boolean }) {
+  const values = points.slice(-24).map((point) => point.valueIdr);
+  if (values.length < 2) return null;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  const w = 88;
+  const h = 32;
+  const d = values
+    .map((value, index) => {
+      const x = (index / (values.length - 1)) * w;
+      const y = h - ((value - min) / span) * (h - 4) - 2;
+      return `${index === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
+    })
+    .join(" ");
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden className="shrink-0">
+      <path d={d} fill="none" stroke={up ? "#B3DC62" : "#FF3B30"} strokeWidth="1.6" strokeLinejoin="round" />
+    </svg>
   );
 }
