@@ -296,17 +296,17 @@
       "to": "Sampai",
       "cancel": "Batal",
       "apply": "Terapkan",
-      "customOption": "Rentang kustom…",
+      "customOption": "Kustom",
       "presets": {
         "24h": "24 jam",
-        "7d": "7 hari",
+        "7d": "1 minggu",
         "30d": "1 bulan",
         "90d": "90 hari",
-        "1y": "1 tahun"
+        "1y": "Semua"
       },
       "errors": {
         "missingDates": "Pilih tanggal mulai dan tanggal akhir.",
-        "endBeforeStart": "Tanggal akhir harus setelah atau sama dengan tanggal mulai.",
+        "endBeforeStart": "Tanggal mulai harus sebelum tanggal akhir.",
         "futureDate": "Tanggal akhir tidak boleh melebihi hari ini."
       }
     }

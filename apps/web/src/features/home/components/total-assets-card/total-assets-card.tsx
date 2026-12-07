@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useActiveLocale } from "@/i18n/use-locale";
@@ -17,15 +16,9 @@ import { formatNumber, formatRupiah } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { DateRangePreset, HomeDashboardData } from "@/types/home.types";
 import { AssetAreaChart } from "./components/asset-area-chart";
-import { DateRangeDialog } from "./components/date-range-dialog";
+import { DateRangePicker } from "@/components/common/date-range-picker";
 
-const PRESET_OPTIONS: readonly Exclude<DateRangePreset, "custom">[] = [
-  "24h",
-  "7d",
-  "30d",
-  "90d",
-  "1y",
-];
+const PRESET_OPTIONS: readonly Exclude<DateRangePreset, "custom" | "90d">[] = ["24h", "7d", "30d", "1y"];
 
 export function TotalAssetsCard({
   data,
@@ -109,23 +102,30 @@ export function TotalAssetsCard({
 
         <div className="flex">
           <DropdownMenu>
-            <DropdownMenuTrigger className="inline-flex h-[27px] items-center gap-1 rounded-lg border border-white/10 bg-card px-2 text-xs text-foreground">
+            <DropdownMenuTrigger className="inline-flex h-[29px] items-center gap-2 rounded-lg border border-white/10 bg-secondary px-3 text-[13px] text-foreground data-popup-open:border-primary">
               <span>{rangeLabel}</span>
-              <ChevronDown className="size-3.5" />
+              <ChevronDown className="size-3" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-44 border-white/8 bg-card">
-              {PRESET_OPTIONS.map((preset) => (
-                <DropdownMenuItem
-                  key={preset}
-                  onClick={() => onSelectPreset(preset)}
-                  className={cn(range === preset && "bg-secondary")}
-                >
-                  {t(`dateRange.presets.${preset}`)}
-                </DropdownMenuItem>
-              ))}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => setDateDialogOpen(true)}>
+            <DropdownMenuContent align="start" className="w-[168px]">
+              {PRESET_OPTIONS.map((preset) => {
+                const selected = range === preset;
+                return (
+                  <DropdownMenuItem
+                    key={preset}
+                    onClick={() => onSelectPreset(preset)}
+                    className={cn(selected && "bg-secondary font-semibold text-primary")}
+                  >
+                    {t(`dateRange.presets.${preset}`)}
+                    {selected ? <Check className="text-primary" /> : null}
+                  </DropdownMenuItem>
+                );
+              })}
+              <DropdownMenuItem
+                onClick={() => setDateDialogOpen(true)}
+                className={cn(range === "custom" && "bg-secondary font-semibold text-primary")}
+              >
                 {t("dateRange.customOption")}
+                {range === "custom" ? <Check className="text-primary" /> : null}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -154,13 +154,18 @@ export function TotalAssetsCard({
           />
         </div>
       </section>
-      <DateRangeDialog
+      <DateRangePicker
         open={dateDialogOpen}
         onOpenChange={setDateDialogOpen}
         initialFrom={customFrom}
         initialTo={customTo}
-        onSelectPreset={onSelectPreset}
-        onApplyCustom={onApplyCustom}
+        onApply={onApplyCustom}
+        title={t("dateRange.title")}
+        fromLabel={t("dateRange.from")}
+        toLabel={t("dateRange.to")}
+        cancelLabel={t("dateRange.cancel")}
+        applyLabel={t("dateRange.apply")}
+        errorText={(error) => t(`dateRange.errors.${error}`)}
       />
     </>
   );
