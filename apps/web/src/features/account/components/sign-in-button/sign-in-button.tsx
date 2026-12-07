@@ -25,8 +25,8 @@ export function SignInButton({
 }) {
   const t = useTranslations("account");
   const session = useWalletSession();
-  const buttonLabel = label ?? t("signInWithGoogle");
-  const pending = pendingLabel ?? t("connectingGoogle");
+  const buttonLabel = label ?? t("signIn");
+  const pending = pendingLabel ?? t("openingSignIn");
 
   switch (session.status) {
     case "loading":
@@ -63,7 +63,7 @@ export function SignInButton({
           >
             {session.pending ? pending : buttonLabel}
           </Button>
-          {showError && session.failed ? <p role="alert">{t("googleFailed")}</p> : null}
+          {showError && session.failed ? <p role="alert">{t("signInFailed")}</p> : null}
         </>
       );
     case "signed-in":

@@ -9,7 +9,7 @@ test.describe("account", () => {
     await expect(
       main.getByText("Mode tamu. Informasi akun dan dompet tersedia setelah masuk."),
     ).toBeVisible();
-    await expect(main.getByRole("button", { name: "Masuk dengan Google" })).toHaveCount(0);
+    await expect(main.getByRole("button", { name: "Masuk", exact: true })).toHaveCount(0);
   });
 
   test("shows a signed-out sign-in action without contacting the identity provider", async ({
@@ -21,11 +21,11 @@ test.describe("account", () => {
 
     const main = page.getByRole("main");
     await expect(main.getByText("Mode tamu.")).toHaveCount(0);
-    const signIn = main.getByRole("button", { name: "Masuk dengan Google" });
+    const signIn = main.getByRole("button", { name: "Masuk", exact: true });
     await expect(signIn).toBeEnabled();
     await signIn.click();
     await expect(
-      page.getByRole("alert").filter({ hasText: "Google belum bisa terhubung. Coba lagi." }),
+      page.getByRole("alert").filter({ hasText: "Belum bisa masuk. Coba lagi." }),
     ).toBeVisible();
     await expect(page).toHaveURL(/\/settings$/);
   });
@@ -46,6 +46,6 @@ test.describe("account", () => {
     expect(e2eFixtureWallet.startsWith("1111")).toBe(true);
 
     await main.getByRole("button", { name: "Keluar" }).click();
-    await expect(main.getByRole("button", { name: "Masuk dengan Google" })).toBeVisible();
+    await expect(main.getByRole("button", { name: "Masuk", exact: true })).toBeVisible();
   });
 });

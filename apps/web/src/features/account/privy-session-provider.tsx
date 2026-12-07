@@ -8,7 +8,7 @@ import {
   type PrivyClientConfig,
   type User,
 } from "@privy-io/react-auth";
-import { useCreateWallet, useWallets } from "@privy-io/react-auth/solana";
+import { toSolanaWalletConnectors, useCreateWallet, useWallets } from "@privy-io/react-auth/solana";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -46,9 +46,16 @@ export function PrivySessionProvider({ children }: { children: ReactNode }) {
   );
   const config = useMemo<PrivyClientConfig>(
     () => ({
-      loginMethods: ["google"],
+      loginMethods: ["google", "email", "wallet"],
       appearance: {
-        walletChainType: "solana-only",
+        walletChainType: "ethereum-and-solana",
+        walletList: [
+          "detected_solana_wallets",
+          "detected_ethereum_wallets",
+          "phantom",
+          "solflare",
+          "metamask",
+        ],
         theme: brandColors.background,
         accentColor: brandColors.primary,
         logo: "/brand/logo-dark.svg",
@@ -59,7 +66,7 @@ export function PrivySessionProvider({ children }: { children: ReactNode }) {
         showWalletUIs: false,
         solana: { createOnLogin: "off" },
       },
-      externalWallets: { disableAllExternalWallets: true },
+      externalWallets: { solana: { connectors: toSolanaWalletConnectors() } },
     }),
     [t],
   );
@@ -204,13 +211,14 @@ function AuthenticatedSession({
       status: "signed-in",
       userId: user.id,
       getAccessToken,
+      email: user.email?.address,
       google: user.google ? { name: user.google.name, email: user.google.email } : undefined,
       logout: endSession,
       pending: logoutAction === "pending",
       failed: logoutAction === "failed",
       wallet,
     }),
-    [user.id, user.google, getAccessToken, endSession, logoutAction, wallet],
+    [user.id, user.email?.address, user.google, getAccessToken, endSession, logoutAction, wallet],
   );
   return <WalletSessionContext.Provider value={session}>{children}</WalletSessionContext.Provider>;
 }

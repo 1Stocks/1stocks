@@ -13,11 +13,12 @@ npm run dev
 
 Buka [beranda](http://localhost:3000) atau [halaman Apple](http://localhost:3000/stocks/aapl) dari browser Windows. Perintah dev mengikat server ke `localhost:3000` dan melaporkan konflik jika port itu terpakai.
 
-## Privy dan Google OAuth lokal
+## Login Privy lokal
 
 Isi `NEXT_PUBLIC_PRIVY_APP_ID` untuk app development di `apps/web/.env.local` sesuai [template env](.env.example), lalu mulai ulang server. App Client ID bersifat opsional. Jika App ID kosong, halaman Apple menyediakan pratinjau tamu.
 
-- Di **Login methods** pada Privy Dashboard, aktifkan **Google** untuk app development. [Dokumentasi OAuth Privy](https://docs.privy.io/authentication/user-authentication/login-methods/oauth)
+- Aktifkan **Google**, **Email**, dan **Wallet** pada pengaturan metode masuk untuk App ID dan App Client yang dipakai. Modal Privy mendeteksi wallet browser Solana dan Ethereum, termasuk Rabby bila ekstensi mengumumkan dirinya ke browser. [Dokumentasi wallet Privy](https://docs.privy.io/authentication/user-authentication/login-methods/wallet)
+- Wallet eksternal memverifikasi kepemilikan lewat tanda tangan pesan. Transfer demo tetap menggunakan embedded wallet Solana.
 - Jika app development memakai **Configuration → App settings → Domains → Allowed origins → Web & mobile web**, masukkan `http://localhost:3000` tanpa path. [Dokumentasi allowed origins](https://docs.privy.io/recipes/dashboard/allowed-domains)
 - Privy kembali ke halaman tempat login dimulai, yaitu `http://localhost:3000/` atau `http://localhost:3000/stocks/aapl`. Gunakan app development dengan **Allowed OAuth redirect URLs** kosong untuk HTTP lokal. Pengaturan daftar redirect terpisah dari allowed origins dan didokumentasikan untuk URL HTTPS. Pertahankan pengaturan redirect HTTPS pada app produksi. [Dokumentasi allowed OAuth redirects](https://docs.privy.io/recipes/react/allowed-oauth-redirects)
 

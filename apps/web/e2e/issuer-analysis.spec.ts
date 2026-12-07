@@ -49,7 +49,7 @@ test.describe("issuer analysis", () => {
 
     await expect(
       page.getByText(
-        "Analisis AI tersedia setelah masuk dengan Google. Kuotasi tetap bisa dibandingkan dalam mode tamu.",
+        "Analisis AI tersedia setelah masuk. Kuotasi tetap bisa dibandingkan dalam mode tamu.",
       ),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Minta analisis AI" })).toHaveCount(0);
