@@ -303,10 +303,7 @@ export function AppHeader() {
         />
       </nav>
 
-      <MarketSearch
-        id="pencarian-global"
-        className="hidden w-full min-w-0 flex-1 lg:block"
-      />
+      <MarketSearch id="pencarian-global" className="hidden w-full min-w-0 flex-1 lg:block" />
 
       <div className="flex shrink-0 items-center gap-2 lg:ml-0">
         <Button
