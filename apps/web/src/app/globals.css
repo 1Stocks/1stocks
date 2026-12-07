@@ -7,9 +7,9 @@
 /* OneStock design tokens */
 :root,
 .dark {
-  --background: #0b100a;
+  --background: #0b0c0b;
   --foreground: #eaefed;
-  --card: #121a10;
+  --card: #111412;
   --card-foreground: #eaefed;
   --popover: #121a10;
   --popover-foreground: #eaefed;
@@ -17,7 +17,7 @@
   --primary: #b3dc62;
   --primary-foreground: #0d1608;
   --primary-hover: #cbe88e;
-  --secondary: #192417;
+  --secondary: #161b15;
   --secondary-foreground: #eaefed;
   --secondary-hover: #2a3c28;
   --muted: #192417;
@@ -39,6 +39,8 @@
   --info-foreground: #0b100a;
   --brand-subtle: #26351a;
   --avatar: #f4f1ec;
+  --avatar-from: #b3dc62;
+  --avatar-to: #4d7a1f;
   --issuer-ondo: #dda071;
   --issuer-ondo-bg: #322112;
   --issuer-ondo-border: #573b23;
@@ -285,4 +287,41 @@
   .chart-surface .recharts-sector[stroke="#fff"] {
     stroke: transparent;
   }
+}
+
+@keyframes ticker-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-ticker-marquee {
+  animation: ticker-marquee 28s linear infinite;
+}
+
+.ticker-marquee-group:hover .animate-ticker-marquee,
+.ticker-marquee-group:focus-within .animate-ticker-marquee {
+  animation-play-state: paused;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.market-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  height: 14px;
+  width: 14px;
+  cursor: pointer;
+  background-color: var(--primary);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M3.3 4.3 7 8l-3.7 3.7 1 1L8 9l3.7 3.7 1-1L9 8l3.7-3.7-1-1L8 7 4.3 3.3z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }

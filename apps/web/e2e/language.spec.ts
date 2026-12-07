@@ -15,11 +15,12 @@ test.describe("language", () => {
 
     await page.goto("/home");
     await expect(page).toHaveTitle("Home | 1Stocks");
-    await expect(page.getByText("No assets recorded")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Start in 2 steps" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Indonesian" }).click();
+    await page.getByRole("button", { name: "Account" }).click();
+    await page.getByRole("button", { name: "ID · Indonesia" }).click();
     await expect(page).toHaveTitle("Beranda | 1Stocks");
     await expect(page.locator("html")).toHaveAttribute("lang", "id");
-    await expect(page.getByText("Belum ada aset tercatat")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Mulai dalam 2 langkah" })).toBeVisible();
   });
 });
