@@ -58,7 +58,7 @@ const buttonVariants = cva(
     defaultVariants: {
       variant: "default",
       size: "default",
-      shape: "pill",
+      shape: "default",
     },
   },
 );
