@@ -19,12 +19,21 @@ export function MarketToday() {
   const rows = ROWS.map((row) => ({ ...row, href: `/markets?q=${row.symbol}` }));
 
   return (
-    <section className="grid gap-4 rounded-2xl border border-white/8 bg-[#111412] p-6" aria-labelledby="market-today">
+    <section
+      className="grid gap-4 rounded-2xl border border-white/8 bg-[#111412] p-6"
+      aria-labelledby="market-today"
+    >
       <div className="flex items-center justify-between">
         <h2 id="market-today" className="text-sm font-semibold text-[#EAEFED]">
           {t("marketToday")}
         </h2>
-        <Button variant="link" size="sm" nativeButton={false} render={<Link href="/markets" />} className="h-auto px-0">
+        <Button
+          variant="link"
+          size="sm"
+          nativeButton={false}
+          render={<Link href="/markets" />}
+          className="h-auto px-0"
+        >
           {t("seeAll")}
         </Button>
       </div>
@@ -60,12 +69,16 @@ function MarketRow({
       <span className="flex min-w-0 items-center gap-2.5">
         <StockLogo symbol={row.symbol} className="size-7" />
         <span className="min-w-0">
-          <span className="block truncate text-[13px] leading-4 font-semibold text-[#EAEFED]">{row.name}</span>
+          <span className="block truncate text-[13px] leading-4 font-semibold text-[#EAEFED]">
+            {row.name}
+          </span>
           <span className="block text-[11px] leading-3 text-[#8A948D]">{row.symbol}</span>
         </span>
       </span>
       <span className="flex items-center gap-2">
-        <span className="text-[13px] text-[#EAEFED] tabular-nums">{formatRupiah(row.priceIdr, locale)}</span>
+        <span className="text-[13px] text-[#EAEFED] tabular-nums">
+          {formatRupiah(row.priceIdr, locale)}
+        </span>
         <span
           className={cn(
             "rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",

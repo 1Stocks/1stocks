@@ -19,7 +19,13 @@ import type { DateRangePreset, HomeDashboardData } from "@/types/home.types";
 import { AssetAreaChart } from "./components/asset-area-chart";
 import { DateRangeDialog } from "./components/date-range-dialog";
 
-const PRESET_OPTIONS: readonly Exclude<DateRangePreset, "custom">[] = ["24h", "7d", "30d", "90d", "1y"];
+const PRESET_OPTIONS: readonly Exclude<DateRangePreset, "custom">[] = [
+  "24h",
+  "7d",
+  "30d",
+  "90d",
+  "1y",
+];
 
 export function TotalAssetsCard({
   data,
@@ -42,16 +48,26 @@ export function TotalAssetsCard({
   const isProfit = data.pnlIdr >= 0;
   const sign = isProfit ? "+" : "−";
   const pnl = formatRupiah(Math.abs(data.pnlIdr), locale);
-  const pct = formatNumber(Math.abs(data.pnlPct), locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const rangeLabel = range === "custom" ? `${customFrom} – ${customTo}` : t(`dateRange.presets.${range}`);
-  const shares = formatNumber(data.sharesHeld, locale, { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+  const pct = formatNumber(Math.abs(data.pnlPct), locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const rangeLabel =
+    range === "custom" ? `${customFrom} – ${customTo}` : t(`dateRange.presets.${range}`);
+  const shares = formatNumber(data.sharesHeld, locale, {
+    minimumFractionDigits: 4,
+    maximumFractionDigits: 4,
+  });
 
   return (
     <>
       <section className="grid gap-2" aria-labelledby="total-aset">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="grid gap-1">
-            <h2 id="total-aset" className="text-[11px] font-semibold tracking-[0.14em] text-[#8A948D] uppercase">
+            <h2
+              id="total-aset"
+              className="text-[11px] font-semibold tracking-[0.14em] text-[#8A948D] uppercase"
+            >
               {t("totalAssets")}
             </h2>
             <p className="text-[40px] leading-none font-semibold tracking-tight text-[#EAEFED] tabular-nums">
@@ -81,7 +97,9 @@ export function TotalAssetsCard({
             {pnl} ({sign}
             {pct}%)
           </p>
-          <span className="text-sm text-[#6E7871]">· {t("rangeTrailing", { range: rangeLabel })}</span>
+          <span className="text-sm text-[#6E7871]">
+            · {t("rangeTrailing", { range: rangeLabel })}
+          </span>
         </div>
 
         <div className="flex">
@@ -101,7 +119,9 @@ export function TotalAssetsCard({
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => setDateDialogOpen(true)}>{t("dateRange.customOption")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setDateDialogOpen(true)}>
+                {t("dateRange.customOption")}
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -111,7 +131,10 @@ export function TotalAssetsCard({
         <div className="mt-20 grid gap-3 pt-2 sm:grid-cols-3">
           <Stat label={t("rupiahBalance")} value={formatRupiah(data.rupiahBalanceIdr, locale)} />
           <Stat label={t("stockValue")} value={formatRupiah(data.stockValueIdr, locale)} />
-          <Stat label={t("stockHeld", { name: data.featuredStock.name })} value={`${shares} ${t("sharesUnit")}`} />
+          <Stat
+            label={t("stockHeld", { name: data.featuredStock.name })}
+            value={`${shares} ${t("sharesUnit")}`}
+          />
         </div>
       </section>
       <DateRangeDialog

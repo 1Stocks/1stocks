@@ -30,7 +30,12 @@ export function SearchSuggestion({ stock }: { stock: MarketStockItem }) {
             {stock.priceIdr === null ? "—" : formatRupiah(stock.priceIdr, locale)}
           </span>
           {change !== null ? (
-            <span className={cn("block text-xs leading-[13px]", up ? "text-[#2BD08F]" : "text-[#FF3B30]")}>
+            <span
+              className={cn(
+                "block text-xs leading-[13px]",
+                up ? "text-[#2BD08F]" : "text-[#FF3B30]",
+              )}
+            >
               {up ? "+" : "−"}
               {formatNumber(Math.abs(change), locale, {
                 minimumFractionDigits: 2,

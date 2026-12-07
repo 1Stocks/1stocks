@@ -38,8 +38,8 @@ function TickerTrack({
           <span className="font-semibold text-foreground">{item.symbol}</span>
           {item.available ? (
             <>
-              <span className="tabular-nums text-foreground">{item.priceUsd}</span>
-              <span className="tabular-nums font-medium text-primary">{item.change}</span>
+              <span className="text-foreground tabular-nums">{item.priceUsd}</span>
+              <span className="font-medium text-primary tabular-nums">{item.change}</span>
             </>
           ) : (
             <span className="text-muted-foreground/80">{comingSoonLabel}</span>
@@ -64,9 +64,9 @@ export function PriceTicker() {
   return (
     <div
       onWheel={handleWheel}
-      className="ticker-marquee-group no-scrollbar relative flex min-h-10 w-full min-w-0 items-center overflow-x-auto border-b border-border bg-background/60 px-3 py-1.5 text-xs sm:px-5"
+      className="ticker-marquee-group relative no-scrollbar flex min-h-10 w-full min-w-0 items-center overflow-x-auto border-b border-border bg-background/60 px-3 py-1.5 text-xs sm:px-5"
     >
-      <div className="flex w-max shrink-0 items-center animate-ticker-marquee motion-reduce:animate-none">
+      <div className="animate-ticker-marquee flex w-max shrink-0 items-center motion-reduce:animate-none">
         <TickerTrack comingSoonLabel={comingSoonLabel} />
         <TickerTrack comingSoonLabel={comingSoonLabel} duplicate />
       </div>

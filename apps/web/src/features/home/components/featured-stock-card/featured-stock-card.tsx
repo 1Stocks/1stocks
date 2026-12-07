@@ -11,7 +11,13 @@ import type { AssetHistoryPoint, FeaturedStock } from "@/types/home.types";
 
 const card = "rounded-2xl border border-white/8 bg-[#111412] p-6";
 
-export function FeaturedStockCard({ stock, series }: { stock: FeaturedStock; series: AssetHistoryPoint[] }) {
+export function FeaturedStockCard({
+  stock,
+  series,
+}: {
+  stock: FeaturedStock;
+  series: AssetHistoryPoint[];
+}) {
   const t = useTranslations("home");
   const locale = useActiveLocale();
   const up = stock.change24hPct >= 0;
@@ -26,7 +32,10 @@ export function FeaturedStockCard({ stock, series }: { stock: FeaturedStock; ser
         <div className="flex min-w-0 items-center gap-3">
           <StockLogo symbol={stock.symbol} className="size-9" />
           <div className="min-w-0">
-            <h2 id="featured-stock-heading" className="truncate text-sm font-semibold text-[#EAEFED]">
+            <h2
+              id="featured-stock-heading"
+              className="truncate text-sm font-semibold text-[#EAEFED]"
+            >
               {stock.name}
             </h2>
             <p className="truncate text-[11px] text-[#8A948D]">NASDAQ: {stock.symbol}</p>
@@ -75,7 +84,13 @@ function Sparkline({ points, up }: { points: AssetHistoryPoint[]; up: boolean })
     .join(" ");
   return (
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden className="shrink-0">
-      <path d={d} fill="none" stroke={up ? "#B3DC62" : "#FF3B30"} strokeWidth="1.6" strokeLinejoin="round" />
+      <path
+        d={d}
+        fill="none"
+        stroke={up ? "#B3DC62" : "#FF3B30"}
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

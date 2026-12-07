@@ -172,7 +172,9 @@ function AvatarMenu() {
   const label = signedIn
     ? session.google?.name || session.google?.email || account("accountFallback")
     : account("menu");
-  const detail = signedIn ? session.google?.email || account("activeSession") : account("purchasePreview");
+  const detail = signedIn
+    ? session.google?.email || account("activeSession")
+    : account("purchasePreview");
   const initial = label.slice(0, 1).toLocaleUpperCase(intlTag(locale));
   const beforeLanguage: MenuItem[] = [
     { href: "/settings", title: t("profile") },
@@ -194,44 +196,57 @@ function AvatarMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger openOnHover closeDelay={150} className={AVATAR_CLASS} aria-label={account("menu")}>
+      <DropdownMenuTrigger
+        openOnHover
+        closeDelay={150}
+        className={AVATAR_CLASS}
+        aria-label={account("menu")}
+      >
         {initial}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={10} className={cn(menuCardClass, "w-[276px]")}>
-          <div className="flex items-center gap-2 px-3 py-2">
-            <span className={AVATAR_CLASS}>{initial}</span>
-            <span className="min-w-0">
-              <span className="block truncate text-sm font-medium">{label}</span>
-              <span className="block truncate text-xs text-muted-foreground">{detail}</span>
-            </span>
-          </div>
-          {beforeLanguage.map((item) => (
-            <DropdownMenuItem key={item.title} className="rounded-lg px-3 py-2" render={<Link href={item.href} />}>
-              {item.title}
-            </DropdownMenuItem>
-          ))}
-          <AccountLanguage />
-          {afterLanguage.map((item) => (
-            <DropdownMenuItem key={item.title} className="rounded-lg px-3 py-2" render={<Link href={item.href} />}>
-              {item.title}
-            </DropdownMenuItem>
-          ))}
-          <div className="px-1 py-1">
-            {signedIn ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-full justify-start"
-                type="button"
-                disabled={session.pending}
-                onClick={signOut}
-              >
-                {session.pending ? account("signingOut") : account("signOut")}
-              </Button>
-            ) : (
-              <SignInButton variant="ghost" size="sm" className="w-full justify-start" />
-            )}
-          </div>
+        <div className="flex items-center gap-2 px-3 py-2">
+          <span className={AVATAR_CLASS}>{initial}</span>
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-medium">{label}</span>
+            <span className="block truncate text-xs text-muted-foreground">{detail}</span>
+          </span>
+        </div>
+        {beforeLanguage.map((item) => (
+          <DropdownMenuItem
+            key={item.title}
+            className="rounded-lg px-3 py-2"
+            render={<Link href={item.href} />}
+          >
+            {item.title}
+          </DropdownMenuItem>
+        ))}
+        <AccountLanguage />
+        {afterLanguage.map((item) => (
+          <DropdownMenuItem
+            key={item.title}
+            className="rounded-lg px-3 py-2"
+            render={<Link href={item.href} />}
+          >
+            {item.title}
+          </DropdownMenuItem>
+        ))}
+        <div className="px-1 py-1">
+          {signedIn ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full justify-start"
+              type="button"
+              disabled={session.pending}
+              onClick={signOut}
+            >
+              {session.pending ? account("signingOut") : account("signOut")}
+            </Button>
+          ) : (
+            <SignInButton variant="ghost" size="sm" className="w-full justify-start" />
+          )}
+        </div>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -255,7 +270,10 @@ export function AppHeader() {
         <NavLink href="/home" active={currentFor(pathname, "/home") !== undefined}>
           {t("home")}
         </NavLink>
-        <NavLink href="/markets" active={pathname === "/markets" || pathname.startsWith("/markets/")}>
+        <NavLink
+          href="/markets"
+          active={pathname === "/markets" || pathname.startsWith("/markets/")}
+        >
           {t("markets")}
         </NavLink>
         <NavLink href="/stocks/aapl" active={pathname.startsWith("/stocks/")}>
@@ -274,12 +292,19 @@ export function AppHeader() {
             { href: "/history", title: t("tradeHistory"), description: t("tradeHistoryHint") },
             { href: "/history", title: t("allActivity"), description: t("allActivityHint") },
             { href: "/deposit", title: t("depositHistory"), description: t("depositHistoryHint") },
-            { href: "/withdraw", title: t("withdrawHistory"), description: t("withdrawHistoryHint") },
+            {
+              href: "/withdraw",
+              title: t("withdrawHistory"),
+              description: t("withdrawHistoryHint"),
+            },
           ]}
         />
       </nav>
 
-      <MarketSearch id="pencarian-global" className="ml-auto hidden min-w-0 max-w-[420px] flex-1 lg:block" />
+      <MarketSearch
+        id="pencarian-global"
+        className="ml-auto hidden max-w-[420px] min-w-0 flex-1 lg:block"
+      />
 
       <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
         <Button

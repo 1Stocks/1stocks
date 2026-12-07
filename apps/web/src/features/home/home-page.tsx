@@ -44,11 +44,7 @@ function EarnPromo({ apy }: { apy: number }) {
         </p>
         <p className="text-[11px] text-[#8A948D]">{t("earnSubtitle")}</p>
       </div>
-      <Button
-        variant="secondary"
-        nativeButton={false}
-        render={<Link href="/earn" />}
-      >
+      <Button variant="secondary" nativeButton={false} render={<Link href="/earn" />}>
         {t("startEarn")}
       </Button>
     </section>
@@ -75,7 +71,11 @@ function Onboarding() {
         <span className="mt-5 h-px w-10 bg-white/15" aria-hidden />
         <Step n="2" title={t("stepBuyTitle")} hint={t("stepBuyHint")} icon="+" />
       </div>
-      <Button nativeButton={false} render={<Link href="/deposit" />} className="h-10 rounded-full px-5">
+      <Button
+        nativeButton={false}
+        render={<Link href="/deposit" />}
+        className="h-10 rounded-full px-5"
+      >
         {t("depositNow")}
       </Button>
     </section>
@@ -101,8 +101,17 @@ export function HomePage() {
   const t = useTranslations("home");
   const common = useTranslations("common");
   const locale = useActiveLocale();
-  const { data, isLoading, isError, refetch, range, customFrom, customTo, selectPresetRange, applyCustomRange } =
-    useHome();
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+    range,
+    customFrom,
+    customTo,
+    selectPresetRange,
+    applyCustomRange,
+  } = useHome();
 
   if (isLoading) return <HomeLoadingSkeleton />;
 
@@ -135,7 +144,9 @@ export function HomePage() {
         <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,698fr)_minmax(280px,419fr)]">
           <section className="grid content-start gap-4">
             <div>
-              <p className="text-[11px] font-semibold tracking-[0.14em] text-[#8A948D] uppercase">{t("rupiahBalance")}</p>
+              <p className="text-[11px] font-semibold tracking-[0.14em] text-[#8A948D] uppercase">
+                {t("rupiahBalance")}
+              </p>
               <p className="text-[40px] leading-none font-semibold tracking-tight text-[#EAEFED] tabular-nums">
                 {formatRupiah(data.rupiahBalanceIdr, locale)}
               </p>
