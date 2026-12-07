@@ -45,6 +45,9 @@ export function TotalAssetsCard({
   const t = useTranslations("home");
   const locale = useActiveLocale();
   const [dateDialogOpen, setDateDialogOpen] = useState(false);
+  const cashOnly = data.sharesHeld === 0;
+  const totalIdr = cashOnly ? data.rupiahBalanceIdr : data.totalAssetsIdr;
+  const stockIdr = cashOnly ? 0 : data.stockValueIdr;
   const isProfit = data.pnlIdr >= 0;
   const sign = isProfit ? "+" : "−";
   const pnl = formatRupiah(Math.abs(data.pnlIdr), locale);
@@ -71,7 +74,7 @@ export function TotalAssetsCard({
               {t("totalAssets")}
             </h2>
             <p className="text-[40px] leading-none font-semibold tracking-tight text-foreground tabular-nums">
-              {formatRupiah(data.totalAssetsIdr, locale)}
+              {formatRupiah(totalIdr, locale)}
             </p>
           </div>
           <div className="flex flex-wrap gap-2 pt-6">
@@ -91,16 +94,18 @@ export function TotalAssetsCard({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <p className={cn("text-sm tabular-nums", isProfit ? "text-success" : "text-destructive")}>
-            {sign}
-            {pnl} ({sign}
-            {pct}%)
-          </p>
-          <span className="text-sm text-muted-foreground">
-            · {t("rangeTrailing", { range: rangeLabel })}
-          </span>
-        </div>
+        {cashOnly ? null : (
+          <div className="flex flex-wrap items-center gap-2">
+            <p className={cn("text-sm tabular-nums", isProfit ? "text-success" : "text-destructive")}>
+              {sign}
+              {pnl} ({sign}
+              {pct}%)
+            </p>
+            <span className="text-sm text-muted-foreground">
+              · {t("rangeTrailing", { range: rangeLabel })}
+            </span>
+          </div>
+        )}
 
         <div className="flex">
           <DropdownMenu>
@@ -126,11 +131,23 @@ export function TotalAssetsCard({
           </DropdownMenu>
         </div>
 
-        <AssetAreaChart data={data.history} currency="IDR" isProfit={isProfit} height={196} />
+        <AssetAreaChart
+          data={
+            cashOnly
+              ? [
+                  { time: "2026-01-01T00:00:00.000Z", valueIdr: data.rupiahBalanceIdr, valueUsd: 0 },
+                  { time: "2026-01-02T00:00:00.000Z", valueIdr: data.rupiahBalanceIdr, valueUsd: 0 },
+                ]
+              : data.history
+          }
+          currency="IDR"
+          isProfit={isProfit}
+          height={196}
+        />
 
         <div className="mt-20 grid gap-3 pt-2 sm:grid-cols-3">
           <Stat label={t("rupiahBalance")} value={formatRupiah(data.rupiahBalanceIdr, locale)} />
-          <Stat label={t("stockValue")} value={formatRupiah(data.stockValueIdr, locale)} />
+          <Stat label={t("stockValue")} value={formatRupiah(stockIdr, locale)} />
           <Stat
             label={t("stockHeld", { name: data.featuredStock.name })}
             value={`${shares} ${t("sharesUnit")}`}
