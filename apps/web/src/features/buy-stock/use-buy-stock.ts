@@ -4,10 +4,10 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
-import type { SupportedSymbol } from "@1stocks/asset-catalog/supported-stocks";
-import { amountSchema, parseAmount, type AmountForm } from "./model/buy-schema";
+import { amountSchema, type AmountForm } from "./model/buy-schema";
 import { buyFlowReducer } from "./model/buy-flow-reducer";
-import type { QuoteDestination, QuoteProblem, Step } from "./model/buy-types";
+import type { QuoteDestination, QuoteProblem, QuoteSet, Step } from "./model/buy-types";
+import { referencePriceDiverged } from "./model/price-change";
 import { isCurrentQuote } from "./model/quote-display";
 import { presets, summarizeOffer } from "./model/offer-logic";
 import { isQuoteAbort, QuoteRequestError, requestQuotes } from "@/services/quote.service";
@@ -15,10 +15,17 @@ import { useQuoteClock } from "./model/use-quote-clock";
 
 const initialStep: Step = { name: "detail" };
 
-export function useBuyStock(symbol: SupportedSymbol) {
+export type TradeOrder =
+  | { side: "buy"; amountIdrx: string; referencePriceIdr: number | null }
+  | { side: "sell"; amountShares: string; referencePriceIdr: number | null };
+
+export type PriceChange = { set: QuoteSet; quotedPerShare: string };
+
+export function useBuyStock(symbol: string) {
   const [step, dispatch] = useReducer(buyFlowReducer, initialStep);
   const [isRequesting, setIsRequesting] = useState(false);
   const [requestError, setRequestError] = useState<QuoteProblem | null>(null);
+  const [priceChange, setPriceChange] = useState<PriceChange | null>(null);
   const request = useRef<AbortController | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const amountInputRef = useRef<HTMLInputElement>(null);
@@ -33,8 +40,14 @@ export function useBuyStock(symbol: SupportedSymbol) {
     step.name === "compare" ? step.set : step.name === "review" ? step.review.set : offer;
   const { now, markNow } = useQuoteClock(activeSet);
   const mutation = useMutation({
-    mutationFn: (input: { amountIdrx: string; signal: AbortSignal }) =>
-      requestQuotes({ symbol, amountIdrx: input.amountIdrx, signal: input.signal }),
+    mutationFn: (input: TradeOrder & { signal: AbortSignal }) =>
+      requestQuotes({
+        symbol,
+        side: input.side,
+        amountIdrx: input.side === "buy" ? input.amountIdrx : undefined,
+        amountShares: input.side === "sell" ? input.amountShares : undefined,
+        signal: input.signal,
+      }),
   });
 
   useEffect(() => () => request.current?.abort(), []);
@@ -49,24 +62,34 @@ export function useBuyStock(symbol: SupportedSymbol) {
     setIsRequesting(false);
   }
 
-  async function loadQuotes(nominal: string, destination: QuoteDestination) {
+  function orderAmount(order: TradeOrder) {
+    return order.side === "buy" ? order.amountIdrx : order.amountShares;
+  }
+
+  async function loadQuotes(order: TradeOrder, destination: QuoteDestination) {
     const previous = request.current;
     const controller = new AbortController();
     request.current = controller;
     previous?.abort();
     setRequestError(null);
+    setPriceChange(null);
     setIsRequesting(true);
     try {
-      const data = await mutation.mutateAsync({ amountIdrx: nominal, signal: controller.signal });
+      const data = await mutation.mutateAsync({ ...order, signal: controller.signal });
       if (request.current !== controller || controller.signal.aborted) return;
       const loadedAt = Date.now();
       markNow(loadedAt);
-      dispatch({
-        type: "quotesLoaded",
-        set: { amount: nominal, data },
-        destination,
-        now: loadedAt,
-      });
+      const set: QuoteSet = { amount: orderAmount(order), side: order.side, data };
+      const quoted = summarizeOffer(set, loadedAt).quote;
+      if (
+        destination === "compare" &&
+        quoted &&
+        referencePriceDiverged(order.referencePriceIdr, quoted.idrxPerToken)
+      ) {
+        setPriceChange({ set, quotedPerShare: quoted.idrxPerToken });
+        return;
+      }
+      dispatch({ type: "quotesLoaded", set, destination, now: loadedAt });
     } catch (error) {
       if (request.current !== controller || controller.signal.aborted || isQuoteAbort(error))
         return;
@@ -82,6 +105,7 @@ export function useBuyStock(symbol: SupportedSymbol) {
   function editAmount(next: string) {
     cancelRequest();
     setRequestError(null);
+    setPriceChange(null);
     form.setValue("amount", next);
     dispatch({ type: "editAmount" });
   }
@@ -92,17 +116,35 @@ export function useBuyStock(symbol: SupportedSymbol) {
   }
 
   function submitAmount(values: AmountForm) {
-    const nominal = parseAmount(values.amount);
+    const nominal = values.amount.trim();
     if (!nominal) {
       amountInputRef.current?.focus();
       return;
     }
-    void loadQuotes(nominal, "detail");
+    void loadQuotes({ side: "buy", amountIdrx: nominal, referencePriceIdr: null }, "detail");
+  }
+
+  function submitTrade(order: TradeOrder) {
+    void loadQuotes(order, "compare");
+  }
+
+  function acceptPrice() {
+    if (!priceChange) return;
+    const loadedAt = Date.now();
+    markNow(loadedAt);
+    dispatch({
+      type: "quotesLoaded",
+      set: priceChange.set,
+      destination: "compare",
+      now: loadedAt,
+    });
+    setPriceChange(null);
   }
 
   function backToDetail() {
     cancelRequest();
     setRequestError(null);
+    setPriceChange(null);
     dispatch({ type: "backToDetail" });
     window.requestAnimationFrame(() => amountInputRef.current?.focus());
   }
@@ -130,7 +172,21 @@ export function useBuyStock(symbol: SupportedSymbol) {
     if (step.name !== "review") return;
     const clickedAt = Date.now();
     if (!isCurrentQuote(step.review.quote, now)) {
-      void loadQuotes(step.review.set.amount, "detail");
+      const side = step.review.set.side;
+      void loadQuotes(
+        side === "sell"
+          ? {
+              side,
+              amountShares: step.review.set.amount,
+              referencePriceIdr: null,
+            }
+          : {
+              side: "buy",
+              amountIdrx: step.review.set.amount,
+              referencePriceIdr: null,
+            },
+        "detail",
+      );
       return;
     }
     markNow(clickedAt);
@@ -140,7 +196,12 @@ export function useBuyStock(symbol: SupportedSymbol) {
 
   function reloadQuotes(destination: QuoteDestination) {
     if (!activeSet) return;
-    void loadQuotes(activeSet.amount, destination);
+    void loadQuotes(
+      activeSet.side === "sell"
+        ? { side: "sell", amountShares: activeSet.amount, referencePriceIdr: null }
+        : { side: "buy", amountIdrx: activeSet.amount, referencePriceIdr: null },
+      destination,
+    );
   }
 
   return {
@@ -149,6 +210,7 @@ export function useBuyStock(symbol: SupportedSymbol) {
     presets,
     isRequesting,
     requestError,
+    priceChange,
     offerSummary: offer ? summarizeOffer(offer, now) : null,
     comparison,
     comparisonSummary: comparison ? summarizeOffer(comparison.set, now) : null,
@@ -156,6 +218,8 @@ export function useBuyStock(symbol: SupportedSymbol) {
     isReviewCurrent: review !== null && isCurrentQuote(review.quote, now),
     now,
     submitAmount,
+    submitTrade,
+    acceptPrice,
     choosePreset,
     openCompare,
     selectQuote,

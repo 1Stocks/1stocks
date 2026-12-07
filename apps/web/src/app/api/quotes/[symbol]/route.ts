@@ -1,6 +1,6 @@
 import "server-only";
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
-import { readIdrxAmount } from "@1stocks/core";
+import { readIdrxAmount, readShareAmount } from "@1stocks/core";
 
 import { stockQuoteService } from "@/server/stock-quotes";
 
@@ -17,13 +17,19 @@ export async function GET(
   const stock = findSupportedStock(symbol);
   if (!stock) return Response.json({ error: "unsupported-symbol" }, { status: 404, headers });
 
-  const amount = readIdrxAmount(new URL(request.url).searchParams.get("amountIdrx"));
-  if (!amount) {
+  const url = new URL(request.url);
+  const selling = url.searchParams.get("side") === "sell";
+  const shares = selling ? readShareAmount(url.searchParams.get("amountShares")) : null;
+  const amount = selling ? null : readIdrxAmount(url.searchParams.get("amountIdrx"));
+  if (selling ? !shares : !amount) {
     return Response.json({ code: "INVALID_AMOUNT" }, { status: 400, headers });
   }
 
   const service = stockQuoteService(stock.symbol);
   if (!service) return Response.json({ code: "QUOTE_NOT_CONFIGURED" }, { status: 503, headers });
 
-  return Response.json(await service.getStockQuotes(amount), { headers });
+  if (selling && shares) {
+    return Response.json(await service.getStockSellQuotes(shares), { headers });
+  }
+  return Response.json(await service.getStockQuotes(amount ?? ""), { headers });
 }

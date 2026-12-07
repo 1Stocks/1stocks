@@ -12,6 +12,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { useActiveLocale } from "@/i18n/use-locale";
 import type { QuoteProblem, Review } from "../../model/buy-types";
 import { issuerField, reviewRisk } from "../../model/issuer-copy";
+import { formatDecimalPoint } from "@/lib/formatters";
 import {
   formatIdr,
   formatMinimum,
@@ -22,6 +23,7 @@ import { FeeBreakdown } from "../fee-breakdown";
 import { RequestError } from "../request-error";
 
 export function OrderReview({
+  name,
   review,
   isCurrent,
   isRequesting,
@@ -30,6 +32,7 @@ export function OrderReview({
   onBack,
   onConfirm,
 }: {
+  name: string;
   review: Review;
   isCurrent: boolean;
   isRequesting: boolean;
@@ -55,14 +58,22 @@ export function OrderReview({
             ref={headingRef}
             className="text-2xl font-semibold tracking-tight outline-none"
           >
-            {t("reviewTitle")}
+            {t("reviewTitle", { name })}
           </h1>
         </CardTitle>
         <CardDescription>{t("reviewIntro")}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
         <DetailList>
-          <DetailRow label={t("rupiahAmount")} value={formatIdr(review.set.amount, locale)} mono />
+          <DetailRow
+            label={review.set.side === "sell" ? t("trade.sharesSoldLabel") : t("rupiahAmount")}
+            value={
+              review.set.side === "sell"
+                ? formatDecimalPoint(review.set.amount, locale)
+                : formatIdr(review.set.amount, locale)
+            }
+            mono
+          />
           <DetailRow label={t("token")} value={quote.token} />
           <DetailRow label={t("issuer")} value={tokenRegistry[quote.token].issuer} />
           <DetailRow label={t("instrument")} value={issuerField(quote.token, "instrument", t)} />

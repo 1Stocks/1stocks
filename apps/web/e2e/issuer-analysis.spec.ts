@@ -10,7 +10,6 @@ async function openSignedInComparison(page: Page) {
   await waitForFixture(page, "signed-in");
   await chooseHundredThousand(page);
   await viewEstimate(page);
-  await page.getByRole("button", { name: "Lihat perbandingan penerbit" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Bandingkan token Apple" }),
   ).toBeVisible();
@@ -45,7 +44,6 @@ test.describe("issuer analysis", () => {
     await page.goto(supportedStockPath);
     await chooseHundredThousand(page);
     await viewEstimate(page);
-    await page.getByRole("button", { name: "Lihat perbandingan penerbit" }).click();
 
     await expect(
       page.getByText(

@@ -1,7 +1,6 @@
 "use client";
 
 import type { RefObject } from "react";
-import type { SupportedSymbol } from "@1stocks/asset-catalog/supported-stocks";
 import { useTranslations } from "next-intl";
 import { BackLink } from "@/components/common/back-link";
 import { Button } from "@/components/ui/button";
@@ -17,6 +16,7 @@ import { useActiveLocale } from "@/i18n/use-locale";
 import type { OfferSummary, QuoteProblem, Step } from "../../model/buy-types";
 import { isCurrentQuote } from "../../model/quote-display";
 import { formatIdr } from "../../model/quote-format";
+import { formatDecimalPoint } from "@/lib/formatters";
 import { DecisionCallout } from "./components/decision-callout";
 import { IssuerAnalysis } from "./components/issuer-analysis-card";
 import { IssuerTermsTable } from "./components/issuer-terms-table";
@@ -26,6 +26,7 @@ import { RequestError } from "../request-error";
 
 export function CompareStep({
   symbol,
+  name,
   step,
   now,
   isRequesting,
@@ -37,7 +38,8 @@ export function CompareStep({
   onSelect,
   onReview,
 }: {
-  symbol: SupportedSymbol;
+  symbol: string;
+  name: string;
   step: Extract<Step, { name: "compare" }>;
   now: number;
   isRequesting: boolean;
@@ -65,7 +67,7 @@ export function CompareStep({
         ref={headingRef}
         className="text-2xl font-semibold tracking-tight outline-none"
       >
-        {t("compareTitle")}
+        {t("compareTitle", { name })}
       </h1>
       <p className="max-w-prose text-sm text-muted-foreground">{t("compareIntro")}</p>
       <Card>
@@ -73,7 +75,9 @@ export function CompareStep({
           <div>
             <CardDescription>{t("amount")}</CardDescription>
             <CardTitle className="font-mono tabular-nums">
-              {formatIdr(step.set.amount, locale)}
+              {step.set.side === "sell"
+                ? formatDecimalPoint(step.set.amount, locale)
+                : formatIdr(step.set.amount, locale)}
             </CardTitle>
           </div>
           <Button variant="secondary" type="button" disabled={isRequesting} onClick={onRefresh}>

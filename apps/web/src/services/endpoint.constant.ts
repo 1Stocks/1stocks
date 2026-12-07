@@ -5,6 +5,7 @@ const endpoint = {
   HOME: "/api/home",
   MARKETS: "/api/markets",
   NOTIFICATIONS: "/api/notifications",
+  STOCKS: "/api/stocks",
 } as const;
 
 export default endpoint;

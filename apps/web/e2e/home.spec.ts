@@ -8,11 +8,11 @@ test.describe("home", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Beranda" })).toBeVisible();
     await expect(page.getByText("Selamat datang")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Mulai dalam 2 langkah" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Deposit sekarang" })).toHaveAttribute(
+    await expect(page.getByRole("button", { name: "Deposit sekarang" })).toHaveAttribute(
       "href",
       "/deposit",
     );
-    await expect(page.getByRole("link", { name: "Lihat semua →" })).toHaveAttribute(
+    await expect(page.getByRole("button", { name: "Lihat semua →" })).toHaveAttribute(
       "href",
       "/markets",
     );
@@ -21,7 +21,7 @@ test.describe("home", () => {
     await expect(page.getByText("Belum ada notifikasi di kategori ini.")).toBeVisible();
 
     await page.getByRole("button", { name: "Aset" }).click();
-    await page.getByRole("link", { name: "Ringkasan aset" }).click();
+    await page.getByRole("menuitem", { name: /Ringkasan aset/ }).click();
     await expect(page).toHaveURL(/\/portfolio$/);
     await expect(page.getByRole("heading", { level: 1, name: "Portofolio" })).toBeVisible();
   });

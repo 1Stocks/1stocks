@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/empty";
 import { useActiveLocale } from "@/i18n/use-locale";
 import type { Review } from "../../model/buy-types";
+import { formatDecimalPoint } from "@/lib/formatters";
 import {
   formatIdr,
   formatMinimum,
@@ -27,10 +28,12 @@ import {
 import { FeeBreakdown } from "../fee-breakdown";
 
 export function PurchaseSuccess({
+  name,
   review,
   headingRef,
   onBack,
 }: {
+  name: string;
   review: Review;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onBack: () => void;
@@ -51,7 +54,9 @@ export function PurchaseSuccess({
               ref={headingRef}
               className="text-2xl font-semibold tracking-tight outline-none"
             >
-              {t("previewDone")}
+              {review.set.side === "sell"
+                ? t("trade.justSoldTitle", { name })
+                : t("trade.justBoughtTitle", { name })}
             </h1>
           </EmptyTitle>
           <EmptyDescription>{t("previewSummary")}</EmptyDescription>
@@ -59,8 +64,12 @@ export function PurchaseSuccess({
         <EmptyContent>
           <DetailList className="text-left">
             <DetailRow
-              label={t("rupiahAmount")}
-              value={formatIdr(review.set.amount, locale)}
+              label={review.set.side === "sell" ? t("trade.sharesSoldLabel") : t("rupiahAmount")}
+              value={
+                review.set.side === "sell"
+                  ? formatDecimalPoint(review.set.amount, locale)
+                  : formatIdr(review.set.amount, locale)
+              }
               mono
             />
             <DetailRow label={t("issuer")} value={tokenRegistry[quote.token].issuer} />

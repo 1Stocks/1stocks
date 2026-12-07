@@ -17,7 +17,11 @@ test.describe("markets", () => {
     await page.getByRole("button", { name: "Reset pencarian" }).click();
     await expect(page).toHaveURL(/\/markets$/);
 
-    await expect(page.getByText("Menampilkan seluruh saham · Semua data termuat")).toBeVisible();
+    const entries = page.locator("main a[href^='/stocks/']:visible");
+    await expect(entries.first()).toBeVisible();
+    const before = await entries.count();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect.poll(async () => entries.count()).toBeGreaterThan(before);
   });
 
   test("opens issuer details for a listed asset and a preview asset", async ({ page }) => {

@@ -54,7 +54,11 @@ export type OfferSummary = {
   quote?: QuotedToken;
 };
 
-export type QuoteSet = { amount: string; data: StockQuotesResponse };
+export type QuoteSet = {
+  amount: string;
+  side: "buy" | "sell";
+  data: StockQuotesResponse;
+};
 export type Review = { set: QuoteSet; quote: QuotedToken };
 
 export type Step =
