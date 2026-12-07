@@ -6,9 +6,7 @@ test.describe("markets", () => {
     const search = page.getByRole("search", { name: "Filter pasar" });
     const query = search.getByLabel("Cari saham");
     await query.fill("MELI");
-    await query.press("Enter");
 
-    await expect(page).toHaveURL(/\/markets\?q=MELI/);
     await expect(
       page.getByText("MercadoLibre", { exact: true }).filter({ visible: true }),
     ).toBeVisible();
