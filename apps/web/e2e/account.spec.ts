@@ -54,6 +54,34 @@ test.describe("account", () => {
     });
   }
 
+  test("keeps the wallet labels translated in Settings and the Account menu", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (
+        message.type() === "error" &&
+        /MISSING_MESSAGE|invalid dom property|svg.*error/i.test(message.text())
+      ) {
+        errors.push(message.text());
+      }
+    });
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    await setFixtureSession(page.context(), "external-solana");
+    await page.goto("/settings");
+    await waitForFixture(page, "external-solana");
+    const main = page.getByRole("main");
+    await expect(main.getByText("Wallet eksternal Solana", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "English" }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(main.getByText("External Solana wallet", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Account", exact: true }).click();
+    await expect(
+      page.getByRole("menu").getByText("External Solana wallet", { exact: true }),
+    ).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
   test("shows the fixture profile and returns to signed out locally", async ({ page }) => {
     await setFixtureSession(page.context(), "signed-in");
     await page.goto("/home");

@@ -129,6 +129,7 @@
     "backHome": "Back to home",
     "preparingWallet": "Preparing Solana wallet…",
     "walletUnavailable": "The Solana wallet could not be prepared.",
+    "publicAddress": "Solana public address",
     "embeddedSolanaAddress": "Privy embedded wallet (Solana)",
     "externalSolanaAddress": "External Solana wallet",
     "externalEvmAddress": "External EVM wallet",

@@ -129,6 +129,7 @@
     "backHome": "Ke halaman awal",
     "preparingWallet": "Menyiapkan dompet Solana…",
     "walletUnavailable": "Dompet Solana belum bisa disiapkan.",
+    "publicAddress": "Alamat publik Solana",
     "embeddedSolanaAddress": "Wallet bawaan Privy (Solana)",
     "externalSolanaAddress": "Wallet eksternal Solana",
     "externalEvmAddress": "Wallet eksternal EVM",
