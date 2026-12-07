@@ -24,7 +24,7 @@ import { intlTag } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 const AVATAR_CLASS =
-  "grid size-8 place-items-center rounded-full bg-linear-to-br from-avatar-from to-avatar-to text-sm font-medium text-primary-foreground";
+  "grid size-8 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,var(--avatar-from),var(--avatar-to))] text-sm font-medium text-primary-foreground";
 
 type MenuItem = {
   href: string;
@@ -263,7 +263,7 @@ export function AppHeader() {
   );
 
   return (
-    <header className="sticky top-0 z-40 flex h-[66px] w-full min-w-0 items-center gap-3 border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6">
+    <header className="sticky top-0 z-40 flex h-[66px] w-full min-w-0 items-center gap-6 border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6">
       <Link href="/home" aria-label={t("homeLink")} className="shrink-0">
         <Image src="/brand/logo-dark.svg" alt="" width={99} height={28} className="h-7 w-auto" />
       </Link>
@@ -305,10 +305,10 @@ export function AppHeader() {
 
       <MarketSearch
         id="pencarian-global"
-        className="ml-auto hidden max-w-[420px] min-w-0 flex-1 lg:block"
+        className="hidden w-full min-w-0 flex-1 lg:block"
       />
 
-      <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
+      <div className="flex shrink-0 items-center gap-2 lg:ml-0">
         <Button
           size="sm"
           className="bg-primary text-primary-foreground hover:bg-primary-hover"
