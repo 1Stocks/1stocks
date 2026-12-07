@@ -5,7 +5,8 @@ import { createContext, useContext } from "react";
 export type Wallet =
   | { status: "loading" }
   | { status: "unavailable"; retry: () => void }
-  | { status: "ready"; address: string };
+  | { status: "ready"; address: string; source: "embedded"; chain: "solana" }
+  | { status: "ready"; address: string; source: "external"; chain: "solana" | "ethereum" };
 
 export type WalletSession =
   | { status: "unconfigured" | "misconfigured" | "loading" | "unavailable" }
@@ -17,6 +18,7 @@ export type WalletSession =
       email?: string;
       google?: { name: string | null; email: string };
       wallet: Wallet;
+      embeddedWalletAddress?: string;
       logout: () => void;
       pending: boolean;
       failed: boolean;

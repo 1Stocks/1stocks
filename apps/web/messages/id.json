@@ -129,7 +129,9 @@
     "backHome": "Ke halaman awal",
     "preparingWallet": "Menyiapkan dompet Solana…",
     "walletUnavailable": "Dompet Solana belum bisa disiapkan.",
-    "publicAddress": "Alamat publik Solana",
+    "embeddedSolanaAddress": "Wallet bawaan Privy (Solana)",
+    "externalSolanaAddress": "Wallet eksternal Solana",
+    "externalEvmAddress": "Wallet eksternal EVM",
     "copyAddress": "Salin alamat",
     "addressCopied": "Alamat disalin.",
     "signingOut": "Keluar…",
@@ -481,6 +483,7 @@
     "empty": "Belum ada saldo AAPLx atau AAPLon di dompet ini.",
     "atomicUnits": "{amount} unit atomik",
     "signIn": "Masuk untuk melihat saldo AAPLx dan AAPLon dari dompet Solana.",
+    "solanaHoldingsOnly": "Pembacaan saldo saham saat ini tersedia untuk wallet Solana.",
     "walletNotReady": "Dompet perlu siap sebelum saldo mainnet dapat dibaca."
   },
   "history": {
@@ -540,7 +543,7 @@
     "previewQuestion": "Apakah pratinjau membeli token Apple?",
     "previewAnswer": "Pratinjau menampilkan estimasi jumlah token, biaya, dan ketentuan penerbit. Tahap ini tidak memindahkan dana atau token.",
     "walletQuestion": "Di mana saya bisa melihat alamat dompet?",
-    "walletAnswer": "Setelah masuk, alamat publik dompet Solana tersedia di menu Akun dan Pengaturan. Saldo SOL devnet hanya ditampilkan jika layanan pembacaan saldo terhubung.",
+    "walletAnswer": "Setelah masuk, alamat wallet tersedia di menu Akun dan Pengaturan. Saldo SOL devnet hanya tersedia untuk alamat Solana ketika layanan pembacaan saldo terhubung.",
     "fundingQuestion": "Apakah deposit, withdraw, dan jual sudah tersedia?",
     "fundingAnswer": "Ketiganya belum tersedia di demo ini. Kamu tetap bisa melihat estimasi pembelian Apple tanpa saldo rupiah.",
     "disclaimer": "Baca risiko dan disclaimer →"
@@ -552,6 +555,8 @@
     "mintMissing": "Mint token SPL demo belum dikonfigurasi.",
     "signInRequired": "Masuk melalui Privy diperlukan untuk menandatangani transfer devnet.",
     "retryWallet": "Coba siapkan dompet lagi",
+    "embeddedWalletRequired": "Transfer demo memerlukan wallet Solana bawaan Privy. Masuk dengan Google atau email pada akun demo yang memiliki wallet bawaan.",
+    "sender": "Pengirim demo (wallet bawaan Privy)",
     "invalidAddress": "Alamat dompet tidak valid.",
     "tokenLabel": "Token demo devnet",
     "mint": "Mint demo <code>{mint}</code>",

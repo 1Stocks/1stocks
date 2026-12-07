@@ -21,8 +21,12 @@ import {
   useSyncExternalStore,
 } from "react";
 import { brandColors } from "@/lib/brand-colors";
-import { type WalletSession, WalletSessionContext } from "./model/use-wallet-session";
-import { embeddedSolanaAddress, isPrivyAppIdValid } from "./model/session-policy";
+import { type Wallet, type WalletSession, WalletSessionContext } from "./model/use-wallet-session";
+import {
+  embeddedSolanaAddress,
+  externalLoginWallet,
+  isPrivyAppIdValid,
+} from "./model/session-policy";
 
 const appId = process.env.NEXT_PUBLIC_PRIVY_APP_ID || undefined;
 const clientId = process.env.NEXT_PUBLIC_PRIVY_CLIENT_ID || undefined;
@@ -168,17 +172,18 @@ function AuthenticatedSession({
   const [created, setCreated] = useState<{ attempt: number; address?: string }>();
   const started = useRef(-1);
   const linkedAddress = embeddedSolanaAddress(user.linkedAccounts);
+  const external = useMemo(() => externalLoginWallet(user.linkedAccounts), [user.linkedAccounts]);
   const timedOut = useReadinessTimeout(walletsReady || Boolean(linkedAddress));
 
   useEffect(() => {
-    if (!walletsReady || linkedAddress || started.current === attempt) return;
+    if (external || !walletsReady || linkedAddress || started.current === attempt) return;
     started.current = attempt;
     // Leave additional wallets disabled, including if another browser tab provisions one first.
     void createWallet({ createAdditional: false }).then(
       ({ wallet }) => setCreated({ attempt, address: wallet.address }),
       () => setCreated({ attempt }),
     );
-  }, [walletsReady, linkedAddress, attempt, createWallet]);
+  }, [external, walletsReady, linkedAddress, attempt, createWallet]);
 
   const endSession = useCallback(async () => {
     setLogoutAction("pending");
@@ -197,15 +202,12 @@ function AuthenticatedSession({
 
   const result = created?.attempt === attempt ? created : undefined;
   const address = linkedAddress ?? result?.address;
-  const wallet = useMemo(
-    () =>
-      address
-        ? { status: "ready" as const, address }
-        : result || timedOut
-          ? { status: "unavailable" as const, retry }
-          : { status: "loading" as const },
-    [address, result, timedOut, retry],
-  );
+  const wallet = useMemo<Wallet>(() => {
+    if (external) return { status: "ready", source: "external", ...external };
+    if (address) return { status: "ready", source: "embedded", chain: "solana", address };
+    if (result || timedOut) return { status: "unavailable", retry };
+    return { status: "loading" };
+  }, [external, address, result, timedOut, retry]);
   const session = useMemo<WalletSession>(
     () => ({
       status: "signed-in",
@@ -217,8 +219,18 @@ function AuthenticatedSession({
       pending: logoutAction === "pending",
       failed: logoutAction === "failed",
       wallet,
+      embeddedWalletAddress: address,
     }),
-    [user.id, user.email?.address, user.google, getAccessToken, endSession, logoutAction, wallet],
+    [
+      user.id,
+      user.email?.address,
+      user.google,
+      getAccessToken,
+      endSession,
+      logoutAction,
+      wallet,
+      address,
+    ],
   );
   return <WalletSessionContext.Provider value={session}>{children}</WalletSessionContext.Provider>;
 }

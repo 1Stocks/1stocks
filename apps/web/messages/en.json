@@ -129,7 +129,9 @@
     "backHome": "Back to home",
     "preparingWallet": "Preparing Solana wallet…",
     "walletUnavailable": "The Solana wallet could not be prepared.",
-    "publicAddress": "Solana public address",
+    "embeddedSolanaAddress": "Privy embedded wallet (Solana)",
+    "externalSolanaAddress": "External Solana wallet",
+    "externalEvmAddress": "External EVM wallet",
     "copyAddress": "Copy address",
     "addressCopied": "Address copied.",
     "signingOut": "Signing out…",
@@ -481,6 +483,7 @@
     "empty": "No AAPLx or AAPLon balance in this wallet.",
     "atomicUnits": "{amount} atomic units",
     "signIn": "Sign in to see AAPLx and AAPLon balances from your Solana wallet.",
+    "solanaHoldingsOnly": "Stock balances are currently available for Solana wallets.",
     "walletNotReady": "The wallet must be ready before the mainnet balance can be read."
   },
   "history": {
@@ -540,7 +543,7 @@
     "previewQuestion": "Does the preview buy an Apple token?",
     "previewAnswer": "The preview shows the estimated token amount, fees, and issuer terms. This step does not move funds or tokens.",
     "walletQuestion": "Where can I see the wallet address?",
-    "walletAnswer": "After you sign in, the Solana wallet's public address is in the Account menu and Settings. The devnet SOL balance is shown only when the balance service is connected.",
+    "walletAnswer": "After you sign in, your wallet address appears in the Account menu and Settings. Devnet SOL balance is available for Solana addresses when the balance service is connected.",
     "fundingQuestion": "Are deposit, withdraw, and sell available?",
     "fundingAnswer": "None of the three are available in this demo. You can still view an Apple purchase estimate without a rupiah balance.",
     "disclaimer": "Read the risks and disclaimer →"
@@ -552,6 +555,8 @@
     "mintMissing": "The SPL demo token mint is not configured.",
     "signInRequired": "Sign in with Privy to sign a devnet transfer.",
     "retryWallet": "Try preparing the wallet again",
+    "embeddedWalletRequired": "Demo transfers require a Privy embedded Solana wallet. Sign in with Google or email on a demo account that has an embedded wallet.",
+    "sender": "Demo sender (Privy embedded wallet)",
     "invalidAddress": "The wallet address is not valid.",
     "tokenLabel": "Devnet demo token",
     "mint": "Demo mint <code>{mint}</code>",

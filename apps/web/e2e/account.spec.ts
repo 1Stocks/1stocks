@@ -30,6 +30,30 @@ test.describe("account", () => {
     await expect(page).toHaveURL(/\/settings$/);
   });
 
+  for (const { fixture, label, address } of [
+    { fixture: "external-solana", label: "Wallet eksternal Solana", address: "1111…1111" },
+    { fixture: "external-evm", label: "Wallet eksternal EVM", address: "0x00…0001" },
+  ] as const) {
+    test(`keeps the existing ${fixture} address in settings after reload`, async ({ page }) => {
+      await setFixtureSession(page.context(), fixture);
+      await page.goto("/settings");
+      await waitForFixture(page, fixture);
+      const main = page.getByRole("main");
+      await expect(main.getByText(label, { exact: true })).toBeVisible();
+      await expect(main.getByText(address, { exact: true })).toBeVisible();
+      await expect(main.getByText("Wallet bawaan Privy (Solana)", { exact: true })).toHaveCount(0);
+      await page.reload();
+      await expect(main.getByText(address, { exact: true })).toBeVisible();
+      await page.goto("/demo-devnet");
+      await expect(
+        page.getByText(/Transfer demo memerlukan wallet Solana bawaan Privy/),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Tandatangani dan kirim token demo" }),
+      ).toHaveCount(0);
+    });
+  }
+
   test("shows the fixture profile and returns to signed out locally", async ({ page }) => {
     await setFixtureSession(page.context(), "signed-in");
     await page.goto("/home");

@@ -84,6 +84,7 @@ export function OfficialHoldings({ symbol }: { symbol: string }) {
   }
   if (session.status === "signed-in") {
     if (session.wallet.status === "ready") {
+      if (session.wallet.chain !== "solana") return <p>{t("solanaHoldingsOnly")}</p>;
       return (
         <Holdings key={session.wallet.address} address={session.wallet.address} symbol={symbol} />
       );

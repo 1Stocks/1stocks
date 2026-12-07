@@ -5,7 +5,12 @@ import {
   WalletSessionContext,
   type WalletSession,
 } from "@/features/account/model/use-wallet-session";
-import { e2eFixtureToken, e2eFixtureWallet, type E2eFixture } from "./fixture-cookie";
+import {
+  e2eFixtureEvmWallet,
+  e2eFixtureToken,
+  e2eFixtureWallet,
+  type E2eFixture,
+} from "./fixture-cookie";
 
 export function E2eFixtureSession({
   initial,
@@ -27,12 +32,32 @@ export function E2eFixtureSession({
           login: () => setFailed(true),
         };
       case "signed-in":
+      case "external-solana":
+      case "external-evm":
         return {
           status: "signed-in",
           userId: "did:privy:e2e-fixture",
           getAccessToken: async () => e2eFixtureToken,
-          google: { name: "Fixture Account", email: "fixture@example.com" },
-          wallet: { status: "ready", address: e2eFixtureWallet },
+          google:
+            status === "signed-in"
+              ? { name: "Fixture Account", email: "fixture@example.com" }
+              : undefined,
+          wallet:
+            status === "signed-in"
+              ? { status: "ready", address: e2eFixtureWallet, source: "embedded", chain: "solana" }
+              : status === "external-evm"
+                ? {
+                    status: "ready",
+                    address: e2eFixtureEvmWallet,
+                    source: "external",
+                    chain: "ethereum",
+                  }
+                : {
+                    status: "ready",
+                    address: e2eFixtureWallet,
+                    source: "external",
+                    chain: "solana",
+                  },
           logout: () => {
             setFailed(false);
             setStatus("signed-out");
@@ -47,7 +72,7 @@ export function E2eFixtureSession({
     }
   }, [failed, status]);
 
-  const label = status === "signed-in" ? "Fixture session ready" : "Fixture signed out";
+  const label = status === "signed-out" ? "Fixture signed out" : "Fixture session ready";
 
   return (
     <WalletSessionContext.Provider value={session}>

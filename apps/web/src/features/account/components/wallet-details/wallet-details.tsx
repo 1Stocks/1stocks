@@ -46,18 +46,24 @@ export function WalletDetails({
           </Button>
         </>
       );
-    case "ready":
+    case "ready": {
+      const label =
+        wallet.source === "embedded"
+          ? t("embeddedSolanaAddress")
+          : wallet.chain === "solana"
+            ? t("externalSolanaAddress")
+            : t("externalEvmAddress");
       return (
         <>
           <DetailList>
-            <DetailRow
-              label={t("publicAddress")}
-              value={<WalletAddress address={wallet.address} />}
-            />
+            <DetailRow label={label} value={<WalletAddress address={wallet.address} />} />
           </DetailList>
-          {showBalance ? <WalletBalance address={wallet.address} /> : null}
+          {showBalance && wallet.chain === "solana" ? (
+            <WalletBalance address={wallet.address} />
+          ) : null}
         </>
       );
+    }
     default: {
       const unreachable: never = wallet;
       return unreachable;

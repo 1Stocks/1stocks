@@ -314,16 +314,21 @@ export function DevnetDemo({ mint, tokens }: { mint: Address | null; tokens: Dem
     }
   }
 
-  if (!isAddress(session.wallet.address)) {
+  const sender =
+    session.wallet.source === "embedded" ? session.wallet.address : session.embeddedWalletAddress;
+  if (!sender) {
+    return <StatusAlert variant="info">{t("embeddedWalletRequired")}</StatusAlert>;
+  }
+  if (!isAddress(sender)) {
     return <StatusAlert variant="destructive">{t("invalidAddress")}</StatusAlert>;
   }
 
   return (
-    <DevnetTransfer
-      key={session.wallet.address}
-      mint={fallbackMint}
-      tokens={tokens}
-      from={session.wallet.address}
-    />
+    <>
+      <DetailList>
+        <DetailRow label={t("sender")} value={<WalletAddress address={sender} />} />
+      </DetailList>
+      <DevnetTransfer key={sender} mint={fallbackMint} tokens={tokens} from={sender} />
+    </>
   );
 }
