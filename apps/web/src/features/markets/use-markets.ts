@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { getMarkets } from "@/services/markets.service";
 import type {
   MarketCategory,
@@ -11,36 +11,38 @@ import type {
   MarketSortField,
 } from "@/types/markets.types";
 
-export function useMarkets({
-  initialQuery = "",
-  initialPage = 1,
-}: {
-  initialQuery?: string;
-  initialPage?: number;
-}) {
+const PAGE_SIZE = 8;
+
+export function useMarkets({ initialQuery = "" }: { initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState<MarketCategory>("all");
   const [exchange, setExchange] = useState<MarketExchange>("all");
   const [sort, setSort] = useState<MarketSortField>("marketCap");
   const [dir, setDir] = useState<MarketSortDir>("desc");
-  const [page, setPage] = useState(initialPage);
-  const pageSize = 8;
   const router = useRouter();
 
-  const result = useQuery({
-    queryKey: ["markets", query, category, exchange, sort, dir, page, pageSize],
-    queryFn: ({ signal }) =>
+  const result = useInfiniteQuery({
+    queryKey: ["markets", query, category, exchange, sort, dir, PAGE_SIZE],
+    initialPageParam: 1,
+    queryFn: ({ pageParam, signal }) =>
       getMarkets({
         q: query,
         category,
         exchange,
         sort,
         dir,
-        page,
-        pageSize,
+        page: pageParam,
+        pageSize: PAGE_SIZE,
         signal,
       }),
+    getNextPageParam: (lastPage) =>
+      lastPage.page * lastPage.pageSize < lastPage.total ? lastPage.page + 1 : undefined,
   });
+
+  const pages = result.data?.pages;
+  const items = pages?.flatMap((page) => page.items) ?? [];
+  const total = pages?.[0]?.total ?? 0;
+  const countsByCategory = pages?.[0]?.countsByCategory;
 
   function toggleSort(field: MarketSortField) {
     if (sort === field) {
@@ -49,41 +51,29 @@ export function useMarkets({
       setSort(field);
       setDir(field === "name" ? "asc" : "desc");
     }
-    setPage(1);
-  }
-
-  function selectCategory(next: MarketCategory) {
-    setCategory(next);
-    setPage(1);
-  }
-
-  function selectExchange(next: MarketExchange) {
-    setExchange(next);
-    setPage(1);
   }
 
   function resetFilters() {
     setQuery("");
     setCategory("all");
     setExchange("all");
-    setPage(1);
     router.push("/markets");
   }
 
   return {
     ...result,
+    items,
+    total,
+    countsByCategory,
     query,
     setQuery,
     category,
-    selectCategory,
+    selectCategory: setCategory,
     exchange,
-    selectExchange,
+    selectExchange: setExchange,
     sort,
     dir,
     toggleSort,
-    page,
-    setPage,
-    pageSize,
     resetFilters,
   };
 }
