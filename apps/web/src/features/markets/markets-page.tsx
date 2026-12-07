@@ -1,30 +1,26 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MarketFilters } from "./components/market-filters";
-import { MarketSearch } from "./components/market-search";
 import { MarketTable } from "./components/market-table";
 import { useMarkets } from "./use-markets";
 
-export function MarketsPage({
-  initialQuery = "",
-  initialPage = 1,
-}: {
-  initialQuery?: string;
-  initialPage?: number;
-}) {
+export function MarketsPage({ initialQuery = "" }: { initialQuery?: string }) {
   const t = useTranslations("markets");
   const common = useTranslations("common");
   const {
-    data,
+    items,
+    total,
+    countsByCategory,
     isLoading,
     isError,
     refetch,
-    query,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
     category,
     selectCategory,
     exchange,
@@ -32,14 +28,10 @@ export function MarketsPage({
     sort,
     dir,
     toggleSort,
-    page,
-    setPage,
-    setQuery,
-    pageSize,
     resetFilters,
-  } = useMarkets({ initialQuery, initialPage });
+  } = useMarkets({ initialQuery });
 
-  const counts = data?.countsByCategory ?? {
+  const counts = countsByCategory ?? {
     all: 0,
     tech: 0,
     communication: 0,
@@ -49,23 +41,6 @@ export function MarketsPage({
 
   return (
     <div className="grid gap-4.5">
-      <PageHeader
-        className="[&>div:last-child]:w-full sm:[&>div:last-child]:w-75"
-        title={t("title")}
-        description={t("intro")}
-        actions={
-          <MarketSearch
-            id="pencarian-pasar"
-            query={query}
-            className="w-full"
-            onValueChange={(value) => {
-              setQuery(value);
-              setPage(1);
-            }}
-          />
-        }
-      />
-
       <MarketFilters
         category={category}
         onCategoryChange={selectCategory}
@@ -83,7 +58,7 @@ export function MarketsPage({
               ))}
             </CardContent>
           </Card>
-        ) : isError || !data ? (
+        ) : isError ? (
           <Card className="border border-border bg-card/90">
             <CardContent className="flex flex-col items-start gap-3 py-8">
               <p className="text-sm text-muted-foreground">{t("loadError")}</p>
@@ -94,15 +69,15 @@ export function MarketsPage({
           </Card>
         ) : (
           <MarketTable
-            items={data.items}
-            total={data.total}
-            page={page}
-            pageSize={pageSize}
-            query={query}
+            items={items}
+            total={total}
+            category={category}
             sort={sort}
             dir={dir}
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+            onLoadMore={() => void fetchNextPage()}
             onSort={toggleSort}
-            onPageChange={setPage}
             onResetFilters={resetFilters}
           />
         )}

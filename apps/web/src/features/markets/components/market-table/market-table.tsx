@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { SparklineSvg } from "@/components/common/sparkline-svg";
 import { StockLogo } from "@/components/common/stock-logo";
@@ -34,22 +36,30 @@ import {
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatNumber, formatRupiah } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import type { MarketSortDir, MarketSortField, MarketStockItem } from "@/types/markets.types";
+import type {
+  MarketCategory,
+  MarketSortDir,
+  MarketSortField,
+  MarketStockItem,
+} from "@/types/markets.types";
 
 function SortHeaderButton({
   label,
   field,
   activeField,
+  dir,
   align = "left",
   onSort,
 }: {
   label: string;
   field: MarketSortField;
-  activeField: MarketSortField;
+  activeField: MarketSortField | null;
+  dir: MarketSortDir;
   align?: "left" | "right";
   onSort: (field: MarketSortField) => void;
 }) {
   const active = activeField === field;
+  const Icon = !active ? ArrowUpDown : dir === "desc" ? ArrowDown : ArrowUp;
   return (
     <Button
       type="button"
@@ -57,13 +67,13 @@ function SortHeaderButton({
       size="sm"
       onClick={() => onSort(field)}
       className={cn(
-        "h-auto gap-1 px-0 text-xs font-medium tracking-wider uppercase hover:bg-transparent hover:text-foreground",
+        "h-auto gap-1 px-0 text-xs font-medium tracking-wider uppercase hover:bg-transparent",
         align === "right" && "ml-auto",
-        active ? "text-foreground" : "text-muted-foreground",
+        active ? "text-primary hover:text-primary" : "text-muted-foreground hover:text-foreground",
       )}
     >
       <span>{label}</span>
-      <ArrowUpDown className="size-3 opacity-60" />
+      <Icon className={cn("size-3", !active && "opacity-60")} />
     </Button>
   );
 }
@@ -71,80 +81,99 @@ function SortHeaderButton({
 export function MarketTable({
   items,
   total,
-  page,
-  pageSize,
-  query,
+  category,
   sort,
+  dir,
+  hasNextPage,
+  isFetchingNextPage,
+  onLoadMore,
   onSort,
-  onPageChange,
   onResetFilters,
 }: {
   items: MarketStockItem[];
   total: number;
-  page: number;
-  pageSize: number;
-  query: string;
-  sort: MarketSortField;
+  category: MarketCategory;
+  sort: MarketSortField | null;
   dir: MarketSortDir;
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
+  onLoadMore: () => void;
   onSort: (field: MarketSortField) => void;
-  onPageChange: (page: number) => void;
   onResetFilters: () => void;
 }) {
   const t = useTranslations("markets");
   const locale = useActiveLocale();
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
 
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const startItem = total === 0 ? 0 : (page - 1) * pageSize + 1;
-  const endItem = Math.min(total, page * pageSize);
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || !hasNextPage || isFetchingNextPage) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          onLoadMore();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, onLoadMore]);
 
   return (
-    <Card className="border border-border bg-card/90">
-      <CardContent className="pt-2">
+    <Card className="overflow-hidden border border-border bg-card/90 py-0">
+      <CardContent className="p-0">
         {items.length > 0 ? (
           <>
             <div className="hidden md:block">
-              <Table>
-                <TableHeader>
+              <Table className="table-fixed">
+                <TableHeader className="bg-white/[0.02]">
                   <TableRow className="border-border/70 hover:bg-transparent">
-                    <TableHead>
+                    <TableHead className="w-[28%] pl-6">
                       <SortHeaderButton
                         label={t("stock")}
                         field="name"
                         activeField={sort}
+                        dir={dir}
                         onSort={onSort}
                       />
                     </TableHead>
-                    <TableHead className="text-right">
+                    <TableHead className="w-[15%] text-right">
                       <SortHeaderButton
                         label={t("price")}
                         field="price"
                         activeField={sort}
+                        dir={dir}
                         align="right"
                         onSort={onSort}
                       />
                     </TableHead>
-                    <TableHead className="text-right">
+                    <TableHead className="w-[11%] text-right">
                       <SortHeaderButton
                         label={t("change")}
                         field="change"
                         activeField={sort}
+                        dir={dir}
                         align="right"
                         onSort={onSort}
                       />
                     </TableHead>
-                    <TableHead className="text-right">
+                    <TableHead className="w-[14%] text-right">
                       <SortHeaderButton
                         label={t("marketCap")}
                         field="marketCap"
                         activeField={sort}
+                        dir={dir}
                         align="right"
                         onSort={onSort}
                       />
                     </TableHead>
-                    <TableHead className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                    <TableHead className="w-[14%] text-xs font-medium tracking-wider text-muted-foreground uppercase">
                       {t("sevenDays")}
                     </TableHead>
-                    <TableHead className="text-right text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                    <TableHead className="w-[18%] pr-6 text-right text-xs font-medium tracking-wider text-muted-foreground uppercase">
                       {t("actions")}
                     </TableHead>
                   </TableRow>
@@ -154,14 +183,16 @@ export function MarketTable({
                     const isPositive = (stock.change24hPct ?? 0) >= 0;
                     return (
                       <TableRow key={stock.id} className="border-border/60">
-                        <TableCell>
+                        <TableCell className="py-3.5 pl-6">
                           <Link
                             href={stock.href}
-                            className="inline-flex min-h-10 items-center gap-3 hover:text-primary"
+                            className="flex min-h-10 min-w-0 items-center gap-3 hover:text-primary"
                           >
-                            <StockLogo symbol={stock.ticker} className="size-9" />
-                            <div className="grid">
-                              <span className="font-medium text-foreground">{stock.name}</span>
+                            <StockLogo symbol={stock.ticker} className="size-9 shrink-0" />
+                            <div className="grid min-w-0">
+                              <span className="truncate font-medium text-foreground">
+                                {stock.name}
+                              </span>
                               <span className="text-xs text-muted-foreground">
                                 {stock.ticker} · {stock.exchange}
                               </span>
@@ -212,7 +243,7 @@ export function MarketTable({
                             />
                           ) : null}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="pr-6 text-right">
                           {stock.available ? (
                             <div className="inline-flex items-center justify-end gap-2">
                               <Button
@@ -249,7 +280,7 @@ export function MarketTable({
               </Table>
             </div>
 
-            <ItemGroup className="gap-2.5 md:hidden">
+            <ItemGroup className="gap-2.5 p-4 md:hidden">
               {items.map((stock) => (
                 <Item
                   key={stock.id}
@@ -275,65 +306,54 @@ export function MarketTable({
               ))}
             </ItemGroup>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4 text-xs text-muted-foreground">
-              <span>{t("showingRange", { start: startItem, end: endItem, total })}</span>
-              {totalPages > 1 ? (
-                <div className="flex items-center gap-1.5">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    className="size-8"
-                    disabled={page <= 1}
-                    onClick={() => onPageChange(page - 1)}
-                    aria-label={t("previous")}
-                  >
-                    <ChevronLeft className="size-4" />
-                  </Button>
-                  {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((p) => (
-                    <Button
-                      key={p}
-                      type="button"
-                      variant={p === page ? "outline" : "ghost"}
-                      size="sm"
-                      className={cn(
-                        "size-8 p-0 tabular-nums",
-                        p === page && "border-primary text-foreground",
-                      )}
-                      aria-current={p === page ? "page" : undefined}
-                      onClick={() => onPageChange(p)}
-                    >
-                      {p}
-                    </Button>
-                  ))}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    className="size-8"
-                    disabled={page >= totalPages}
-                    onClick={() => onPageChange(page + 1)}
-                    aria-label={t("next")}
-                  >
-                    <ChevronRight className="size-4" />
-                  </Button>
-                </div>
-              ) : null}
+            <div
+              ref={sentinelRef}
+              className="flex items-center justify-center gap-2 border-t border-border/60 py-5 text-xs text-muted-foreground"
+            >
+              {hasNextPage || isFetchingNextPage ? (
+                <>
+                  <Image
+                    src="/app-ui/mascot-loading.png"
+                    alt=""
+                    aria-hidden="true"
+                    width={24}
+                    height={24}
+                    className="size-6 object-contain"
+                  />
+                  <span>{t("loadingMore")}</span>
+                </>
+              ) : category !== "all" ? (
+                <span>
+                  {t("categoryLoaded", {
+                    shown: items.length,
+                    total,
+                    category: t(`categories.${category}`),
+                  })}
+                </span>
+              ) : (
+                <span>{t("allLoaded")}</span>
+              )}
             </div>
           </>
         ) : (
-          <Empty className="my-4 border border-border/70">
+          <Empty className="my-10 border-0">
             <EmptyHeader>
+              <Image
+                src="/app-ui/mascot-empty.png"
+                alt=""
+                aria-hidden="true"
+                width={80}
+                height={80}
+                className="mb-2 size-20 rounded-xl object-cover"
+              />
               <EmptyTitle>
-                <h2 className="wrap-anywhere">
-                  {query ? t("noResults", { query }) : t("noFilteredResults")}
-                </h2>
+                <h2 className="text-base font-semibold text-foreground">{t("emptyTitle")}</h2>
               </EmptyTitle>
-              <EmptyDescription>{t("tryApple")}</EmptyDescription>
+              <EmptyDescription className="max-w-md">{t("emptyDescription")}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <Button type="button" variant="link" onClick={onResetFilters}>
-                {t("showAll")}
+              <Button type="button" variant="secondary" onClick={onResetFilters}>
+                {t("resetSearch")}
               </Button>
             </EmptyContent>
           </Empty>
