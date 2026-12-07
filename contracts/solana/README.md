@@ -4,7 +4,7 @@ Workspace ini berisi tooling operator SPL Token klasik. Build Next.js tidak menj
 
 Prasyarat lokal: Node versi repo, npm ci, Solana CLI, dan spl-token CLI. Simpan keypair baru khusus devnet di luar checkout. Deployer membayar biaya, mint authority menandatangani mint, dan dompet Privy penerima/pengirim tetap memegang otoritas akun masing-masing. Jangan gunakan keypair mainnet.
 
-Konfigurasi nama token dan desimal ada di `config/demo-tokens.json`. Token tersedia untuk Apple, Tesla, dan NVIDIA. Token demo tidak memberi hak ekuitas, hak penebusan, atau nilai finansial. Metadata demo disimpan secara lokal dan tidak mengatasnamakan penerbit resmi.
+Konfigurasi nama token dan desimal ada di `config/demo-tokens.json`. Konfigurasi mencakup token pendanaan IDRX dan USDC, dua representasi uji Apple, serta token demo generik Apple, Tesla, dan NVIDIA. Token demo tidak memberi hak ekuitas, hak penebusan, atau nilai finansial. Metadata demo disimpan secara lokal dan tidak mengatasnamakan penerbit resmi.
 
 Dari root, jalankan operator dengan `node --import tsx contracts/solana/scripts/token.ts <operasi> <simbol> [alamat] [jumlah]`.
 
