@@ -83,7 +83,12 @@ export function DateRangePicker({
           </p>
         ) : null}
         <div className="grid grid-cols-2 gap-3">
-          <Button type="button" variant="secondary" className="h-11 rounded-[10px]" onClick={() => onOpenChange(false)}>
+          <Button
+            type="button"
+            variant="secondary"
+            className="h-11 rounded-[10px]"
+            onClick={() => onOpenChange(false)}
+          >
             {cancelLabel}
           </Button>
           <Button

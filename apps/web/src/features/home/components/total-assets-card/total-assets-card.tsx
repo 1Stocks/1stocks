@@ -18,7 +18,12 @@ import type { DateRangePreset, HomeDashboardData } from "@/types/home.types";
 import { AssetAreaChart } from "./components/asset-area-chart";
 import { DateRangePicker } from "@/components/common/date-range-picker";
 
-const PRESET_OPTIONS: readonly Exclude<DateRangePreset, "custom" | "90d">[] = ["24h", "7d", "30d", "1y"];
+const PRESET_OPTIONS: readonly Exclude<DateRangePreset, "custom" | "90d">[] = [
+  "24h",
+  "7d",
+  "30d",
+  "1y",
+];
 
 export function TotalAssetsCard({
   data,
@@ -48,9 +53,12 @@ export function TotalAssetsCard({
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-  const menuLabel = range === "custom" ? t("dateRange.customOption") : t(`dateRange.presets.${range}`);
+  const menuLabel =
+    range === "custom" ? t("dateRange.customOption") : t(`dateRange.presets.${range}`);
   const rangeLabel =
-    range === "custom" ? formatCustomRange(customFrom, customTo, locale) : t(`dateRange.presets.${range}`);
+    range === "custom"
+      ? formatCustomRange(customFrom, customTo, locale)
+      : t(`dateRange.presets.${range}`);
   const shares = formatNumber(data.sharesHeld, locale, {
     minimumFractionDigits: 4,
     maximumFractionDigits: 4,
@@ -90,7 +98,9 @@ export function TotalAssetsCard({
 
         {cashOnly ? null : (
           <div className="flex flex-wrap items-center gap-2">
-            <p className={cn("text-sm tabular-nums", isProfit ? "text-success" : "text-destructive")}>
+            <p
+              className={cn("text-sm tabular-nums", isProfit ? "text-success" : "text-destructive")}
+            >
               {sign}
               {pnl} ({sign}
               {pct}%)
@@ -146,8 +156,16 @@ export function TotalAssetsCard({
           data={
             cashOnly
               ? [
-                  { time: "2026-01-01T00:00:00.000Z", valueIdr: data.rupiahBalanceIdr, valueUsd: 0 },
-                  { time: "2026-01-02T00:00:00.000Z", valueIdr: data.rupiahBalanceIdr, valueUsd: 0 },
+                  {
+                    time: "2026-01-01T00:00:00.000Z",
+                    valueIdr: data.rupiahBalanceIdr,
+                    valueUsd: 0,
+                  },
+                  {
+                    time: "2026-01-02T00:00:00.000Z",
+                    valueIdr: data.rupiahBalanceIdr,
+                    valueUsd: 0,
+                  },
                 ]
               : data.history
           }
