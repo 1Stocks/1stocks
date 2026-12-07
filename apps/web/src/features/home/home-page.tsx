@@ -69,10 +69,7 @@ function Onboarding() {
         <span className="mt-5 h-px w-10 bg-white/15" aria-hidden />
         <Step n="2" title={t("stepBuyTitle")} hint={t("stepBuyHint")} icon="+" />
       </div>
-      <Button
-        nativeButton={false}
-        render={<Link href="/deposit" />}
-      >
+      <Button nativeButton={false} render={<Link href="/deposit" />}>
         {t("depositNow")}
       </Button>
     </section>
