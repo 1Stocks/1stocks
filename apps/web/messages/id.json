@@ -140,7 +140,6 @@
     "title": "Notifikasi",
     "header": "Notifikasi",
     "markAllRead": "Tandai semua dibaca",
-    "markSelectedRead": "Tandai {count} dibaca",
     "empty": "Belum ada notifikasi di kategori ini.",
     "viewAll": "Lihat semua ({count})",
     "tabs": {
