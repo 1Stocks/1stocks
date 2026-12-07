@@ -296,17 +296,18 @@
       "to": "To",
       "cancel": "Cancel",
       "apply": "Apply",
-      "customOption": "Custom range…",
+      "customOption": "Custom",
+      "change": "Change",
       "presets": {
         "24h": "24 hours",
-        "7d": "7 days",
+        "7d": "1 week",
         "30d": "1 month",
         "90d": "90 days",
-        "1y": "1 year"
+        "1y": "All"
       },
       "errors": {
         "missingDates": "Please select both start and end dates.",
-        "endBeforeStart": "End date must be on or after the start date.",
+        "endBeforeStart": "The start date must be before the end date.",
         "futureDate": "End date cannot be in the future."
       }
     }
