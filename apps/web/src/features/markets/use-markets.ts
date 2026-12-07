@@ -17,7 +17,7 @@ export function useMarkets({ initialQuery = "" }: { initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState<MarketCategory>("all");
   const [exchange, setExchange] = useState<MarketExchange>("all");
-  const [sort, setSort] = useState<MarketSortField>("marketCap");
+  const [sort, setSort] = useState<MarketSortField | null>(null);
   const [dir, setDir] = useState<MarketSortDir>("desc");
   const router = useRouter();
 
@@ -29,8 +29,8 @@ export function useMarkets({ initialQuery = "" }: { initialQuery?: string }) {
         q: query,
         category,
         exchange,
-        sort,
-        dir,
+        sort: sort ?? "marketCap",
+        dir: sort ? dir : "desc",
         page: pageParam,
         pageSize: PAGE_SIZE,
         signal,
@@ -45,12 +45,17 @@ export function useMarkets({ initialQuery = "" }: { initialQuery?: string }) {
   const countsByCategory = pages?.[0]?.countsByCategory;
 
   function toggleSort(field: MarketSortField) {
-    if (sort === field) {
-      setDir((prev) => (prev === "asc" ? "desc" : "asc"));
-    } else {
+    if (sort !== field) {
       setSort(field);
-      setDir(field === "name" ? "asc" : "desc");
+      setDir("desc");
+      return;
     }
+    if (dir === "desc") {
+      setDir("asc");
+      return;
+    }
+    setSort(null);
+    setDir("desc");
   }
 
   function resetFilters() {

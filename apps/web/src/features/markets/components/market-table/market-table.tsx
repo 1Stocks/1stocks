@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { SparklineSvg } from "@/components/common/sparkline-svg";
 import { StockLogo } from "@/components/common/stock-logo";
@@ -47,16 +47,19 @@ function SortHeaderButton({
   label,
   field,
   activeField,
+  dir,
   align = "left",
   onSort,
 }: {
   label: string;
   field: MarketSortField;
-  activeField: MarketSortField;
+  activeField: MarketSortField | null;
+  dir: MarketSortDir;
   align?: "left" | "right";
   onSort: (field: MarketSortField) => void;
 }) {
   const active = activeField === field;
+  const Icon = !active ? ArrowUpDown : dir === "desc" ? ArrowDown : ArrowUp;
   return (
     <Button
       type="button"
@@ -64,13 +67,13 @@ function SortHeaderButton({
       size="sm"
       onClick={() => onSort(field)}
       className={cn(
-        "h-auto gap-1 px-0 text-xs font-medium tracking-wider uppercase hover:bg-transparent hover:text-foreground",
+        "h-auto gap-1 px-0 text-xs font-medium tracking-wider uppercase hover:bg-transparent",
         align === "right" && "ml-auto",
-        active ? "text-foreground" : "text-muted-foreground",
+        active ? "text-primary hover:text-primary" : "text-muted-foreground hover:text-foreground",
       )}
     >
       <span>{label}</span>
-      <ArrowUpDown className="size-3 opacity-60" />
+      <Icon className={cn("size-3", !active && "opacity-60")} />
     </Button>
   );
 }
@@ -80,6 +83,7 @@ export function MarketTable({
   total,
   category,
   sort,
+  dir,
   hasNextPage,
   isFetchingNextPage,
   onLoadMore,
@@ -89,7 +93,7 @@ export function MarketTable({
   items: MarketStockItem[];
   total: number;
   category: MarketCategory;
-  sort: MarketSortField;
+  sort: MarketSortField | null;
   dir: MarketSortDir;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
@@ -124,48 +128,52 @@ export function MarketTable({
         {items.length > 0 ? (
           <>
             <div className="hidden md:block">
-              <Table>
+              <Table className="table-fixed">
                 <TableHeader className="bg-white/[0.02]">
                   <TableRow className="border-border/70 hover:bg-transparent">
-                    <TableHead className="pl-6">
+                    <TableHead className="w-[28%] pl-6">
                       <SortHeaderButton
                         label={t("stock")}
                         field="name"
                         activeField={sort}
+                        dir={dir}
                         onSort={onSort}
                       />
                     </TableHead>
-                    <TableHead className="text-right">
+                    <TableHead className="w-[15%] text-right">
                       <SortHeaderButton
                         label={t("price")}
                         field="price"
                         activeField={sort}
+                        dir={dir}
                         align="right"
                         onSort={onSort}
                       />
                     </TableHead>
-                    <TableHead className="text-right">
+                    <TableHead className="w-[11%] text-right">
                       <SortHeaderButton
                         label={t("change")}
                         field="change"
                         activeField={sort}
+                        dir={dir}
                         align="right"
                         onSort={onSort}
                       />
                     </TableHead>
-                    <TableHead className="text-right">
+                    <TableHead className="w-[14%] text-right">
                       <SortHeaderButton
                         label={t("marketCap")}
                         field="marketCap"
                         activeField={sort}
+                        dir={dir}
                         align="right"
                         onSort={onSort}
                       />
                     </TableHead>
-                    <TableHead className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                    <TableHead className="w-[14%] text-xs font-medium tracking-wider text-muted-foreground uppercase">
                       {t("sevenDays")}
                     </TableHead>
-                    <TableHead className="pr-6 text-right text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                    <TableHead className="w-[18%] pr-6 text-right text-xs font-medium tracking-wider text-muted-foreground uppercase">
                       {t("actions")}
                     </TableHead>
                   </TableRow>
@@ -178,11 +186,13 @@ export function MarketTable({
                         <TableCell className="py-3.5 pl-6">
                           <Link
                             href={stock.href}
-                            className="inline-flex min-h-10 items-center gap-3 hover:text-primary"
+                            className="flex min-h-10 min-w-0 items-center gap-3 hover:text-primary"
                           >
-                            <StockLogo symbol={stock.ticker} className="size-9" />
-                            <div className="grid">
-                              <span className="font-medium text-foreground">{stock.name}</span>
+                            <StockLogo symbol={stock.ticker} className="size-9 shrink-0" />
+                            <div className="grid min-w-0">
+                              <span className="truncate font-medium text-foreground">
+                                {stock.name}
+                              </span>
                               <span className="text-xs text-muted-foreground">
                                 {stock.ticker} · {stock.exchange}
                               </span>
