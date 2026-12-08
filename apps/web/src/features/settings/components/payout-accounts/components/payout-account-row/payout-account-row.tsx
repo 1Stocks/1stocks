@@ -47,7 +47,7 @@ export function PayoutAccountRow({
       </ItemContent>
       <ItemActions>
         {account.primary ? (
-          <Badge variant="positive">{t("primary")}</Badge>
+          <Badge variant="brand">{t("primary")}</Badge>
         ) : (
           <Button
             type="button"

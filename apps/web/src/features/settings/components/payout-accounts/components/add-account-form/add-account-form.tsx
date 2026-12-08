@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -52,80 +53,86 @@ export function AddAccountForm({
   }
 
   return (
-    <form className="grid gap-5" onSubmit={form.handleSubmit(onSave)} noValidate>
-      <h2 className="text-base font-semibold">{t("addTitle")}</h2>
-      <FieldGroup>
-        <Field>
-          <FieldLabel>{t("kind")}</FieldLabel>
-          <RadioGroup
-            value={kind}
-            onValueChange={(value) => {
-              if (value === "bank" || value === "ewallet") chooseKind(value);
-            }}
-            className="grid grid-cols-2 gap-2"
-            aria-label={t("kind")}
-          >
-            {(["bank", "ewallet"] as const).map((option) => (
-              <FieldLabel
-                key={option}
-                className="h-11 w-auto cursor-pointer items-center justify-center rounded-lg border border-border has-data-checked:border-primary has-data-checked:text-primary"
+    <form onSubmit={form.handleSubmit(onSave)} noValidate>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl">{t("addTitle")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <FieldGroup>
+            <Field>
+              <FieldLabel>{t("kind")}</FieldLabel>
+              <RadioGroup
+                value={kind}
+                onValueChange={(value) => {
+                  if (value === "bank" || value === "ewallet") chooseKind(value);
+                }}
+                className="grid grid-cols-2 gap-2"
+                aria-label={t("kind")}
               >
-                <RadioGroupItem value={option} className="sr-only" />
-                {t(option)}
-              </FieldLabel>
-            ))}
-          </RadioGroup>
-        </Field>
-        <Field>
-          <FieldLabel>{kind === "bank" ? t("chooseBank") : t("chooseWallet")}</FieldLabel>
-          <RadioGroup
-            value={providerId}
-            onValueChange={(value) => {
-              const match = providers.find((provider) => provider.id === value);
-              if (match) form.setValue("providerId", match.id, { shouldValidate: true });
-            }}
-            className="grid grid-cols-2 gap-2 sm:grid-cols-4"
-            aria-label={kind === "bank" ? t("chooseBank") : t("chooseWallet")}
-          >
-            {providers.map((provider) => (
-              <FieldLabel
-                key={provider.id}
-                className={cn(
-                  "h-16 w-auto cursor-pointer flex-col items-center justify-center rounded-lg border border-border has-data-checked:border-primary",
-                )}
+                {(["bank", "ewallet"] as const).map((option) => (
+                  <FieldLabel
+                    key={option}
+                    className="h-11 w-auto cursor-pointer items-center justify-center rounded-lg border border-border has-data-checked:border-primary has-data-checked:text-primary"
+                  >
+                    <RadioGroupItem value={option} className="sr-only" />
+                    {t(option)}
+                  </FieldLabel>
+                ))}
+              </RadioGroup>
+            </Field>
+            <Field>
+              <FieldLabel>{kind === "bank" ? t("chooseBank") : t("chooseWallet")}</FieldLabel>
+              <RadioGroup
+                value={providerId}
+                onValueChange={(value) => {
+                  const match = providers.find((provider) => provider.id === value);
+                  if (match) form.setValue("providerId", match.id, { shouldValidate: true });
+                }}
+                className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+                aria-label={kind === "bank" ? t("chooseBank") : t("chooseWallet")}
               >
-                <RadioGroupItem value={provider.id} className="sr-only" />
-                <span className="text-sm font-medium">{provider.name}</span>
+                {providers.map((provider) => (
+                  <FieldLabel
+                    key={provider.id}
+                    className={cn(
+                      "h-16 w-auto cursor-pointer flex-col items-center justify-center rounded-lg border border-border has-data-checked:border-primary",
+                    )}
+                  >
+                    <RadioGroupItem value={provider.id} className="sr-only" />
+                    <span className="text-sm font-medium">{provider.name}</span>
+                  </FieldLabel>
+                ))}
+              </RadioGroup>
+              <FieldError>{fieldMessage(form.formState.errors.providerId?.message, t)}</FieldError>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="payout-number">
+                {kind === "bank" ? t("accountNumber") : t("walletNumber")}
               </FieldLabel>
-            ))}
-          </RadioGroup>
-          <FieldError>{fieldMessage(form.formState.errors.providerId?.message, t)}</FieldError>
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="payout-number">
-            {kind === "bank" ? t("accountNumber") : t("walletNumber")}
-          </FieldLabel>
-          <Input
-            id="payout-number"
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder={t("numberPlaceholder")}
-            aria-invalid={numberError ? true : undefined}
-            className="font-mono tabular-nums"
-            {...form.register("accountNumber")}
-          />
-          <FieldError>{numberError}</FieldError>
-          <p className="text-sm text-muted-foreground">
-            {t("ownerHint", { name: payoutLegalName })}
-          </p>
-        </Field>
-      </FieldGroup>
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="secondary" onClick={onCancel}>
-          {t("cancel")}
-        </Button>
-        <Button type="submit">{t("save")}</Button>
-      </div>
+              <Input
+                id="payout-number"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder={t("numberPlaceholder")}
+                aria-invalid={numberError ? true : undefined}
+                className="font-mono tabular-nums"
+                {...form.register("accountNumber")}
+              />
+              <FieldError>{numberError}</FieldError>
+              <p className="text-sm text-muted-foreground">
+                {t("ownerHint", { name: payoutLegalName })}
+              </p>
+            </Field>
+          </FieldGroup>
+        </CardContent>
+        <CardFooter className="justify-end gap-2">
+          <Button type="button" variant="secondary" onClick={onCancel}>
+            {t("cancel")}
+          </Button>
+          <Button type="submit">{t("save")}</Button>
+        </CardFooter>
+      </Card>
     </form>
   );
 }
