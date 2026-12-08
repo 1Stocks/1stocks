@@ -1333,7 +1333,8 @@
       "walletProviderValue": "Mitra keamanan akun terenkripsi",
       "chains": "Chain yang didukung",
       "chainCount": "<mono>{count}</mono> chain. Ketersediaan tiap saham bisa berbeda di setiap chain.",
-      "slippage": "Batas selisih harga (Slippage)",
+      "slippage": "Slippage",
+      "slippageDesc": "Batas selisih harga",
       "exportAction": "Export key"
     },
     "exportKey": {

@@ -1333,7 +1333,8 @@
       "walletProviderValue": "Encrypted account security partner",
       "chains": "Supported chains",
       "chainCount": "<mono>{count}</mono> chains. Each stock may not be available on every chain.",
-      "slippage": "Price difference limit (slippage)",
+      "slippage": "Slippage",
+      "slippageDesc": "Price difference limit",
       "exportAction": "Export key"
     },
     "exportKey": {
