@@ -58,7 +58,7 @@ export function ProfilePanel({ compliance }: { compliance: ComplianceStatus }) {
   });
 
   return (
-    <div className="grid max-w-3xl gap-4">
+    <div className="grid gap-4">
       {view.blocked ? (
         <Alert variant="destructive">
           <AlertDescription>{t("blocked")}</AlertDescription>

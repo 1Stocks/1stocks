@@ -9,9 +9,9 @@ export function SettingsFrame({ children }: { children: ReactNode }) {
   if (session.status !== "signed-in") return children;
 
   return (
-    <div className="grid items-start gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
+    <div className="grid w-full min-w-0 items-start gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
       <SettingsNav />
-      <div className="min-w-0">{children}</div>
+      <div className="w-full min-w-0 *:w-full! *:max-w-none!">{children}</div>
     </div>
   );
 }

@@ -17,7 +17,7 @@ export function ExportKey() {
   const { state } = flow;
 
   return (
-    <div className="mx-auto grid w-full max-w-lg gap-4">
+    <div className="grid gap-4">
       <div>
         <Button
           variant="ghost"

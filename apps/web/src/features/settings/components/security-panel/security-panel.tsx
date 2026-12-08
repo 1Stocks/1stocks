@@ -30,7 +30,7 @@ export function SecurityPanel() {
   const platform = userAgent ? devicePlatform(userAgent) : "device";
 
   return (
-    <Card className="max-w-3xl">
+    <Card>
       <CardContent className="grid gap-5">
         <h1 className="text-lg font-semibold">{t("title")}</h1>
         <dl className="grid gap-4 text-sm">
@@ -59,8 +59,8 @@ export function SecurityPanel() {
           </div>
         </dl>
         <Separator />
-        <div className="grid justify-items-center gap-4 text-center">
-          <p className="max-w-xl text-sm text-muted-foreground">{t("exportBody")}</p>
+        <div className="grid gap-4">
+          <p className="text-sm text-muted-foreground">{t("exportBody")}</p>
           <Button nativeButton={false} render={<Link href="/settings/export-key" />}>
             {t("exportAction")}
           </Button>

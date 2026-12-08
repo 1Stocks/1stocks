@@ -20,7 +20,7 @@ export function DocumentFrame({
 
   if (signedIn) {
     return (
-      <div className="grid max-w-3xl gap-4">
+      <div className="grid gap-4">
         <h1 className="font-display text-2xl font-semibold">{title}</h1>
         {children}
       </div>

@@ -78,8 +78,8 @@ export function SettingsNav() {
   if (session.status !== "signed-in") return null;
 
   return (
-    <nav aria-label={t("sections")} className="flex flex-col gap-1">
-      <div className="no-scrollbar flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
+    <nav aria-label={t("sections")} className="flex w-full min-w-0 flex-col gap-1">
+      <div className="no-scrollbar flex w-full min-w-0 gap-1 overflow-x-auto md:flex-col md:overflow-visible">
         {settingsNavItems.map((item) => (
           <NavLink key={item.id} id={item.id} href={item.href} />
         ))}

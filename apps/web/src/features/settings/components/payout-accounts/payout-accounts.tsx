@@ -171,7 +171,7 @@ export function PayoutAccounts() {
   const pendingProvider = pending ? payoutProvider(pending.providerId) : undefined;
 
   return (
-    <Card className="max-w-3xl">
+    <Card>
       <CardContent className="grid gap-4">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-lg font-semibold">{t("title")}</h1>

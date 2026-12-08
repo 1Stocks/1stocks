@@ -13,7 +13,7 @@ export function NotificationSettings() {
   const { preferences, toggle } = useNotificationSettings();
 
   return (
-    <Card className="max-w-3xl">
+    <Card>
       <CardContent className="grid gap-1">
         <h1 className="mb-3 text-lg font-semibold">{t("title")}</h1>
         {notificationPreferenceOrder.map((id, index) => (

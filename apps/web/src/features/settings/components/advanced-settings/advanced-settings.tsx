@@ -33,7 +33,7 @@ export function AdvancedSettings() {
   if (session.status !== "signed-in") return null;
 
   return (
-    <Card className="max-w-3xl">
+    <Card>
       <CardContent className="grid gap-5">
         <div>
           <h1 className="text-lg font-semibold">{t("title")}</h1>

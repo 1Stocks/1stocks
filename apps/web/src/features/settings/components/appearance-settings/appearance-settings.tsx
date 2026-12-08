@@ -26,7 +26,7 @@ export function AppearanceSettings() {
   const current = locales.find((item) => item.id === locale) ?? locales[0];
 
   return (
-    <Card className="max-w-3xl">
+    <Card>
       <CardContent className="grid gap-4">
         <h1 className="text-lg font-semibold">{t("title")}</h1>
         <div className="flex flex-wrap items-center justify-between gap-4">
