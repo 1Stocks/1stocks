@@ -1,48 +1,86 @@
 import { supportedStockPath } from "./constants";
+import { tradingProfileFixture } from "./fixtures/trading-profile";
 import { expect, test } from "./fixtures/test";
 
 test.describe("stock detail", () => {
-  test("shows the rupiah preview for the supported stock", async ({ page }) => {
+  test("shows the trade panel for the supported stock", async ({ page }) => {
     await page.goto(supportedStockPath);
 
     await expect(page).toHaveTitle("Apple (AAPL) | 1Stocks");
     await expect(page.getByRole("heading", { level: 1, name: "Apple Inc." })).toBeVisible();
-    await expect(page.getByLabel("Jumlah (rupiah)")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Lihat estimasi" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Pasar", exact: true })).toHaveAttribute(
-      "href",
-      "/markets",
-    );
-    await expect(page.getByText("Jual Apple · Belum tersedia")).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Jumlah" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Beli Apple" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Jual", exact: true })).toBeVisible();
+    await expect(page.getByText("Masukkan jumlah untuk melihat perkiraan.")).toBeVisible();
   });
 
-  test("validates the rupiah amount before requesting a quote", async ({ page }) => {
+  test("does not request a quote until the amount is valid", async ({ page }) => {
     let quoteCalls = 0;
-    await page.route("**/api/quotes/**", (route) => {
+    await page.route("**/api/quotes/**", () => {
       quoteCalls += 1;
-      return route.abort();
     });
     await page.goto(supportedStockPath);
 
-    const amount = page.getByLabel("Jumlah (rupiah)");
-    await amount.click();
-    await amount.pressSequentially("0");
-    await expect(
-      page.getByText("Masukkan nominal rupiah bulat mulai Rp1, hingga 12 digit."),
-    ).toBeVisible();
-
-    await amount.fill("");
-    await page.getByRole("button", { name: "Lihat estimasi" }).click();
-    await expect(
-      page.getByText("Masukkan nominal rupiah bulat mulai Rp1, hingga 12 digit."),
-    ).toBeVisible();
+    await page.getByRole("textbox", { name: "Jumlah" }).fill("0");
+    await page.getByRole("button", { name: "Beli Apple" }).click({ force: true });
+    await expect(page.getByText("Masukkan jumlah untuk melihat perkiraan.")).toBeVisible();
     expect(quoteCalls).toBe(0);
   });
 
-  test("quote endpoint rejects an invalid amount", async ({ request }) => {
-    const response = await request.get("/api/quotes/AAPL?amountIdrx=0");
-    expect(response.status()).toBe(400);
-    expect(await response.json()).toEqual({ code: "INVALID_AMOUNT" });
+  test("shows the quick deposit path when the balance is short", async ({ page }) => {
+    await page.route("**/api/stocks/**/profile", async (route) => {
+      const symbol = new URL(route.request().url()).pathname.split("/").at(-2) ?? "";
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(tradingProfileFixture(symbol, { balanceIdr: 100_000 })),
+      });
+    });
+    await page.goto(supportedStockPath);
+    await page.getByRole("textbox", { name: "Jumlah" }).fill("500000");
+    await expect(page.getByText("Balance Rupiah kurang Rp400.000.")).toBeVisible();
+    await page.getByRole("button", { name: "Deposit Rp400.000" }).click();
+    await expect(page.getByRole("dialog", { name: "Deposit Cepat" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Buka halaman penuh Deposit" })).toHaveAttribute(
+      "href",
+      "/deposit",
+    );
+  });
+
+  test("keeps trading closed when the profile says the market is closed or the account is restricted", async ({
+    page,
+  }) => {
+    await page.route("**/api/stocks/**/profile", async (route) => {
+      const symbol = new URL(route.request().url()).pathname.split("/").at(-2) ?? "";
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(
+          tradingProfileFixture(symbol, { marketOpen: false, accountRestricted: true }),
+        ),
+      });
+    });
+    await page.goto(supportedStockPath);
+    await expect(page.getByText("Akun dibatasi")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Beli Apple" })).toBeDisabled();
+  });
+
+  test("renders another catalog stock with trading disabled", async ({ page }) => {
+    await page.goto("/stocks/tsla");
+    await expect(page.getByText(/Perdagangan untuk .+ belum dibuka/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Beli TSLA" })).toBeDisabled();
+  });
+
+  test("quote endpoint rejects an invalid amount and an invalid sell amount", async ({
+    request,
+  }) => {
+    const buy = await request.get("/api/quotes/AAPL?amountIdrx=0");
+    expect(buy.status()).toBe(400);
+    expect(await buy.json()).toEqual({ code: "INVALID_AMOUNT" });
+
+    const sell = await request.get("/api/quotes/AAPL?side=sell&amountShares=0");
+    expect(sell.status()).toBe(400);
+    expect(await sell.json()).toEqual({ code: "INVALID_AMOUNT" });
   });
 
   test("shows the not-found screen for an unknown symbol", async ({ page }) => {

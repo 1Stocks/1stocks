@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { SOLANA_MAINNET_LIFI_CHAIN_ID as chain, tokenRegistry } from "@1stocks/shared";
-import { createStockQuoteService, isSolanaPublicAddress, readIdrxAmount } from "../src";
+import {
+  createStockQuoteService,
+  isSolanaPublicAddress,
+  readIdrxAmount,
+  readShareAmount,
+  shareToAtomic,
+} from "../src";
 
 const fromAddress = "28FQ5wVeihjGnZw93RctyAtUdtBdd6vGXWUkke49mEAw";
 const idrx = tokenRegistry.IDRX.solanaMainnet.mint;
@@ -47,6 +53,63 @@ test("IDRX user input preserves atomic amounts without floating point", () => {
   }
   assert.equal(isSolanaPublicAddress(fromAddress), true);
   assert.equal(isSolanaPublicAddress("1".repeat(33)), false);
+});
+
+test("share amounts canonicalize and convert per token decimals", () => {
+  assert.equal(readShareAmount("0.028120"), "0.02812");
+  assert.equal(readShareAmount("1"), "1");
+  assert.equal(readShareAmount("0"), null);
+  assert.equal(readShareAmount("0.00000000"), null);
+  assert.equal(readShareAmount("1,25"), null);
+  assert.equal(shareToAtomic("0.02812", 8), "2812000");
+  assert.equal(shareToAtomic("0.02812", 9), "28120000");
+  assert.equal(shareToAtomic("1", 8), "100000000");
+});
+
+test("sell quotes reverse the LI.FI pair and rank the higher IDRX proceeds", async () => {
+  const shares = "0.02812";
+  const service = createStockQuoteService({
+    symbol: "AAPL",
+    fromAddress,
+    now: () => 0,
+    fetcher: async (url) => {
+      const query = new URL(String(url)).searchParams;
+      const from = query.get("fromToken");
+      const mint = from === aaplx.address ? aaplx : aaplon;
+      assert.equal(query.get("toToken"), idrx.address);
+      assert.equal(query.get("fromAmount"), shareToAtomic(shares, mint.decimals));
+      const proceeds = mint.decimals === 8 ? "16213800" : "15000000";
+      return Response.json({
+        id: `sell-${mint.decimals}`,
+        tool: "test-router",
+        action: {
+          fromToken: { ...mint, chainId: chain },
+          toToken: { ...idrx, chainId: chain },
+          fromAmount: query.get("fromAmount"),
+        },
+        estimate: {
+          toAmount: proceeds,
+          toAmountMin: proceeds,
+          feeCosts: [],
+          gasCosts: [],
+        },
+      });
+    },
+  });
+  const response = await service.getStockSellQuotes(shares);
+  assert.equal(response.side, "sell");
+  assert.equal(response.tradedShares, shares);
+  assert.equal(response.selection.decision.status, "recommended");
+  if (response.selection.decision.status !== "recommended") assert.fail("expected a sell ranking");
+  assert.equal(response.selection.decision.token, "AAPLx");
+  assert.equal(response.selection.decision.reason, "HIGHEST_PROCEEDS");
+  const primary = response.quotes.find((row) => row.token === "AAPLx");
+  assert.equal(primary?.status, "quoted");
+  if (primary?.status !== "quoted") assert.fail("expected a quoted sell");
+  assert.equal(primary.output.symbol, "IDRX");
+  assert.equal(primary.output.amountAtomic, "16213800");
+  assert.equal(primary.spent?.amountAtomic, shareToAtomic(shares, 8));
+  assert.equal(primary.route?.funding.address, aaplx.address);
 });
 
 test("quotes both listed tokens for the same input, with prices and fees but without transaction data", async () => {

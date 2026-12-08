@@ -1,0 +1,195 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { ExternalLink } from "@/components/common/external-link";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useActiveLocale } from "@/i18n/use-locale";
+import { formatRupiah, formatUsd } from "@/lib/formatters";
+import type { Fundamentals, TradingProfile } from "@/types/trading-profile.types";
+
+export function DetailTabs({ profile }: { profile: TradingProfile }) {
+  const t = useTranslations("buyStock");
+
+  return (
+    <Tabs defaultValue="summary">
+      <TabsList variant="line" aria-label={t("trade.detailTabs")}>
+        <TabsTrigger value="summary">{t("trade.tabs.summary")}</TabsTrigger>
+        <TabsTrigger value="about">{t("trade.tabs.about")}</TabsTrigger>
+        <TabsTrigger value="data">{t("trade.tabs.data")}</TabsTrigger>
+      </TabsList>
+      <TabsContent value="summary" className="pt-4">
+        <Summary profile={profile} />
+      </TabsContent>
+      <TabsContent value="about" className="pt-4">
+        <About profile={profile} />
+      </TabsContent>
+      <TabsContent value="data" className="pt-4">
+        {profile.fundamentals ? (
+          <DataGrid values={profile.fundamentals} />
+        ) : (
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>{t("trade.dataEmptyTitle")}</EmptyTitle>
+              <EmptyDescription>{t("trade.dataEmptyBody")}</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        )}
+      </TabsContent>
+    </Tabs>
+  );
+}
+
+function Summary({ profile }: { profile: TradingProfile }) {
+  const t = useTranslations("buyStock");
+  const locale = useActiveLocale();
+  const rows = [
+    {
+      label: t("trade.summary.reference"),
+      value:
+        profile.referencePriceUsd === null
+          ? t("trade.priceUnavailable")
+          : `${formatUsd(profile.referencePriceUsd, locale)}${
+              profile.referencePriceIdr === null
+                ? ""
+                : ` · ${formatRupiah(profile.referencePriceIdr, locale)}`
+            }`,
+    },
+    {
+      label: t("trade.summary.previousClose"),
+      value:
+        profile.previousCloseUsd === null
+          ? t("trade.priceUnavailable")
+          : formatUsd(profile.previousCloseUsd, locale),
+    },
+    {
+      label: t("trade.summary.marketStatus"),
+      value: profile.marketOpen ? t("trade.summary.open") : t("trade.summary.closed"),
+    },
+    { label: t("trade.summary.hours"), value: t("trade.marketHours") },
+    { label: t("trade.summary.availability"), value: t("trade.summary.always") },
+    {
+      label: t("trade.summary.fx"),
+      value:
+        profile.rupiahPerUsd === null
+          ? t("trade.priceUnavailable")
+          : t("trade.summary.fxValue", { rate: formatRupiah(profile.rupiahPerUsd, locale) }),
+    },
+  ];
+  return (
+    <dl className="grid gap-3 sm:grid-cols-2">
+      {rows.map((row) => (
+        <div
+          key={row.label}
+          className="flex items-baseline justify-between gap-4 border-b border-border/60 py-2"
+        >
+          <dt className="text-sm text-muted-foreground">{row.label}</dt>
+          <dd className="text-right font-mono text-sm tabular-nums">{row.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function About({ profile }: { profile: TradingProfile }) {
+  const t = useTranslations("buyStock");
+  return (
+    <div className="grid gap-3 text-sm">
+      <p className="text-muted-foreground">{t("trade.aboutBody", { name: profile.displayName })}</p>
+      <ul className="grid gap-2">
+        {profile.issuers.map((issuer) => (
+          <li key={issuer.token} className="flex flex-wrap items-center gap-2">
+            <span className="font-medium">{issuer.token}</span>
+            <span className="text-muted-foreground">{issuer.name}</span>
+            {issuer.documentUrl ? (
+              <ExternalLink href={issuer.documentUrl}>{t("trade.issuerDocument")}</ExternalLink>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function sectorLabel(
+  key: Fundamentals["sectorKey"],
+  t: ReturnType<typeof useTranslations<"buyStock">>,
+) {
+  switch (key) {
+    case "technology":
+      return t("trade.sectors.technology");
+    case "finance":
+      return t("trade.sectors.finance");
+    case "consumer":
+      return t("trade.sectors.consumer");
+    case "communication":
+      return t("trade.sectors.communication");
+    default: {
+      const unreachable: never = key;
+      return unreachable;
+    }
+  }
+}
+
+function industryLabel(
+  key: Fundamentals["industryKey"],
+  t: ReturnType<typeof useTranslations<"buyStock">>,
+) {
+  switch (key) {
+    case "consumerElectronics":
+      return t("trade.industries.consumerElectronics");
+    case "software":
+      return t("trade.industries.software");
+    case "internet":
+      return t("trade.industries.internet");
+    case "automotive":
+      return t("trade.industries.automotive");
+    case "payments":
+      return t("trade.industries.payments");
+    default: {
+      const unreachable: never = key;
+      return unreachable;
+    }
+  }
+}
+
+function DataGrid({ values }: { values: Fundamentals }) {
+  const t = useTranslations("buyStock");
+  const locale = useActiveLocale();
+  const rows: { label: string; value: string }[] = [
+    { label: t("trade.fields.marketCap"), value: values.marketCap },
+    { label: t("trade.fields.open"), value: formatUsd(values.openUsd, locale) },
+    { label: t("trade.fields.previousClose"), value: formatUsd(values.previousCloseUsd, locale) },
+    {
+      label: t("trade.fields.dayRange"),
+      value: `${formatUsd(values.dayLowUsd, locale)} – ${formatUsd(values.dayHighUsd, locale)}`,
+    },
+    {
+      label: t("trade.fields.week52"),
+      value: `${formatUsd(values.week52LowUsd, locale)} – ${formatUsd(values.week52HighUsd, locale)}`,
+    },
+    { label: t("trade.fields.volume"), value: values.averageVolume },
+    { label: t("trade.fields.pe"), value: values.pe },
+    { label: t("trade.fields.eps"), value: formatUsd(values.epsUsd, locale) },
+    { label: t("trade.fields.dividend"), value: values.dividend },
+    { label: t("trade.fields.beta"), value: values.beta },
+    { label: t("trade.fields.sharesOutstanding"), value: values.sharesOutstanding },
+    { label: t("trade.fields.sector"), value: sectorLabel(values.sectorKey, t) },
+    { label: t("trade.fields.industry"), value: industryLabel(values.industryKey, t) },
+    { label: t("trade.fields.exchange"), value: values.exchangeName },
+    { label: t("trade.fields.earnings"), value: values.nextEarnings },
+    { label: t("trade.fields.ceo"), value: values.ceo },
+    { label: t("trade.fields.headquarters"), value: values.headquarters },
+    { label: t("trade.fields.employees"), value: values.employees },
+  ];
+  return (
+    <dl className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+      {rows.map((row) => (
+        <div key={row.label} className="border-b border-border/60 py-2">
+          <dt className="text-xs text-muted-foreground">{row.label}</dt>
+          <dd className="font-mono text-sm tabular-nums">{row.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

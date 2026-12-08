@@ -1,57 +1,61 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { SignInButton } from "@/features/account/components/sign-in-button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { useState } from "react";
 import type { BuyStockController } from "../../use-buy-stock";
-import { AmountForm } from "./components/amount-form";
-import { OfferSummary } from "./components/offer-summary";
-import { StockOverview } from "./components/stock-overview";
-import { BuyPanelHeading, TradingHeader } from "../trading-header";
+import type { TradingProfile } from "@/types/trading-profile.types";
+import type { TradeSide } from "../../model/trade-amount";
+import { ActivityFeed } from "./components/activity-feed";
+import { ActivityTables } from "./components/activity-tables";
+import { DetailTabs } from "./components/detail-tabs";
+import { PriceHeader } from "./components/price-header";
+import { TradeChart } from "./components/trade-chart";
+import { TradePanel } from "./components/trade-panel";
+import type {
+  ChartRange,
+  ChartStyle,
+} from "./components/stock-overview/components/symbol-overview-chart";
 
-export function StockDetail({ flow, canQuote }: { flow: BuyStockController; canQuote: boolean }) {
-  const t = useTranslations("buyStock");
-  const offer = flow.step.name === "detail" ? flow.step.offer : undefined;
+export function StockDetail({
+  flow,
+  profile,
+  initialSide,
+  canQuote,
+}: {
+  flow: BuyStockController;
+  profile: TradingProfile;
+  initialSide: TradeSide;
+  canQuote: boolean;
+}) {
+  const [chartStyle, setChartStyle] = useState<ChartStyle>("area");
+  const [range, setRange] = useState<ChartRange>("1D");
+
   return (
     <div className="grid gap-6" aria-busy={flow.isRequesting}>
-      <TradingHeader />
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.8fr)_minmax(20rem,1fr)]">
-        <div className="order-2 lg:order-1">
-          <StockOverview />
-        </div>
-        <div className="order-1 grid gap-4 lg:order-2">
-          {canQuote ? (
-            <AmountForm
-              form={flow.form}
-              presets={flow.presets}
-              isRequesting={flow.isRequesting}
-              requestError={flow.requestError}
-              hasOffer={Boolean(offer)}
-              inputRef={flow.amountInputRef}
-              onSubmit={flow.submitAmount}
-              onAmountChange={flow.editAmount}
-              onPreset={flow.choosePreset}
-            />
-          ) : (
-            <Card aria-label={t("previewAccess")}>
-              <CardHeader>
-                <BuyPanelHeading />
-              </CardHeader>
-              <CardContent>
-                <SignInButton variant="default" shape="pill" className="w-full" />
-              </CardContent>
-            </Card>
-          )}
-          {flow.offerSummary ? (
-            <OfferSummary
-              summary={flow.offerSummary}
-              isRequesting={flow.isRequesting}
-              onReview={flow.openReview}
-              onCompare={flow.openCompare}
-            />
-          ) : null}
+      <PriceHeader profile={profile} />
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(20rem,0.9fr)]">
+        <TradeChart
+          tradingViewSymbol={profile.tradingViewSymbol}
+          chartStyle={chartStyle}
+          range={range}
+          onStyle={setChartStyle}
+          onRange={setRange}
+        />
+        <div className="grid gap-4">
+          <TradePanel
+            profile={profile}
+            initialSide={initialSide}
+            canQuote={canQuote}
+            isRequesting={flow.isRequesting}
+            requestError={flow.requestError}
+            priceChange={flow.priceChange}
+            onSubmit={flow.submitTrade}
+            onAcceptPrice={flow.acceptPrice}
+          />
+          <ActivityFeed profile={profile} />
         </div>
       </div>
+      <DetailTabs profile={profile} />
+      <ActivityTables profile={profile} />
     </div>
   );
 }

@@ -18,10 +18,7 @@ test.describe("buy flow", () => {
     await chooseHundredThousand(page);
     await viewEstimate(page);
 
-    await expect(
-      page.getByText("Penawaran belum tersedia").filter({ visible: true }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: "Lihat perbandingan penerbit" }).click();
+    await expect(page.getByText("Penawaran belum tersedia", { exact: true })).toBeVisible();
     await expect(
       page
         .getByText("LI.FI belum menemukan rute untuk nominal ini. Coba nominal lain.")
@@ -52,7 +49,6 @@ test.describe("buy flow", () => {
     await viewEstimate(page);
 
     await expect(page.getByText("Rekomendasi untuk nominal ini")).toBeVisible();
-    await page.getByRole("button", { name: "Lihat perbandingan penerbit" }).click();
 
     await expect(
       page.getByRole("heading", { level: 1, name: "Bandingkan token Apple" }),
@@ -85,10 +81,76 @@ test.describe("buy flow", () => {
     await expect(page.getByText("AAPLx", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Selesaikan pratinjau" }).click();
 
-    await expect(page.getByRole("heading", { level: 1, name: "Pratinjau selesai" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Pratinjau beli Apple selesai" }),
+    ).toBeVisible();
     await expect(page.getByText("Tidak ada transaksi yang dikirim ke Solana.")).toBeVisible();
     await page.getByRole("button", { name: "Kembali ke Beranda" }).click();
     await expect(page).toHaveURL(/\/home$/);
+  });
+
+  test("sells a share amount through the reversed quote and finishes the preview", async ({
+    page,
+  }) => {
+    await mockQuotes(page);
+    await page.goto(supportedStockPath);
+    await page.getByRole("button", { name: "Jual", exact: true }).click();
+    await page.getByRole("textbox", { name: "Jumlah" }).fill("0,02812");
+    await page.getByRole("button", { name: "Jual Apple" }).click();
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Bandingkan token Apple" }),
+    ).toBeVisible();
+    await expect(page.getByText("Analisis AI penerbit", { exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "Tinjau estimasi" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Tinjau estimasi Apple" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Pembelian devnet belum dikonfigurasi.", { exact: false }),
+    ).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Beli di Solana Devnet" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Selesaikan pratinjau" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Pratinjau jual Apple selesai" }),
+    ).toBeVisible();
+    await expect(page.getByText("Tidak ada transaksi yang dikirim ke Solana.")).toBeVisible();
+  });
+
+  test("blocks a sell that exceeds holdings and a buy below the minimum", async ({ page }) => {
+    let quoteCalls = 0;
+    await page.route("**/api/quotes/**", () => {
+      quoteCalls += 1;
+    });
+    await page.goto(supportedStockPath);
+
+    await page.getByRole("textbox", { name: "Jumlah" }).fill("1000");
+    await expect(page.getByText("Minimum order Rp50.000.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Jual", exact: true }).click();
+    await page.getByRole("textbox", { name: "Jumlah" }).fill("1");
+    await expect(page.getByText(/melebihi saham yang kamu miliki/)).toBeVisible();
+    expect(quoteCalls).toBe(0);
+  });
+
+  test("shows a changed price before opening the comparison", async ({ page }) => {
+    await mockQuotes(page, (amount) => {
+      const fixture = quoteFixture(amount);
+      const quote = fixture.quotes[0];
+      if (quote?.status === "quoted") quote.idrxPerToken = "1000000.00";
+      return fixture;
+    });
+    await page.goto(supportedStockPath);
+    await chooseHundredThousand(page);
+    await viewEstimate(page);
+    await expect(page.getByText("Harga berubah", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Bandingkan token Apple" }),
+    ).toHaveCount(0);
+    await page.getByRole("button", { name: "Lanjut dengan harga baru" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Bandingkan token Apple" }),
+    ).toBeVisible();
   });
 
   test("quote endpoint stays unconfigured without a provider address", async ({ request }) => {

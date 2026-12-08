@@ -70,7 +70,7 @@ function quoteSet(expiresAt = future, token: BuyToken = "AAPLx"): QuoteSet {
       candidates: [quotable("AAPLx"), quotable("AAPLon")],
     },
   };
-  return { amount: "50000", data };
+  return { amount: "50000", side: "buy", data };
 }
 
 const detail: Step = { name: "detail" };

@@ -21,7 +21,7 @@ test.describe("home", () => {
     await expect(page.getByText("Belum ada notifikasi di kategori ini.")).toBeVisible();
 
     await page.getByRole("button", { name: "Aset" }).click();
-    await page.getByRole("menuitem", { name: "Ringkasan aset" }).click();
+    await page.getByRole("menuitem", { name: /Ringkasan aset/ }).click();
     await expect(page).toHaveURL(/\/portfolio$/);
     await expect(page.getByRole("heading", { level: 1, name: "Portofolio" })).toBeVisible();
   });

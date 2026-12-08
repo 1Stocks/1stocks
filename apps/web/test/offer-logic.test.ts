@@ -58,7 +58,7 @@ function quoteSet(
     quotes,
     selection: { decision, candidates },
   };
-  return { amount: "50000", data };
+  return { amount: "50000", side: "buy", data };
 }
 
 test("cheapest recommended quote wins while it is current", () => {

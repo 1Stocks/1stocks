@@ -123,6 +123,10 @@ function inferMeta(ticker: string, index: number): StockMeta {
   };
 }
 
+export function stockMarketMeta(ticker: string): StockMeta | null {
+  return STOCK_METADATA[ticker.toUpperCase()] ?? null;
+}
+
 export function getMockMarkets(params?: {
   q?: string;
   category?: MarketCategory;
@@ -143,9 +147,7 @@ export function getMockMarkets(params?: {
   const allEnriched: MarketStockItem[] = catalogResults.map((stock, idx) => {
     const supported = findSupportedStock(stock.ticker);
     const available = supported?.catalogId === stock.id;
-    const href = available
-      ? `/stocks/${supported.symbol.toLowerCase()}`
-      : `/markets/${encodeURIComponent(stock.id)}`;
+    const href = `/stocks/${stock.ticker.toLowerCase()}`;
     const meta = inferMeta(stock.ticker, idx);
     const issuerNames = [...new Set(stock.products.map((p) => issuers[p.issuer].name))];
 
