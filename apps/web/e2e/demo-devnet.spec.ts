@@ -18,7 +18,7 @@ test.describe("demo devnet", () => {
     await setFixtureSession(page.context(), "signed-out");
     await page.goto("/demo-devnet");
     await waitForFixture(page, "signed-out");
-    await expect(page.getByRole("button", { name: "Masuk dengan Google" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Masuk", exact: true })).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Tandatangani dan kirim token demo" }),
     ).toHaveCount(0);

@@ -202,6 +202,24 @@ test("binds AI explanations to current quotes from distinct destination chains",
       ),
     },
   };
+  const offers = data.multichain!.offers.map((o) =>
+    o.status === "quoted"
+      ? { ...o, funding: { ...o.funding, mint: "35Tj3MVV2tRXsD8FFptWnrw1qGxQUeghDkRjPFSLcegg" } }
+      : o,
+  );
+  assert.equal(
+    (
+      await explainIssuers(
+        { ...data, multichain: { ...data.multichain!, offers } },
+        "test",
+        "test",
+        async () => {
+          throw new Error("Unexpected model call");
+        },
+      )
+    ).status,
+    "INVALID_QUOTE_EVIDENCE",
+  );
   const evidence = analysisEvidence(data, Date.now());
   assert.equal(evidence.multichain.length, 5);
   assert.ok(
@@ -229,6 +247,11 @@ test("binds AI explanations to current quotes from distinct destination chains",
                       text: "Ethereum dan Solana memiliki sumber dana dan biaya yang perlu diperiksa.",
                       evidence,
                     },
+                    {
+                      text: "Dokumen xStocks dan Ondo.",
+                      evidence: ["terms-AAPLx", "terms-AAPLon"],
+                    },
+                    { text: "Pembatasan Binance.", evidence: ["terms-AAPLB", "policy-bstocks"] },
                   ],
                 }),
               },

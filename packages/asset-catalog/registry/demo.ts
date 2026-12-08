@@ -5,7 +5,19 @@ export type DemoToken = {
   network: "solana-devnet";
   issuer: "1Stocks Demo";
   symbol: string;
+  displaySymbol: string;
   mint: Address;
+};
+
+const displaySymbols: Partial<Record<string, string>> = {
+  "DEMO-IDRX-1STOCKS": "IDRX",
+  "DEMO-USDC-1STOCKS": "USDC",
+  "DEMO-AAPLX-1STOCKS": "AAPLx",
+  "DEMO-AAPLON-1STOCKS": "AAPLon",
+  "DEMO-AAPLB-1STOCKS": "AAPLB",
+  "DEMO-AAPL-1STOCKS": "AAPL",
+  "DEMO-TSLA-1STOCKS": "TSLA",
+  "DEMO-NVDA-1STOCKS": "NVDA",
 };
 
 export function readDemoRegistry(config: string | undefined): DemoToken[] {
@@ -26,7 +38,14 @@ export function readDemoRegistry(config: string | undefined): DemoToken[] {
           return [];
         seen.add(mint);
         return [
-          { symbol, mint, assetType: "demo", network: "solana-devnet", issuer: "1Stocks Demo" },
+          {
+            symbol,
+            displaySymbol: displaySymbols[symbol] ?? symbol,
+            mint,
+            assetType: "demo",
+            network: "solana-devnet",
+            issuer: "1Stocks Demo",
+          },
         ];
       });
   } catch {

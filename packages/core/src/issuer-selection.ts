@@ -325,3 +325,156 @@ export async function selectIssuer(
     },
   };
 }
+
+/** Rank a reverse (token → IDRX) quote set by the highest minimum proceeds. */
+export async function selectSellIssuer(
+  shares: string,
+  getQuote: (token: BuyToken) => Promise<StockQuoteResult>,
+  now: () => number,
+  evidence: IssuerEvidenceByToken = {},
+  symbol: SupportedSymbol,
+): Promise<{ quotes: StockQuoteResult[]; selection: IssuerSelection }> {
+  void shares;
+  const stock = findSupportedStock(symbol);
+  if (!stock || stock.symbol !== quotedStock.ticker) throw new Error("unsupported-symbol");
+  const beforeFetch = now();
+  const requested: BuyToken[] = [];
+  const excluded = new Map<
+    IssuerToken,
+    Extract<IssuerEvaluation, { status: "excluded" }>["reason"]
+  >();
+
+  for (const token of quotedStock.issuerTokens) {
+    const attestation = token === "AAPLB" ? undefined : evidence[token];
+    const eligibility = evaluatePurchaseEligibility(
+      contextFor(token, symbol, attestation),
+      beforeFetch,
+      attestation?.eligibility,
+    );
+    if (eligibility.reason === "ISSUER_RESTRICTS_INDONESIA") {
+      excluded.set(token, "JURISDICTION_RESTRICTED");
+    } else if (eligibility.status === "RESTRICTED" || productFor(token, symbol)?.halted) {
+      excluded.set(token, "PRODUCT_RESTRICTED");
+    } else if (supportsQuotePreview(token, symbol)) {
+      requested.push(token);
+    } else {
+      excluded.set(token, "UNSUPPORTED_SOLANA");
+    }
+  }
+
+  const quotes = await Promise.all(requested.map(getQuote));
+  const current = now();
+  const candidates: IssuerEvaluation[] = [];
+
+  for (const token of quotedStock.issuerTokens) {
+    const reason = excluded.get(token);
+    if (reason || token === "AAPLB") {
+      candidates.push({ token, status: "excluded", reason: reason ?? "UPSTREAM_ERROR" });
+      continue;
+    }
+    const quote = quotes.find((item) => item.token === token);
+    if (!quote || quote.status === "unavailable") {
+      candidates.push({ token, status: "excluded", reason: quote?.code ?? "UPSTREAM_ERROR" });
+      continue;
+    }
+    if (!(Date.parse(quote.expiresAt) > current)) {
+      candidates.push({ token, status: "excluded", reason: "QUOTE_EXPIRED" });
+      continue;
+    }
+    const output = BigInt(quote.output.amountAtomic);
+    const minimum = BigInt(quote.minimumOutputAtomic);
+    const gaps: IssuerComparisonGap[] = [];
+    const attestation = evidence[token];
+    const route = quote.route ?? previewRoute(token, quote.quoteId, quote.router);
+    const eligibility = evaluatePurchaseEligibility(
+      contextFor(token, symbol, attestation, route),
+      current,
+      attestation?.eligibility,
+    );
+    if (eligibility.status === "RESTRICTED") {
+      candidates.push({ token, status: "excluded", reason: "PRODUCT_RESTRICTED" });
+      continue;
+    }
+    if (eligibility.status !== "ELIGIBLE") gaps.push("ELIGIBILITY_UNVERIFIED");
+    if (!verifiedExposure(contextFor(token, symbol, attestation, route), attestation, current)) {
+      gaps.push("EXPOSURE_UNVERIFIED");
+    }
+    if (quote.costData !== "reported" || minimum === 0n) gaps.push("COST_INCOMPLETE");
+    candidates.push({
+      token,
+      status: "quotable",
+      quoteId: quote.quoteId,
+      gaps,
+      productEligibility: eligibility.status === "ELIGIBLE" ? "verified" : "unverified",
+      receiveBufferBps: Number(((output - minimum) * 10_000n) / output),
+      costPerShare: {
+        estimated: quote.idrxPerToken,
+        atMinimumReceived: quote.idrxPerToken,
+      },
+    });
+  }
+
+  const shownQuotes = quotes.filter(
+    (quote) =>
+      !candidates.some(
+        (candidate) =>
+          candidate.token === quote.token &&
+          candidate.status === "excluded" &&
+          candidate.reason === "PRODUCT_RESTRICTED",
+      ),
+  );
+  const quotable = candidates.filter(
+    (candidate): candidate is Quotable => candidate.status === "quotable",
+  );
+  const unavailable = (
+    reason: Extract<IssuerSelection["decision"], { status: "unavailable" }>["reason"],
+  ) =>
+    ({
+      quotes: shownQuotes,
+      selection: { candidates, decision: { status: "unavailable", reason } },
+    }) as const;
+  if (quotable.length === 0) return unavailable("NO_FRESH_ROUTES");
+  if (quotable.length === 1) {
+    const [{ token, quoteId }] = quotable;
+    return {
+      quotes: shownQuotes,
+      selection: {
+        candidates,
+        decision: { status: "only_quotable", token, quoteId, reason: "ONLY_FRESH_ROUTE" },
+      },
+    };
+  }
+
+  const ranked = [...quotable].sort((a, b) => {
+    const left = shownQuotes.find(
+      (quote) => quote.status === "quoted" && quote.quoteId === a.quoteId,
+    );
+    const right = shownQuotes.find(
+      (quote) => quote.status === "quoted" && quote.quoteId === b.quoteId,
+    );
+    const leftMin = left?.status === "quoted" ? BigInt(left.minimumOutputAtomic) : 0n;
+    const rightMin = right?.status === "quoted" ? BigInt(right.minimumOutputAtomic) : 0n;
+    if (leftMin === rightMin) return a.token < b.token ? -1 : 1;
+    return leftMin > rightMin ? -1 : 1;
+  });
+  const winner = ranked[0];
+  const winningQuote = shownQuotes.find(
+    (quote) => quote.status === "quoted" && quote.quoteId === winner.quoteId,
+  );
+  if (!winningQuote || winningQuote.status !== "quoted" || !winningQuote.route) {
+    return unavailable("MISSING_COMPARISON_DATA");
+  }
+  return {
+    quotes: shownQuotes,
+    selection: {
+      candidates,
+      decision: {
+        status: "recommended",
+        token: winner.token,
+        quoteId: winner.quoteId,
+        route: winningQuote.route,
+        reason: "HIGHEST_PROCEEDS",
+      },
+    },
+  };
+}

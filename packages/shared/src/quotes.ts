@@ -14,6 +14,8 @@ export type QuoteFee = {
   reportedUsd?: string;
 };
 
+export type TradeSide = "buy" | "sell";
+
 export type QuoteErrorCode = "NO_ROUTE" | "TIMEOUT" | "RATE_LIMITED" | "UPSTREAM_ERROR" | "BUSY";
 
 type RouteAsset = { chainId: string; address: string };
@@ -36,7 +38,9 @@ export type StockQuoteResult =
       expiresAt: string;
       router: string | null;
       route?: PurchaseRoute;
-      output: QuoteAmount<BuyToken>;
+      output: QuoteAmount<BuyToken | "IDRX">;
+      /** Token amount sold. Present on sell quotes. */
+      spent?: QuoteAmount<BuyToken>;
       minimumOutputAtomic: string;
       idrxPerToken: string;
       feeCosts: QuoteFee[];
@@ -85,7 +89,7 @@ export type IssuerSelection = {
         token: BuyToken;
         quoteId: string;
         route: PurchaseRoute;
-        reason: "LOWEST_VERIFIED_EXECUTION_COST";
+        reason: "LOWEST_VERIFIED_EXECUTION_COST" | "HIGHEST_PROCEEDS";
       }
     | { status: "only_quotable"; token: BuyToken; quoteId: string; reason: "ONLY_FRESH_ROUTE" }
     | {
@@ -160,6 +164,10 @@ export type StockQuotesResponse = {
   source: "LI.FI";
   cluster: "solana-mainnet";
   mode: "quote-only";
+  /** Omitted by older payloads. Treat a missing side as a buy. */
+  side?: TradeSide;
+  /** Canonical share amount on sell, such as `0.02812`. */
+  tradedShares?: string;
   input: QuoteAmount<"IDRX">;
   quotes: StockQuoteResult[];
   selection: IssuerSelection;

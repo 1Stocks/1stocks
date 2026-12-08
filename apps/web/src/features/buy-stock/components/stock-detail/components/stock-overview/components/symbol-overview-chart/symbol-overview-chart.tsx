@@ -1,27 +1,56 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useActiveLocale } from "@/i18n/use-locale";
+import { Skeleton } from "@/components/ui/skeleton";
 
-const WIDGET_SRC = "https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js";
+const WIDGET_SRC = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
 
-const CHART_HEIGHT = 480;
+export type ChartStyle = "area" | "candle";
+export type ChartRange = "1D" | "5D" | "1M" | "3M" | "12M";
+
+const RANGE_CONFIG: Record<ChartRange, { interval: string; range: string }> = {
+  "1D": { interval: "5", range: "1D" },
+  "5D": { interval: "15", range: "5D" },
+  "1M": { interval: "60", range: "1M" },
+  "3M": { interval: "D", range: "3M" },
+  "12M": { interval: "D", range: "12M" },
+};
+
+const STYLE_CODE: Record<ChartStyle, string> = {
+  area: "3",
+  candle: "1",
+};
 
 function themeColor(name: string) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
 /**
- * TradingView Symbol Overview, chart only (no symbol header).
- * https://www.tradingview.com/widget-docs/widgets/charts/symbol-overview/
+ * TradingView Advanced Chart. Our period and Area/Candle controls remount the
+ * widget with `range`, `interval`, and `style` because the embed reads config once.
+ * https://www.tradingview.com/widget-docs/widgets/charts/advanced-chart/
  */
-export function SymbolOverviewChart({ symbol = "NASDAQ:AAPL" }: { symbol?: string }) {
+export function SymbolOverviewChart({
+  symbol,
+  chartStyle,
+  range,
+  label,
+}: {
+  symbol: string;
+  chartStyle: ChartStyle;
+  range: ChartRange;
+  label: string;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const locale = useActiveLocale();
+  const [ready, setReady] = useState(false);
+  const config = RANGE_CONFIG[range];
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+    setReady(false);
 
     const widget = document.createElement("div");
     widget.className = "tradingview-widget-container__widget";
@@ -32,52 +61,46 @@ export function SymbolOverviewChart({ symbol = "NASDAQ:AAPL" }: { symbol?: strin
     script.async = true;
     script.type = "text/javascript";
     script.innerHTML = JSON.stringify({
-      symbols: [[symbol, `${symbol}|1D`]],
-      chartOnly: true,
-      width: "100%",
-      height: CHART_HEIGHT,
+      autosize: true,
+      symbol,
+      interval: config.interval,
+      range: config.range,
+      timezone: "America/New_York",
+      theme: "dark",
+      style: STYLE_CODE[chartStyle],
       locale: locale === "id" ? "id" : "en",
-      colorTheme: "dark",
-      autosize: false,
-      showVolume: false,
-      showMA: false,
-      hideDateRanges: false,
-      hideMarketStatus: true,
-      hideSymbolLogo: true,
-      scalePosition: "right",
-      scaleMode: "Normal",
-      fontFamily: "inherit",
-      fontSize: "10",
-      noTimeScale: false,
-      valuesTracking: "1",
-      changeMode: "price-and-percent",
-      chartType: "area",
-      lineWidth: 2,
-      lineType: 0,
-      dateRanges: ["1d|1", "1m|30", "3m|60", "12m|1D", "60m|1W", "all|1M"],
       backgroundColor: themeColor("--background"),
-      gridLineColor: themeColor("--border"),
-      fontColor: themeColor("--muted-foreground"),
-      widgetFontColor: themeColor("--foreground"),
-      lineColor: themeColor("--primary"),
-      topColor: themeColor("--primary"),
-      bottomColor: themeColor("--background"),
-      upColor: themeColor("--success"),
-      downColor: themeColor("--destructive"),
+      gridColor: themeColor("--border"),
+      hide_top_toolbar: true,
+      hide_side_toolbar: true,
+      hide_legend: true,
+      allow_symbol_change: false,
+      save_image: false,
+      calendar: false,
+      hide_volume: true,
+      withdateranges: false,
+      support_host: "https://www.tradingview.com",
     });
 
     container.append(widget, script);
+    const observer = new MutationObserver(() => {
+      if (container.querySelector("iframe")) setReady(true);
+    });
+    observer.observe(container, { childList: true, subtree: true });
 
     return () => {
+      observer.disconnect();
       container.replaceChildren();
     };
-  }, [locale, symbol]);
+  }, [chartStyle, config.interval, config.range, locale, symbol]);
 
   return (
-    <div
-      ref={containerRef}
-      className="tradingview-widget-container w-full overflow-hidden rounded-lg border border-border bg-background"
-      style={{ height: CHART_HEIGHT }}
-    />
+    <div className="relative h-[420px] w-full" aria-label={label}>
+      {ready ? null : <Skeleton className="absolute inset-0 h-full w-full rounded-lg" />}
+      <div
+        ref={containerRef}
+        className="tradingview-widget-container h-full w-full overflow-hidden rounded-lg"
+      />
+    </div>
   );
 }

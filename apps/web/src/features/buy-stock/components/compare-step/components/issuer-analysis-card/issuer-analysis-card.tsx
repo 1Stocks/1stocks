@@ -127,12 +127,33 @@ export function IssuerAnalysis({ amount, symbol }: { amount: string; symbol: str
                 <li key={`${point.text}-${index}`}>
                   {point.text}
                   <span className="mt-1 block text-xs text-muted-foreground">
-                    {point.evidence.map((id, evidenceIndex) => (
-                      <span key={`${id}-${evidenceIndex}`}>
-                        {evidenceIndex > 0 ? " · " : null}
-                        <EvidenceLink id={id} catalogId={catalogId} label={evidenceLabel(id, t)} />
-                      </span>
-                    ))}
+                    {point.evidence.map((id, evidenceIndex) => {
+                      const source = state.issuerSources.find((item) => item.id === id);
+                      return (
+                        <span key={`${id}-${evidenceIndex}`}>
+                          {evidenceIndex > 0 ? " · " : null}
+                          {source ? (
+                            <a
+                              href={source.source}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-primary underline underline-offset-4"
+                            >
+                              {t("analysis.issuerSource", {
+                                token: source.token,
+                                date: source.reviewedAt,
+                              })}
+                            </a>
+                          ) : (
+                            <EvidenceLink
+                              id={id}
+                              catalogId={catalogId}
+                              label={evidenceLabel(id, t)}
+                            />
+                          )}
+                        </span>
+                      );
+                    })}
                   </span>
                 </li>
               ))}
