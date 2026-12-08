@@ -1,8 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ChevronDown, Globe, Plus, X } from "lucide-react";
+import { Check, ChevronDown, Globe } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 
 type LocaleCode = "ID" | "EN";
@@ -161,49 +167,19 @@ const FAQ_ITEMS = [
 ] as const;
 
 export function InteractiveFaqAccordion() {
-  const [openIds, setOpenIds] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(FAQ_ITEMS.map((item) => [item.id, item.defaultOpen])),
-  );
-
-  function toggle(id: string) {
-    setOpenIds((prev) => ({ ...prev, [id]: !prev[id] }));
-  }
-
   return (
-    <div className="flex w-full flex-wrap items-start gap-6">
-      {FAQ_ITEMS.map((item) => {
-        const isOpen = Boolean(openIds[item.id]);
-        return (
-          <div
-            key={item.id}
-            className="flex w-full max-w-[460px] flex-col rounded-[10px] border border-border bg-card transition-colors hover:border-primary/50"
-          >
-            <Button
-              type="button"
-              variant="ghost"
-              shape="default"
-              aria-expanded={isOpen}
-              onClick={() => toggle(item.id)}
-              className="h-auto w-full justify-between gap-3 rounded-[10px] px-4 py-3.5 text-left hover:bg-transparent"
-            >
-              <span className="text-[13px] font-medium whitespace-normal text-foreground">
-                {item.question}
-              </span>
-              {isOpen ? (
-                <X className="size-4 shrink-0 text-primary" />
-              ) : (
-                <Plus className="size-4 shrink-0 text-primary" />
-              )}
-            </Button>
-            {isOpen ? (
-              <p className="px-4 pb-3.5 text-xs leading-relaxed text-muted-foreground">
-                {item.answer}
-              </p>
-            ) : null}
-          </div>
-        );
-      })}
-    </div>
+    <Accordion
+      multiple
+      defaultValue={FAQ_ITEMS.filter((item) => item.defaultOpen).map((item) => item.id)}
+      className="flex-row flex-wrap items-start gap-6"
+    >
+      {FAQ_ITEMS.map((item) => (
+        <AccordionItem key={item.id} value={item.id} className="w-full max-w-[460px]">
+          <AccordionTrigger>{item.question}</AccordionTrigger>
+          <AccordionContent>{item.answer}</AccordionContent>
+        </AccordionItem>
+      ))}
+    </Accordion>
   );
 }
 

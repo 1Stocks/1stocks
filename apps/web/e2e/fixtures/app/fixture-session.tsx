@@ -62,6 +62,11 @@ export function E2eFixtureSession({
             setFailed(false);
             setStatus("signed-out");
           },
+          exportWallet: async () => {
+            if (document.cookie.split(";").some((part) => part.trim() === "e2e-export=fail")) {
+              throw new Error("export-cancelled");
+            }
+          },
           pending: false,
           failed,
         };

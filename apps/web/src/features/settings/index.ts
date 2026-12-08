@@ -1,2 +1,9 @@
+export { AdvancedSettingsPage } from "./advanced-settings-page";
+export { AppearanceSettingsPage } from "./appearance-settings-page";
+export { ExportKeyPage } from "./export-key-page";
+export { NotificationSettingsPage } from "./notification-settings-page";
+export { PayoutAccountsPage } from "./payout-accounts-page";
 export { ProfileSettingsPage } from "./profile-settings-page";
 export { SecuritySettingsPage } from "./security-settings-page";
+export { SettingsFrame } from "./components/settings-frame";
+export { parseComplianceStatus } from "./model/profile-compliance";

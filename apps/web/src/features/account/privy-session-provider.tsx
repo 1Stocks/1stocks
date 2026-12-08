@@ -8,7 +8,12 @@ import {
   type PrivyClientConfig,
   type User,
 } from "@privy-io/react-auth";
-import { toSolanaWalletConnectors, useCreateWallet, useWallets } from "@privy-io/react-auth/solana";
+import {
+  toSolanaWalletConnectors,
+  useCreateWallet,
+  useExportWallet,
+  useWallets,
+} from "@privy-io/react-auth/solana";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -165,6 +170,7 @@ function AuthenticatedSession({
   children: ReactNode;
 }) {
   const { getAccessToken } = usePrivy();
+  const { exportWallet: openSecureExport } = useExportWallet();
   const { ready: walletsReady } = useWallets();
   const { createWallet } = useCreateWallet();
   const [logoutAction, setLogoutAction] = useState<"idle" | "pending" | "failed">("idle");
@@ -208,6 +214,10 @@ function AuthenticatedSession({
     if (result || timedOut) return { status: "unavailable", retry };
     return { status: "loading" };
   }, [external, address, result, timedOut, retry]);
+  const exportWallet = useCallback(async () => {
+    if (!address) throw new Error("wallet-unavailable");
+    await openSecureExport({ address });
+  }, [address, openSecureExport]);
   const session = useMemo<WalletSession>(
     () => ({
       status: "signed-in",
@@ -216,6 +226,7 @@ function AuthenticatedSession({
       email: user.email?.address,
       google: user.google ? { name: user.google.name, email: user.google.email } : undefined,
       logout: endSession,
+      exportWallet,
       pending: logoutAction === "pending",
       failed: logoutAction === "failed",
       wallet,
@@ -227,6 +238,7 @@ function AuthenticatedSession({
       user.google,
       getAccessToken,
       endSession,
+      exportWallet,
       logoutAction,
       wallet,
       address,

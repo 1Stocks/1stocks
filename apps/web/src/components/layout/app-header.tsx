@@ -182,14 +182,14 @@ function AvatarMenu() {
   const beforeLanguage: MenuItem[] = [
     { href: "/settings", title: t("profile") },
     { href: "/settings/security", title: t("security") },
-    { href: "/settings", title: t("payoutAccounts") },
-    { href: "/settings", title: t("notificationSettings") },
-    { href: "/settings", title: t("appearance") },
-    { href: "/settings", title: t("advanced") },
+    { href: "/settings/accounts", title: t("payoutAccounts") },
+    { href: "/settings/notifications", title: t("notificationSettings") },
+    { href: "/settings/appearance", title: t("appearance") },
+    { href: "/settings/advanced", title: t("advanced") },
   ];
   const afterLanguage: MenuItem[] = [
     { href: "/help", title: t("help") },
-    { href: "/help", title: t("disclaimer") },
+    { href: "/disclaimer", title: t("disclaimer") },
   ];
 
   function signOut() {

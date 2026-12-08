@@ -101,6 +101,12 @@
     "history": "Riwayat | 1Stocks",
     "settings": "Pengaturan | 1Stocks",
     "security": "Keamanan | 1Stocks",
+    "accounts": "Rekening & e-wallet | 1Stocks",
+    "notifications": "Notifikasi | 1Stocks",
+    "appearance": "Tampilan | 1Stocks",
+    "advanced": "Lanjutan | 1Stocks",
+    "exportKey": "Export key | 1Stocks",
+    "disclaimer": "Disclaimer | 1Stocks",
     "withdraw": "Withdraw | 1Stocks",
     "deposit": "Deposit Rupiah | 1Stocks",
     "help": "Bantuan | 1Stocks",
@@ -1199,29 +1205,226 @@
     "tryPreview": "Coba pratinjau Apple tanpa saldo →"
   },
   "settings": {
-    "title": "Profil & pengaturan",
     "sections": "Bagian pengaturan",
-    "profile": "Profil",
-    "security": "Keamanan",
-    "help": "Bantuan",
-    "disclaimer": "Disclaimer",
-    "passkeys": "Pengaturan passkey dan pengelolaan akses perangkat belum tersedia di demo ini.",
-    "verification": "Verifikasi identitas, rekening bank, dan perubahan profil belum tersedia di demo ini."
+    "cancel": "Batal",
+    "nav": {
+      "profile": "Profil",
+      "security": "Keamanan",
+      "accounts": "Rekening & e-wallet",
+      "notifications": "Notifikasi",
+      "appearance": "Tampilan",
+      "advanced": "Lanjutan",
+      "help": "Bantuan",
+      "disclaimer": "Disclaimer"
+    },
+    "signOut": {
+      "title": "Keluar dari 1stocks?",
+      "body": "Sesi Anda akan diakhiri di perangkat ini. Anda dapat masuk kembali kapan saja dengan akun Google Anda."
+    },
+    "profile": {
+      "signedInWith": "{email} · Google",
+      "citizenship": "Kewarganegaraan",
+      "residence": "Negara tempat tinggal",
+      "birthDate": "Tanggal lahir",
+      "countryId": "Indonesia",
+      "usPerson": "Cek US person",
+      "usPersonIntro": "Empat lapis pemeriksaan supaya token saham tidak dijual ke US person.",
+      "blocked": "Akun dibatasi. Hasil verifikasi identitas menunjukkan Anda US person. Anda tidak bisa beli atau deposit lagi, tapi tetap bisa menjual Apple dan withdraw Rupiah ke rekening Anda.",
+      "summary": {
+        "verified": "<mono>4/4</mono> Lolos · Terverifikasi",
+        "review": "<mono>3/4</mono> Lolos · Ditinjau",
+        "rejected": "Ditolak · Indicia AS"
+      },
+      "checks": {
+        "statement": "Pernyataan diri",
+        "location": "Lokasi IP saat masuk",
+        "indicia": "US indicia (tempat lahir, nomor HP)",
+        "document": "Dokumen identitas"
+      },
+      "details": {
+        "notUsPerson": "Bukan US person",
+        "indonesia": "Indonesia",
+        "notFound": "Tidak ditemukan",
+        "foundConfirmed": "Ditemukan, sudah dikonfirmasi dokumen",
+        "verifiedKtp": "Terverifikasi · WNI dari KTP",
+        "inReview": "Sedang ditinjau",
+        "usCitizenship": "Ditolak · kewarganegaraan AS"
+      }
+    },
+    "security": {
+      "title": "Keamanan",
+      "signInMethod": "Metode masuk",
+      "googleAccount": "Google · {email}",
+      "activeDevice": "Perangkat aktif",
+      "deviceValue": "{browser} di {platform} · sekarang",
+      "largeTrade": "Konfirmasi transaksi besar",
+      "passkeyThreshold": "Passkey untuk order di atas <mono>Rp10 juta</mono>",
+      "exportBody": "Akun Anda dijaga oleh private key yang dibuat otomatis. Export hanya kalau Anda ingin memakai akun ini di wallet lain. Siapa pun yang memegang key ini bisa mengambil semua aset Anda.",
+      "exportAction": "Export key",
+      "browsers": {
+        "chrome": "Chrome",
+        "safari": "Safari",
+        "firefox": "Firefox",
+        "edge": "Edge",
+        "browser": "Browser ini"
+      },
+      "platforms": {
+        "mac": "macOS",
+        "windows": "Windows",
+        "ios": "iOS",
+        "android": "Android",
+        "linux": "Linux",
+        "device": "perangkat ini"
+      }
+    },
+    "accounts": {
+      "title": "Rekening & e-wallet",
+      "add": "Tambah",
+      "addAccount": "Tambah rekening",
+      "addTitle": "Tambah rekening atau e-wallet",
+      "emptyTitle": "Belum ada rekening tersimpan",
+      "emptyBody": "Tambahkan rekening bank atau e-wallet atas nama Anda untuk melakukan withdraw.",
+      "makePrimary": "Jadikan utama",
+      "primary": "Utama",
+      "bank": "Bank",
+      "ewallet": "E-wallet",
+      "kind": "Jenis tujuan",
+      "chooseBank": "Pilih bank",
+      "chooseWallet": "Pilih e-wallet",
+      "accountNumber": "Nomor rekening",
+      "walletNumber": "Nomor e-wallet",
+      "numberPlaceholder": "Contoh: 1234567890",
+      "ownerHint": "Nama pemilik harus sama dengan nama di KTP atas nama ({name}).",
+      "cancel": "Batal",
+      "save": "Verifikasi & simpan",
+      "withdrawNote": "Withdraw hanya bisa ke rekening bank atau e-wallet atas nama Anda sendiri.",
+      "delete": "Hapus",
+      "deleteTitle": "Hapus rekening {provider} {mask}?",
+      "deleteBody": "Rekening ini akan dihapus dari daftar tujuan withdraw Anda. Anda dapat menambahkannya kembali kapan saja.",
+      "deleteAction": "Hapus rekening",
+      "errors": {
+        "providerRequired": "Pilih bank atau e-wallet.",
+        "numberInvalid": "Masukkan 8–20 digit nomor rekening."
+      }
+    },
+    "notifications": {
+      "title": "Notifikasi",
+      "priceMove": "Pergerakan harga Apple di atas <mono>3%</mono>",
+      "activity": "Status deposit, beli, jual, withdraw",
+      "productNews": "Info produk dan saham baru"
+    },
+    "appearance": {
+      "title": "Tampilan",
+      "displayCurrency": "Mata uang tampilan",
+      "currencyNote": "Transaksi tetap dalam Rupiah.",
+      "language": "Bahasa",
+      "idr": "IDR",
+      "usd": "USD",
+      "id": "ID",
+      "en": "EN"
+    },
+    "advanced": {
+      "title": "Lanjutan",
+      "intro": "Untuk pengguna yang sudah paham pengaturan lanjutan.",
+      "walletAddress": "Wallet address",
+      "addressHidden": "Alamat wallet disembunyikan",
+      "copy": "Salin",
+      "walletProvider": "Penyedia wallet",
+      "walletProviderValue": "Mitra keamanan akun terenkripsi",
+      "chains": "Chain yang didukung",
+      "chainCount": "<mono>{count}</mono> chain. Ketersediaan tiap saham bisa berbeda di setiap chain.",
+      "slippage": "Slippage",
+      "slippageDesc": "Batas selisih harga",
+      "exportAction": "Export key"
+    },
+    "exportKey": {
+      "back": "Pengaturan",
+      "title": "Export key",
+      "warning": "Jangan bagikan key ini ke siapa pun. Tim 1stocks tidak akan pernah memintanya. Siapa pun yang memegangnya bisa mengambil semua aset Anda, dan transaksi yang sudah diproses tidak bisa dibatalkan.",
+      "storeOffline": "Saya akan menyimpan key ini di tempat aman, offline.",
+      "understandRisk": "Saya paham 1stocks tidak bisa memulihkan aset kalau key ini bocor.",
+      "continue": "Lanjut",
+      "verifyTitle": "Konfirmasi dengan Google",
+      "verifyBody": "Masuk ulang untuk memastikan ini memang Anda.",
+      "confirmAs": "Konfirmasi sebagai {email}",
+      "confirmGoogle": "Konfirmasi dengan Google",
+      "verifyFailed": "Verifikasi Google dibatalkan atau gagal. Silakan coba lagi untuk melanjutkan export key.",
+      "partnerNote": "Key ditampilkan lewat jendela aman milik mitra keamanan akun, bukan disimpan oleh 1stocks.",
+      "hiddenLabel": "Key tersembunyi",
+      "shownInPartner": "Key dibuka di jendela aman mitra. 1stocks tidak menyimpan salinannya.",
+      "show": "Tampilkan",
+      "hide": "Sembunyikan",
+      "copy": "Salin",
+      "copied": "Disalin. Hapus dari clipboard setelah Anda simpan."
+    }
   },
   "help": {
     "title": "Bantuan",
-    "faq": "Pertanyaan umum",
-    "whatIsTokenQuestion": "Apa itu token saham?",
-    "whatIsTokenAnswer": "Token saham memberi eksposur terhadap perubahan nilai saham acuan. Hak pemegang dan risikonya mengikuti ketentuan masing-masing penerbit.",
-    "compareQuestion": "Bagaimana 1Stocks membandingkan penerbit Apple?",
-    "compareAnswer": "1Stocks meminta penawaran AAPLx dan AAPLon untuk nominal yang sama. Rekomendasi muncul jika data eksposur, kelayakan, dan biaya memenuhi syarat perbandingan.",
-    "previewQuestion": "Apakah pratinjau membeli token Apple?",
-    "previewAnswer": "Pratinjau menampilkan estimasi jumlah token, biaya, dan ketentuan penerbit. Tahap ini tidak memindahkan dana atau token.",
-    "walletQuestion": "Di mana saya bisa melihat alamat dompet?",
-    "walletAnswer": "Setelah masuk, alamat wallet tersedia di menu Akun dan Pengaturan. Saldo SOL devnet hanya tersedia untuk alamat Solana ketika layanan pembacaan saldo terhubung.",
-    "fundingQuestion": "Apakah deposit, withdraw, dan jual sudah tersedia?",
-    "fundingAnswer": "Ketiganya belum tersedia di demo ini. Kamu tetap bisa melihat estimasi pembelian Apple tanpa saldo rupiah.",
-    "disclaimer": "Baca risiko dan disclaimer →"
+    "faqLabel": "Pertanyaan umum",
+    "back": "Kembali",
+    "faq": {
+      "whatIsToken": {
+        "question": "Apa itu token saham?",
+        "answer": "Token saham memberi eksposur ke perubahan harga saham acuan. Token ini bukan saham, tidak memberi hak suara, dan klaimnya ada pada penerbit."
+      },
+      "whyThreeApples": {
+        "question": "Kenapa ada tiga versi Apple?",
+        "answer": "Apple di 1stocks hadir lewat tiga produk penerbit: AAPLB dari BTech Holdings, AAPLon dari Ondo, dan AAPLx dari Backed. Ketiganya mengikuti harga Apple dengan struktur yang berbeda."
+      },
+      "howWeChoose": {
+        "question": "Bagaimana 1stocks memilih?",
+        "answer": "Pertama, token harus lolos syarat wajib: cadangan 1:1, likuiditas cukup untuk ukuran order Anda, dan sedang bisa diperdagangkan. Lalu dipilih harga per saham termurah setelah semua biaya. Kalau selisihnya di bawah 0,05%, yang cadangan dan hak ekonominya lebih baik menang."
+      },
+      "dividends": {
+        "question": "Apakah saya dapat dividen?",
+        "answer": "Kalau penerbit menginvestasikan kembali dividen bersih pajak, jumlah token berubah lewat multiplier. Dividen tidak dibayar tunai. Stock split disesuaikan lewat multiplier."
+      },
+      "whenToTrade": {
+        "question": "Kapan saya bisa transaksi?",
+        "answer": "Pratinjau ini belum mengirim order. Kalau transaksi dibuka, jam mengikuti penerbit masing-masing. Di luar jam bursa AS, harga token bisa berbeda dari harga bursa."
+      },
+      "recoveryPhrase": {
+        "question": "Apakah saya perlu membuat akun terpisah atau mencatat frasa pemulihan?",
+        "answer": "Tidak perlu akun bursa terpisah atau frasa pemulihan. Masuk dengan Google, dan mitra keamanan akun membuat wallet secara otomatis. Export key hanya kalau Anda ingin memakai wallet ini di tempat lain."
+      },
+      "moveTokens": {
+        "question": "Bisakah saya memindahkan token ke wallet lain?",
+        "answer": "Saldo ada di wallet yang dibuat untuk akun Anda. Export key memungkinkan wallet itu dipakai di aplikasi lain. Siapa pun yang memegang key bisa mengambil asetnya. Pengiriman token belum tersedia di pratinjau ini."
+      },
+      "whyNotUs": {
+        "question": "Kenapa orang di Amerika Serikat tidak bisa memakai 1stocks?",
+        "answer": "Token tidak ditawarkan kepada warga, penduduk, atau wajib pajak Amerika Serikat. 1stocks memeriksa lokasi saat masuk, pernyataan diri, tanda keterkaitan dengan AS, dan dokumen identitas."
+      },
+      "whatIsEarn": {
+        "question": "Apa itu Earn?",
+        "answer": "Earn adalah fitur untuk mendapat return dari token saham yang Anda miliki. Fitur ini belum dibuka."
+      },
+      "fees": {
+        "question": "Berapa biayanya?",
+        "answer": "Biaya mengikuti rute penerbit, termasuk jaringan dan mitra. 1stocks membandingkan harga per saham setelah semua biaya. Batas selisih harga bawaan adalah 0,5% dan bisa diubah di Lanjutan."
+      }
+    }
+  },
+  "disclaimer": {
+    "title": "Disclaimer",
+    "effective": "Berlaku sejak 20 November 2026.",
+    "back": "Kembali",
+    "notShares": {
+      "title": "Token saham bukan saham",
+      "body": "AAPLB adalah sertifikat terbitan BTech Holdings di ADGM. AAPLon adalah structured note terbitan Ondo Global Markets (BVI). AAPLx adalah tracker certificate terbitan Backed Assets (JE). Ketiganya memberi eksposur ke harga Apple tanpa kepemilikan saham langsung dan tanpa hak suara. Klaim Anda ada pada penerbit, bukan pada Apple Inc."
+    },
+    "dividends": {
+      "title": "Dividen dan aksi korporasi",
+      "body": "Ketika penerbit menginvestasikan kembali dividen bersih pajak, jumlah token berubah lewat multiplier. Dividen tidak dibayar tunai. Stock split disesuaikan lewat multiplier. Perlakuan right issue mengikuti keputusan penerbit."
+    },
+    "eligibility": {
+      "title": "Kelayakan",
+      "body": "Token ini tidak ditawarkan kepada warga, penduduk, atau wajib pajak Amerika Serikat. 1stocks memeriksa lokasi IP saat masuk, pernyataan diri, tanda keterkaitan dengan AS (tempat lahir, nomor HP), dan dokumen identitas. Ketersediaan untuk pengguna Indonesia masih harus dikonfirmasi ke masing-masing penerbit dan regulator."
+    },
+    "risk": {
+      "title": "Risiko",
+      "body": "Harga bisa turun. Di luar jam bursa AS, harga token bisa berbeda dari harga bursa. Penerbit, kustodian, atau smart contract bisa gagal. 1stocks tidak memberi saran investasi."
+    }
   },
   "devnetDemo": {
     "title": "Demo Solana Devnet",

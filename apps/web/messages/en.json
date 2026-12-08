@@ -101,6 +101,12 @@
     "history": "History | 1Stocks",
     "settings": "Settings | 1Stocks",
     "security": "Security | 1Stocks",
+    "accounts": "Bank & e-wallet | 1Stocks",
+    "notifications": "Notifications | 1Stocks",
+    "appearance": "Appearance | 1Stocks",
+    "advanced": "Advanced | 1Stocks",
+    "exportKey": "Export key | 1Stocks",
+    "disclaimer": "Disclaimer | 1Stocks",
     "withdraw": "Withdraw | 1Stocks",
     "deposit": "Deposit rupiah | 1Stocks",
     "help": "Help | 1Stocks",
@@ -1199,29 +1205,226 @@
     "tryPreview": "Try the Apple preview without a balance →"
   },
   "settings": {
-    "title": "Profile & settings",
     "sections": "Settings sections",
-    "profile": "Profile",
-    "security": "Security",
-    "help": "Help",
-    "disclaimer": "Disclaimer",
-    "passkeys": "Passkey settings and device access are not available in this demo.",
-    "verification": "Identity verification, bank accounts, and profile changes are not available in this demo."
+    "cancel": "Cancel",
+    "nav": {
+      "profile": "Profile",
+      "security": "Security",
+      "accounts": "Bank & e-wallet",
+      "notifications": "Notifications",
+      "appearance": "Appearance",
+      "advanced": "Advanced",
+      "help": "Help",
+      "disclaimer": "Disclaimer"
+    },
+    "signOut": {
+      "title": "Sign out of 1stocks?",
+      "body": "This session ends on this device. You can sign in again anytime with your Google account."
+    },
+    "profile": {
+      "signedInWith": "{email} · Google",
+      "citizenship": "Citizenship",
+      "residence": "Country of residence",
+      "birthDate": "Date of birth",
+      "countryId": "Indonesia",
+      "usPerson": "US person check",
+      "usPersonIntro": "Four checks so stock tokens are not sold to a US person.",
+      "blocked": "Account limited. Identity verification shows you are a US person. You cannot buy or deposit anymore, but you can still sell Apple and withdraw rupiah to your account.",
+      "summary": {
+        "verified": "<mono>4/4</mono> Passed · Verified",
+        "review": "<mono>3/4</mono> Passed · In review",
+        "rejected": "Rejected · US indicia"
+      },
+      "checks": {
+        "statement": "Self declaration",
+        "location": "Sign-in IP location",
+        "indicia": "US indicia (birthplace, phone)",
+        "document": "Identity document"
+      },
+      "details": {
+        "notUsPerson": "Not a US person",
+        "indonesia": "Indonesia",
+        "notFound": "Not found",
+        "foundConfirmed": "Found, confirmed with documents",
+        "verifiedKtp": "Verified · Indonesian ID",
+        "inReview": "In review",
+        "usCitizenship": "Rejected · US citizenship"
+      }
+    },
+    "security": {
+      "title": "Security",
+      "signInMethod": "Sign-in method",
+      "googleAccount": "Google · {email}",
+      "activeDevice": "Active device",
+      "deviceValue": "{browser} on {platform} · now",
+      "largeTrade": "Large trade confirmation",
+      "passkeyThreshold": "Passkey for orders above <mono>Rp10 million</mono>",
+      "exportBody": "Your account is protected by a private key created automatically. Export it only if you want to use this account in another wallet. Anyone who holds this key can take all of your assets.",
+      "exportAction": "Export key",
+      "browsers": {
+        "chrome": "Chrome",
+        "safari": "Safari",
+        "firefox": "Firefox",
+        "edge": "Edge",
+        "browser": "This browser"
+      },
+      "platforms": {
+        "mac": "macOS",
+        "windows": "Windows",
+        "ios": "iOS",
+        "android": "Android",
+        "linux": "Linux",
+        "device": "this device"
+      }
+    },
+    "accounts": {
+      "title": "Bank & e-wallet",
+      "add": "Add",
+      "addAccount": "Add account",
+      "addTitle": "Add a bank account or e-wallet",
+      "emptyTitle": "No saved accounts yet",
+      "emptyBody": "Add a bank account or e-wallet in your name to withdraw.",
+      "makePrimary": "Make primary",
+      "primary": "Primary",
+      "bank": "Bank",
+      "ewallet": "E-wallet",
+      "kind": "Destination type",
+      "chooseBank": "Choose a bank",
+      "chooseWallet": "Choose an e-wallet",
+      "accountNumber": "Account number",
+      "walletNumber": "E-wallet number",
+      "numberPlaceholder": "Example: 1234567890",
+      "ownerHint": "The account name must match the name on your ID ({name}).",
+      "cancel": "Cancel",
+      "save": "Verify & save",
+      "withdrawNote": "Withdrawals can only go to a bank account or e-wallet in your own name.",
+      "delete": "Delete",
+      "deleteTitle": "Delete {provider} account {mask}?",
+      "deleteBody": "This account will be removed from your withdraw destinations. You can add it again anytime.",
+      "deleteAction": "Delete account",
+      "errors": {
+        "providerRequired": "Choose a bank or e-wallet.",
+        "numberInvalid": "Enter 8–20 digits."
+      }
+    },
+    "notifications": {
+      "title": "Notifications",
+      "priceMove": "Apple price move above <mono>3%</mono>",
+      "activity": "Deposit, buy, sell, and withdraw status",
+      "productNews": "Product news and new stocks"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "displayCurrency": "Display currency",
+      "currencyNote": "Transactions stay in rupiah.",
+      "language": "Language",
+      "idr": "IDR",
+      "usd": "USD",
+      "id": "ID",
+      "en": "EN"
+    },
+    "advanced": {
+      "title": "Advanced",
+      "intro": "For people who already understand advanced settings.",
+      "walletAddress": "Wallet address",
+      "addressHidden": "Wallet address hidden",
+      "copy": "Copy",
+      "walletProvider": "Wallet provider",
+      "walletProviderValue": "Encrypted account security partner",
+      "chains": "Supported chains",
+      "chainCount": "<mono>{count}</mono> chains. Each stock may not be available on every chain.",
+      "slippage": "Slippage",
+      "slippageDesc": "Price difference limit",
+      "exportAction": "Export key"
+    },
+    "exportKey": {
+      "back": "Settings",
+      "title": "Export key",
+      "warning": "Do not share this key with anyone. The 1stocks team will never ask for it. Anyone who holds it can take all of your assets, and processed transactions cannot be reversed.",
+      "storeOffline": "I will store this key somewhere safe, offline.",
+      "understandRisk": "I understand 1stocks cannot recover assets if this key leaks.",
+      "continue": "Continue",
+      "verifyTitle": "Confirm with Google",
+      "verifyBody": "Sign in again to confirm this is you.",
+      "confirmAs": "Confirm as {email}",
+      "confirmGoogle": "Confirm with Google",
+      "verifyFailed": "Google verification was cancelled or failed. Try again to continue exporting the key.",
+      "partnerNote": "The key is shown in the account security partner's secure window. 1stocks does not store it.",
+      "hiddenLabel": "Key hidden",
+      "shownInPartner": "The key opened in the partner's secure window. 1stocks does not keep a copy.",
+      "show": "Show",
+      "hide": "Hide",
+      "copy": "Copy",
+      "copied": "Copied. Clear it from the clipboard after you store it."
+    }
   },
   "help": {
     "title": "Help",
-    "faq": "Common questions",
-    "whatIsTokenQuestion": "What is a stock token?",
-    "whatIsTokenAnswer": "A stock token gives exposure to changes in the reference stock's value. Holder rights and risk follow each issuer's terms.",
-    "compareQuestion": "How does 1Stocks compare Apple issuers?",
-    "compareAnswer": "1Stocks requests AAPLx and AAPLon offers for the same amount. A recommendation appears when exposure, eligibility, and cost data meet the comparison rules.",
-    "previewQuestion": "Does the preview buy an Apple token?",
-    "previewAnswer": "The preview shows the estimated token amount, fees, and issuer terms. This step does not move funds or tokens.",
-    "walletQuestion": "Where can I see the wallet address?",
-    "walletAnswer": "After you sign in, your wallet address appears in the Account menu and Settings. Devnet SOL balance is available for Solana addresses when the balance service is connected.",
-    "fundingQuestion": "Are deposit, withdraw, and sell available?",
-    "fundingAnswer": "None of the three are available in this demo. You can still view an Apple purchase estimate without a rupiah balance.",
-    "disclaimer": "Read the risks and disclaimer →"
+    "faqLabel": "Common questions",
+    "back": "Back",
+    "faq": {
+      "whatIsToken": {
+        "question": "What is a stock token?",
+        "answer": "A stock token gives exposure to the reference stock's price. It is not a share, it has no voting rights, and the claim is on the issuer."
+      },
+      "whyThreeApples": {
+        "question": "Why are there three Apple versions?",
+        "answer": "Apple on 1stocks is offered through three issuer products: AAPLB from BTech Holdings, AAPLon from Ondo, and AAPLx from Backed. Each tracks the Apple price with a different structure."
+      },
+      "howWeChoose": {
+        "question": "How does 1stocks choose?",
+        "answer": "First, a token must pass the required checks: 1:1 reserves, enough liquidity for your order size, and an active market. Then 1stocks picks the lowest price per share after all fees. If the gap is under 0.05%, the one with stronger reserves and economic rights wins."
+      },
+      "dividends": {
+        "question": "Do I receive dividends?",
+        "answer": "When the issuer reinvests dividends after tax, the token count changes through a multiplier. Dividends are not paid in cash. Stock splits are adjusted through the multiplier."
+      },
+      "whenToTrade": {
+        "question": "When can I transact?",
+        "answer": "This preview does not send orders. If trading opens, hours follow each issuer. Outside US market hours, the token price can differ from the exchange price."
+      },
+      "recoveryPhrase": {
+        "question": "Do I need a separate account or a recovery phrase?",
+        "answer": "You do not need a separate brokerage account or a recovery phrase. Sign in with Google, and the account security partner creates the wallet automatically. Export the key only if you want to use this wallet somewhere else."
+      },
+      "moveTokens": {
+        "question": "Can I move tokens to another wallet?",
+        "answer": "The balance sits in the wallet created for your account. Exporting the key lets that wallet be used in another app. Anyone who holds the key can take the assets. Sending tokens is not available in this preview."
+      },
+      "whyNotUs": {
+        "question": "Why can't people in the United States use 1stocks?",
+        "answer": "These tokens are not offered to US citizens, residents, or taxpayers. 1stocks checks sign-in location, self-declaration, US indicia, and identity documents."
+      },
+      "whatIsEarn": {
+        "question": "What is Earn?",
+        "answer": "Earn is a way to receive a return on stock tokens you hold. It is not open yet."
+      },
+      "fees": {
+        "question": "What does it cost?",
+        "answer": "Fees follow the issuer route, including network and partner costs. 1stocks compares the price per share after all fees. The default price-difference limit is 0.5% and can be changed in Advanced."
+      }
+    }
+  },
+  "disclaimer": {
+    "title": "Disclaimer",
+    "effective": "Effective November 20, 2026.",
+    "back": "Back",
+    "notShares": {
+      "title": "Stock tokens are not shares",
+      "body": "AAPLB is a certificate issued by BTech Holdings in ADGM. AAPLon is a structured note issued by Ondo Global Markets (BVI). AAPLx is a tracker certificate issued by Backed Assets (JE). All three give exposure to the Apple price without direct share ownership and without voting rights. Your claim is on the issuer, not on Apple Inc."
+    },
+    "dividends": {
+      "title": "Dividends and corporate actions",
+      "body": "When the issuer reinvests dividends after tax, the token count changes through a multiplier. Dividends are not paid in cash. Stock splits are adjusted through the multiplier. A rights issue follows the issuer's decision."
+    },
+    "eligibility": {
+      "title": "Eligibility",
+      "body": "These tokens are not offered to US citizens, residents, or taxpayers. 1stocks checks the sign-in IP location, a self-declaration, US indicia (birthplace, phone number), and identity documents. Availability for people in Indonesia still has to be confirmed with each issuer and regulator."
+    },
+    "risk": {
+      "title": "Risk",
+      "body": "Prices can fall. Outside US market hours, the token price can differ from the exchange price. An issuer, custodian, or smart contract can fail. 1stocks does not give investment advice."
+    }
   },
   "devnetDemo": {
     "title": "Solana devnet demo",

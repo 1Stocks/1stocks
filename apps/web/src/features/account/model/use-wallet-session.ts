@@ -20,6 +20,7 @@ export type WalletSession =
       wallet: Wallet;
       embeddedWalletAddress?: string;
       logout: () => void;
+      exportWallet: () => Promise<void>;
       pending: boolean;
       failed: boolean;
     };
