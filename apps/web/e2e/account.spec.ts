@@ -44,7 +44,8 @@ test.describe("account", () => {
 
     await page.goto("/settings/advanced");
     await waitForFixture(page, "signed-in");
-    await expect(page.getByText(e2eFixtureWallet)).toBeVisible();
+    await expect(page.getByRole("img", { name: "Alamat wallet disembunyikan" })).toBeVisible();
+    await expect(page.getByText(e2eFixtureWallet)).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Salin" })).toBeVisible();
     expect(e2eFixtureWallet.startsWith("1111")).toBe(true);
 

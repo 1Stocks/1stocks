@@ -136,7 +136,7 @@ test.describe("settings", () => {
 
     await page.goto("/settings/advanced");
     await waitForFixture(page, "signed-in");
-    await expect(page.getByText(e2eFixtureWallet)).toBeVisible();
+    await expect(page.getByRole("img", { name: "Alamat wallet disembunyikan" })).toBeVisible();
     await page.getByRole("radio", { name: "1,0%" }).click({ force: true });
     await expect(page.getByRole("radio", { name: "1,0%" })).toBeChecked();
   });
@@ -170,6 +170,29 @@ test.describe("settings", () => {
     await expect(
       page.getByRole("alert").filter({ hasText: "Verifikasi Google dibatalkan" }),
     ).toBeVisible();
+  });
+
+  test("advanced page keeps the wallet address out of the HTML and still copies it", async ({
+    page,
+    browserName,
+  }) => {
+    if (browserName !== "webkit") {
+      await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    }
+    await setFixtureSession(page.context(), "signed-in");
+    await page.goto("/settings/advanced");
+    await waitForFixture(page, "signed-in");
+    await expect(page.getByRole("img", { name: "Alamat wallet disembunyikan" })).toBeVisible();
+
+    const html = await page.content();
+    expect(html).not.toContain(e2eFixtureWallet);
+
+    if (browserName === "webkit") return;
+
+    await page.getByRole("button", { name: "Salin" }).click();
+    await expect(page.getByText("Alamat disalin.")).toBeVisible();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toBe(e2eFixtureWallet);
   });
 
   test("advanced rows stack on a phone without sideways scroll", async ({ page }) => {

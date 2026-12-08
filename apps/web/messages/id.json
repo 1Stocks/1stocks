@@ -772,6 +772,7 @@
       "title": "Lanjutan",
       "intro": "Untuk pengguna yang sudah paham pengaturan lanjutan.",
       "walletAddress": "Wallet address",
+      "addressHidden": "Alamat wallet disembunyikan",
       "copy": "Salin",
       "walletProvider": "Penyedia wallet",
       "walletProviderValue": "Mitra keamanan akun terenkripsi",

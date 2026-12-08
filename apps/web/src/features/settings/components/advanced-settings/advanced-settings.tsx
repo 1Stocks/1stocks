@@ -14,6 +14,7 @@ import {
   slippageOptions,
   supportedChains,
 } from "@/features/settings/model/advanced-settings";
+import { MaskedWalletAddress } from "@/features/settings/components/masked-wallet-address";
 import { SettingsInfoRow } from "@/features/settings/components/settings-info-row";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatDecimalPoint } from "@/lib/formatters";
@@ -43,9 +44,7 @@ export function AdvancedSettings() {
         <SettingsInfoRow
           label={t("walletAddress")}
           value={
-            <span className="font-mono break-all tabular-nums">
-              {address ?? account("preparingWallet")}
-            </span>
+            address ? <MaskedWalletAddress length={address.length} /> : account("preparingWallet")
           }
           action={
             <Button

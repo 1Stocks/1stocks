@@ -772,6 +772,7 @@
       "title": "Advanced",
       "intro": "For people who already understand advanced settings.",
       "walletAddress": "Wallet address",
+      "addressHidden": "Wallet address hidden",
       "copy": "Copy",
       "walletProvider": "Wallet provider",
       "walletProviderValue": "Encrypted account security partner",
