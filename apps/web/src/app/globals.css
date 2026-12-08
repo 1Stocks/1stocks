@@ -302,6 +302,12 @@
   animation: ticker-marquee 28s linear infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .animate-ticker-marquee {
+    animation: none;
+  }
+}
+
 .ticker-marquee-group:hover .animate-ticker-marquee,
 .ticker-marquee-group:focus-within .animate-ticker-marquee {
   animation-play-state: paused;
