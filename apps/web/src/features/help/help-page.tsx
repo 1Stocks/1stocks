@@ -17,10 +17,10 @@ export async function HelpPage() {
           <AccordionItem
             key={key}
             value={key}
-            className="mb-2 rounded-xl border border-border bg-background px-4 last:mb-0"
+            className="mb-2 last:mb-0"
           >
             <AccordionTrigger>{t(`faq.${key}.question`)}</AccordionTrigger>
-            <AccordionContent className="text-sm text-muted-foreground">
+            <AccordionContent>
               {t(`faq.${key}.answer`)}
             </AccordionContent>
           </AccordionItem>
