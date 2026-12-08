@@ -3,8 +3,13 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldLabel } from "@/components/ui/field";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+} from "@/components/ui/input-group";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { useWalletSession } from "@/features/account/model/use-wallet-session";
@@ -36,29 +41,28 @@ export function AdvancedSettings() {
 
   return (
     <Card>
+      <CardHeader>
+        <CardTitle className="text-lg font-semibold">{t("title")}</CardTitle>
+        <CardDescription>{t("intro")}</CardDescription>
+      </CardHeader>
       <CardContent className="grid gap-5">
-        <div>
-          <h1 className="text-lg font-semibold">{t("title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("intro")}</p>
+        <div className="grid gap-2">
+          <p className="text-sm text-muted-foreground">{t("walletAddress")}</p>
+          <InputGroup size="sm">
+            <div className="min-w-0 flex-1">
+              {address ? (
+                <MaskedWalletAddress length={address.length} />
+              ) : (
+                <span className="text-sm text-muted-foreground">{account("preparingWallet")}</span>
+              )}
+            </div>
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton size="xs" disabled={!address} onClick={() => void copyAddress()}>
+                {t("copy")}
+              </InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>
         </div>
-        <SettingsInfoRow
-          label={t("walletAddress")}
-          value={
-            address ? <MaskedWalletAddress length={address.length} /> : account("preparingWallet")
-          }
-          action={
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              className="w-full sm:w-auto"
-              disabled={!address}
-              onClick={() => void copyAddress()}
-            >
-              {t("copy")}
-            </Button>
-          }
-        />
         <SettingsInfoRow label={t("walletProvider")} value={t("walletProviderValue")} />
         <Separator />
         <div className="grid min-w-0 gap-3">

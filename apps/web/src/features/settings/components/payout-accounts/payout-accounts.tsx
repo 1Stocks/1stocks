@@ -29,7 +29,7 @@ export function PayoutAccounts() {
         <Card>
           {book.accounts.length === 0 ? null : (
             <CardHeader>
-              <CardTitle className="text-2xl">{t("title")}</CardTitle>
+              <CardTitle className="text-lg font-semibold">{t("title")}</CardTitle>
               <CardAction>
                 <Button type="button" size="sm" onClick={book.startAdd}>
                   <Plus aria-hidden />

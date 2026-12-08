@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
@@ -14,8 +14,10 @@ export function NotificationSettings() {
 
   return (
     <Card>
+      <CardHeader>
+        <CardTitle className="text-lg font-semibold">{t("title")}</CardTitle>
+      </CardHeader>
       <CardContent className="grid gap-1">
-        <h1 className="mb-3 text-lg font-semibold">{t("title")}</h1>
         {notificationPreferenceOrder.map((id, index) => (
           <div key={id}>
             {index > 0 ? <Separator /> : null}

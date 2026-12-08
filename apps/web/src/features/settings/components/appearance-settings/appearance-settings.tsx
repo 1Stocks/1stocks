@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldLabel } from "@/components/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
@@ -28,8 +28,10 @@ export function AppearanceSettings() {
 
   return (
     <Card>
+      <CardHeader>
+        <CardTitle className="text-lg font-semibold">{t("title")}</CardTitle>
+      </CardHeader>
       <CardContent className="grid gap-4">
-        <h1 className="text-lg font-semibold">{t("title")}</h1>
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div className="min-w-0">
             <p className="text-sm font-medium">{t("displayCurrency")}</p>

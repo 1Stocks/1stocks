@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { useWalletSession } from "@/features/account/model/use-wallet-session";
 import { SettingsDefinitionRow } from "@/features/settings/components/settings-info-row";
@@ -32,8 +32,10 @@ export function SecurityPanel() {
 
   return (
     <Card>
+      <CardHeader>
+        <CardTitle className="text-lg font-semibold">{t("title")}</CardTitle>
+      </CardHeader>
       <CardContent className="grid gap-5">
-        <h1 className="text-lg font-semibold">{t("title")}</h1>
         <dl className="grid gap-3">
           <SettingsDefinitionRow
             label={t("signInMethod")}

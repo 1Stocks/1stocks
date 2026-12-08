@@ -57,7 +57,7 @@ export function AddAccountForm({
     <form onSubmit={form.handleSubmit(onSave)} noValidate>
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">{t("addTitle")}</CardTitle>
+          <CardTitle className="text-lg font-semibold">{t("addTitle")}</CardTitle>
         </CardHeader>
         <CardContent>
           <FieldGroup>
