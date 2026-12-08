@@ -18,6 +18,7 @@ import {
   payoutProvider,
   type PayoutAccount,
 } from "@/features/settings/model/payout-accounts.mock";
+import { PayoutProviderMark } from "../payout-provider-mark";
 
 export function PayoutAccountRow({
   account,
@@ -34,8 +35,8 @@ export function PayoutAccountRow({
 
   return (
     <Item role="listitem" className="px-0">
-      <ItemMedia className="grid size-10 place-items-center rounded-lg bg-secondary text-xs font-semibold">
-        {provider.name.slice(0, 3)}
+      <ItemMedia className="size-auto">
+        <PayoutProviderMark provider={provider} />
       </ItemMedia>
       <ItemContent>
         <ItemTitle className="font-mono tabular-nums">

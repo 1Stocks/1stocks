@@ -6,15 +6,20 @@ export type PayoutProvider = {
   id: string;
   kind: PayoutKind;
   name: string;
+  logo: string;
+  /** Shown on a white chip. */
+  light?: boolean;
 };
 
+const brand = (file: string) => `/landing/goldify/brands/${file}`;
+
 export const payoutProviders = [
-  { id: "bca", kind: "bank", name: "BCA" },
-  { id: "bni", kind: "bank", name: "BNI" },
-  { id: "bri", kind: "bank", name: "BRI" },
-  { id: "mandiri", kind: "bank", name: "Mandiri" },
-  { id: "gopay", kind: "ewallet", name: "GoPay" },
-  { id: "ovo", kind: "ewallet", name: "OVO" },
+  { id: "bca", kind: "bank", name: "BCA", logo: brand("bca.svg"), light: true },
+  { id: "bni", kind: "bank", name: "BNI", logo: brand("bni.svg"), light: true },
+  { id: "bri", kind: "bank", name: "BRI", logo: brand("bri.png"), light: true },
+  { id: "mandiri", kind: "bank", name: "Mandiri", logo: brand("mandiri.svg"), light: true },
+  { id: "gopay", kind: "ewallet", name: "GoPay", logo: brand("gopay.webp"), light: true },
+  { id: "ovo", kind: "ewallet", name: "OVO", logo: brand("ovo.svg"), light: true },
 ] as const satisfies readonly PayoutProvider[];
 
 export type PayoutProviderId = (typeof payoutProviders)[number]["id"];

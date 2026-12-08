@@ -20,6 +20,7 @@ import {
   type PayoutKind,
 } from "@/features/settings/model/payout-accounts.mock";
 import { cn } from "@/lib/utils";
+import { PayoutProviderMark } from "../payout-provider-mark";
 
 function fieldMessage(
   value: string | undefined,
@@ -96,10 +97,11 @@ export function AddAccountForm({
                   <FieldLabel
                     key={provider.id}
                     className={cn(
-                      "h-16 w-auto cursor-pointer flex-col items-center justify-center rounded-lg border border-border has-data-checked:border-primary",
+                      "pt-4 pb-3 w-auto cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-border has-data-checked:border-primary",
                     )}
                   >
                     <RadioGroupItem value={provider.id} className="sr-only" />
+                    <PayoutProviderMark provider={provider} />
                     <span className="text-sm font-medium">{provider.name}</span>
                   </FieldLabel>
                 ))}
