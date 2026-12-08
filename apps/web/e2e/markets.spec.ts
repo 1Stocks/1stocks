@@ -36,7 +36,7 @@ test.describe("markets", () => {
     ).toBeVisible();
     await expect(page.getByText("Katalog resmi.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Buka pratinjau Apple →" })).toHaveCount(0);
-    await page.getByRole("button", { name: "← Pasar" }).click();
+    await page.getByRole("button", { name: "Pasar", exact: true }).click();
     await expect(page).toHaveURL(/\/markets$/);
 
     await page.goto("/markets/us0378331005");

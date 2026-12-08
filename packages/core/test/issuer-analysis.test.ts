@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { StockQuotesResponse } from "@1stocks/shared";
+import { tokenRegistry, type StockQuotesResponse } from "@1stocks/shared";
 import { previewRoute } from "../src/issuer-selection";
 import { explainIssuers, parseExplanation } from "../src/issuer-analysis";
 
@@ -9,7 +9,12 @@ function sample(expiresAt: string): StockQuotesResponse {
     source: "LI.FI",
     cluster: "solana-mainnet",
     mode: "quote-only",
-    input: { symbol: "IDRX", mint: "unused", amountAtomic: "100000", decimals: 2 },
+    input: {
+      symbol: "IDRX",
+      mint: tokenRegistry.IDRX.solanaMainnet.mint.address,
+      amountAtomic: "100000",
+      decimals: 2,
+    },
     quotes: [
       {
         status: "quoted",
@@ -19,7 +24,12 @@ function sample(expiresAt: string): StockQuotesResponse {
         expiresAt,
         router: null,
         route: previewRoute("AAPLx", "test", null),
-        output: { symbol: "AAPLx", mint: "unused", amountAtomic: "11", decimals: 8 },
+        output: {
+          symbol: "AAPLx",
+          mint: tokenRegistry.AAPLx.solanaMainnet.mint.address,
+          amountAtomic: "11",
+          decimals: 8,
+        },
         minimumOutputAtomic: "10",
         idrxPerToken: "0",
         feeCosts: [],
@@ -65,7 +75,16 @@ test("parses structured output and handles provider rate limits and invalid evid
               {
                 type: "output_text",
                 text: JSON.stringify({
-                  points: [{ text: "Kelayakan belum diketahui.", evidence: [evidence] }],
+                  points: [
+                    {
+                      text: "Rujukan penerbit Apple.",
+                      evidence: ["terms-AAPLx", "terms-AAPLon", evidence],
+                    },
+                    {
+                      text: "AAPLB dibatasi untuk Indonesia.",
+                      evidence: ["terms-AAPLB", "policy-bstocks"],
+                    },
+                  ],
                 }),
               },
             ],
@@ -97,6 +116,15 @@ test("allows citations to official catalog entries with their network restrictio
     assert.equal(input.routeEvidence[0].kind, "same-chain");
     assert.equal(input.routeEvidence[0].provider, "LI.FI");
     assert.equal(input.routeEvidence[0].mode, "quote-only");
+    assert.deepEqual(
+      input.issuerTerms.map((p: { token: string }) => p.token),
+      ["AAPLx", "AAPLon", "AAPLB"],
+    );
+    for (const term of input.issuerTerms) {
+      assert.ok(term.source.startsWith("https://"));
+      assert.match(term.reviewedAt, /^\d{4}-\d{2}-\d{2}$/);
+      assert.ok(term.disclosed);
+    }
     const catalog = input.officialCatalog;
     const bstocks = catalog.find((item: { id: string }) => item.id === "catalog-bstocks");
     assert.equal(bstocks.symbol, "AAPLB");
@@ -120,7 +148,16 @@ test("allows citations to official catalog entries with their network restrictio
             {
               type: "output_text",
               text: JSON.stringify({
-                points: [{ text: "AAPLB tersedia di jaringan BNB.", evidence: [bstocks.id] }],
+                points: [
+                  {
+                    text: "Dokumen xStocks dan Ondo menjelaskan instrumennya.",
+                    evidence: ["terms-AAPLx", "terms-AAPLon"],
+                  },
+                  {
+                    text: "AAPLB di BNB dibatasi untuk Indonesia.",
+                    evidence: [bstocks.id, "terms-AAPLB", "policy-bstocks"],
+                  },
+                ],
               }),
             },
           ],
@@ -129,4 +166,30 @@ test("allows citations to official catalog entries with their network restrictio
     });
   };
   assert.equal((await explainIssuers(data, "test", "test", request)).status, "OK");
+});
+
+test("refuses test-token funding and an Apple test mint before calling OpenAI", async () => {
+  const data = sample(new Date(Date.now() + 60000).toISOString());
+  const request = async () => {
+    throw new Error("Unexpected model call");
+  };
+  const mock = "35Tj3MVV2tRXsD8FFptWnrw1qGxQUeghDkRjPFSLcegg";
+  assert.equal(
+    (
+      await explainIssuers(
+        { ...data, input: { ...data.input, mint: mock } },
+        "test",
+        "test",
+        request,
+      )
+    ).status,
+    "INVALID_QUOTE_EVIDENCE",
+  );
+  const quotes = data.quotes.map((q) =>
+    q.status === "quoted" ? { ...q, output: { ...q.output, mint: mock } } : q,
+  );
+  assert.equal(
+    (await explainIssuers({ ...data, quotes }, "test", "test", request)).status,
+    "INVALID_QUOTE_EVIDENCE",
+  );
 });

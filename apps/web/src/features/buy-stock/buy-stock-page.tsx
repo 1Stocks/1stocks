@@ -9,15 +9,24 @@ import { PurchaseSuccess } from "./components/purchase-success";
 import { StockDetail } from "./components/stock-detail";
 import { useBuyStock } from "./use-buy-stock";
 
-export function BuyStockPage({ symbol }: { symbol: SupportedSymbol }) {
+type Props = {
+  symbol: SupportedSymbol;
+  demos: Record<"AAPLx" | "AAPLon", import("@/types/devnet-buy").DemoBuyConfig | null>;
+};
+export function BuyStockPage({ symbol, demos }: Props) {
   const session = useWalletSession();
   const sessionKey = session.status === "signed-in" ? session.userId : session.status;
   return (
-    <BuyStockFlow key={sessionKey} symbol={symbol} canQuote={canPreviewStock(session.status)} />
+    <BuyStockFlow
+      key={sessionKey}
+      symbol={symbol}
+      demos={demos}
+      canQuote={canPreviewStock(session.status)}
+    />
   );
 }
 
-function BuyStockFlow({ symbol, canQuote }: { symbol: SupportedSymbol; canQuote: boolean }) {
+function BuyStockFlow({ symbol, canQuote, demos }: Props & { canQuote: boolean }) {
   const flow = useBuyStock(symbol);
   const step = flow.step;
   switch (step.name) {
@@ -42,6 +51,7 @@ function BuyStockFlow({ symbol, canQuote }: { symbol: SupportedSymbol; canQuote:
     case "review":
       return (
         <OrderReview
+          demo={demos[step.review.quote.token]}
           review={step.review}
           isCurrent={flow.isReviewCurrent}
           isRequesting={flow.isRequesting}

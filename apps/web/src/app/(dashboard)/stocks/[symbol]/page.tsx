@@ -1,9 +1,12 @@
+import { demoBuyConfig } from "@/server/devnet-buy-config";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { catalog } from "@1stocks/asset-catalog/catalog";
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
 import { BuyStockPage } from "@/features/buy-stock";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -22,5 +25,10 @@ export default async function StockRoute({ params }: { params: Promise<{ symbol:
   const { symbol } = await params;
   const stock = findSupportedStock(symbol);
   if (!stock) notFound();
-  return <BuyStockPage symbol={stock.symbol} />;
+  return (
+    <BuyStockPage
+      symbol={stock.symbol}
+      demos={{ AAPLx: demoBuyConfig("AAPLx"), AAPLon: demoBuyConfig("AAPLon") }}
+    />
+  );
 }

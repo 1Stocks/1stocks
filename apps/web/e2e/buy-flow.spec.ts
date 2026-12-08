@@ -77,6 +77,10 @@ test.describe("buy flow", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Tinjau estimasi Apple" }),
     ).toBeVisible();
+    await expect(
+      page.getByText("Pembelian devnet belum dikonfigurasi.", { exact: false }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Setujui pembelian token uji" })).toHaveCount(0);
     await expect(page.getByText("Biaya LI.FI")).toBeVisible();
     await expect(page.getByText("AAPLx", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Selesaikan pratinjau" }).click();

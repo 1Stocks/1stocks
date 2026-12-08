@@ -1,6 +1,6 @@
 "use client";
 
-import type { RefObject } from "react";
+import { useState, type RefObject } from "react";
 import { ArrowLeft } from "lucide-react";
 import { issuerProfiles, tokenRegistry } from "@1stocks/shared";
 import { useTranslations } from "next-intl";
@@ -21,7 +21,12 @@ import {
 import { FeeBreakdown } from "../fee-breakdown";
 import { RequestError } from "../request-error";
 
+import dynamic from "next/dynamic";
+import type { DemoBuyConfig } from "@/types/devnet-buy";
+const DevnetBuy = dynamic(() => import("../devnet-buy/devnet-buy").then((m) => m.DevnetBuy));
+
 export function OrderReview({
+  demo,
   review,
   isCurrent,
   isRequesting,
@@ -30,6 +35,7 @@ export function OrderReview({
   onBack,
   onConfirm,
 }: {
+  demo: DemoBuyConfig | null;
   review: Review;
   isCurrent: boolean;
   isRequesting: boolean;
@@ -39,9 +45,19 @@ export function OrderReview({
   onConfirm: () => void;
 }) {
   const t = useTranslations("buyStock");
+  const [buying, setBuying] = useState(false);
+  const d = useTranslations("demoBuy");
   const locale = useActiveLocale();
   const quote = review.quote;
   const route = quote.router ? t("routeVia", { router: quote.router }) : t("routeDirect");
+  if (buying && demo)
+    return (
+      <Card className="mx-auto w-full max-w-lg">
+        <CardContent>
+          <DevnetBuy config={demo} review={review} onBack={() => setBuying(false)} />
+        </CardContent>
+      </Card>
+    );
   return (
     <Card className="mx-auto w-full max-w-lg" aria-busy={isRequesting}>
       <CardHeader>
@@ -111,6 +127,13 @@ export function OrderReview({
             {t("expiredContinue")}
           </p>
         ) : null}
+        {demo && BigInt(review.set.amount) <= 5000000n ? (
+          <Button disabled={!isCurrent || isRequesting} onClick={() => setBuying(true)}>
+            {d("title")}
+          </Button>
+        ) : (
+          <p className="text-sm text-muted-foreground">{d(demo ? "limit" : "disabled")}</p>
+        )}
         <RequestError problem={requestError} />
         <Button type="button" className="w-full" disabled={isRequesting} onClick={onConfirm}>
           {isRequesting ? t("refreshing") : isCurrent ? t("finishPreview") : t("refreshEstimate")}

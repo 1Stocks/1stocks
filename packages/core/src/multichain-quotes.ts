@@ -12,7 +12,11 @@ import {
 import { catalog, catalogAvailability } from "@1stocks/asset-catalog/catalog";
 import { findSupportedStock, type SupportedSymbol } from "@1stocks/asset-catalog/supported-stocks";
 import { issuerJurisdictionPolicy } from "@1stocks/asset-catalog/issuer-policies";
-import { SOLANA_MAINNET, SOLANA_MAINNET_CHAIN_ID } from "@1stocks/asset-catalog/networks";
+import {
+  catalogDeploymentId,
+  SOLANA_MAINNET,
+  SOLANA_MAINNET_CHAIN_ID,
+} from "@1stocks/asset-catalog/networks";
 import { normalizeXstocksExposure, readXstocksExposure } from "./share-exposure";
 import { isAtomic, normalizeLifiFees } from "./lifi-quote-data";
 
@@ -57,6 +61,37 @@ const targets = [
     decimals: 18,
   },
 ] as const satisfies readonly (RouteToken & { token: BuyToken; issuer: "xstocks" | "ondo" })[];
+
+// Check both ends of a quoted route against the same mainnet deployments used to request it.
+export function isOfficialAppleOffer(offer: Extract<MultichainOffer, { status: "quoted" }>) {
+  const matches = (
+    asset: RouteToken,
+    leg: { chainId: string; address: string },
+    quantity: { mint: string; decimals: number },
+  ) => {
+    const chain = networks[asset.chainId].id;
+    const expected = catalogDeploymentId(chain, asset.address);
+    return (
+      chain === leg.chainId &&
+      asset.decimals === quantity.decimals &&
+      catalogDeploymentId(chain, leg.address) === expected &&
+      catalogDeploymentId(chain, quantity.mint) === expected
+    );
+  };
+  return (
+    offer.route.provider === "LI.FI" &&
+    offer.funding.symbol === "USDC" &&
+    offer.output.symbol === offer.token &&
+    Object.values(usdc).some((asset) => matches(asset, offer.route.funding, offer.funding)) &&
+    targets.some(
+      (asset) =>
+        asset.token === offer.token &&
+        asset.issuer === offer.route.issuer &&
+        networks[asset.chainId].name === offer.network &&
+        matches(asset, offer.route.deployment, offer.output),
+    )
+  );
+}
 
 function catalogProducts(symbol: SupportedSymbol) {
   const stock = findSupportedStock(symbol);

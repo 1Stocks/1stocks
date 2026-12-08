@@ -9,7 +9,10 @@ test.describe("stock detail", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Apple Inc." })).toBeVisible();
     await expect(page.getByLabel("Jumlah (rupiah)")).toBeVisible();
     await expect(page.getByRole("button", { name: "Lihat estimasi" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "← Pasar" })).toHaveAttribute("href", "/markets");
+    await expect(page.getByRole("button", { name: "Pasar", exact: true })).toHaveAttribute(
+      "href",
+      "/markets",
+    );
     await expect(page.getByText("Jual Apple · Belum tersedia")).toBeVisible();
   });
 

@@ -22,7 +22,15 @@ const analysisBody = {
   points: [
     {
       text: "Fixture explanation compares the two quoted products.",
-      evidence: ["eligibility"],
+      evidence: ["eligibility", "terms-AAPLon"],
+    },
+  ],
+  issuerSources: [
+    {
+      id: "terms-AAPLon",
+      token: "AAPLon",
+      source: "https://app.ondo.finance/assets/aaplon",
+      reviewedAt: "2026-12-08",
     },
   ],
   freshness: [
@@ -71,6 +79,9 @@ test.describe("issuer analysis", () => {
     await expect(
       page.getByText("Fixture explanation compares the two quoted products."),
     ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Dokumen AAPLon · ditinjau 2026-12-08" }),
+    ).toHaveAttribute("href", "https://app.ondo.finance/assets/aaplon");
     await expect(page.getByText(/fixture-model/)).toBeVisible();
   });
 
