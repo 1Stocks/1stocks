@@ -34,7 +34,7 @@ export function SecurityPanel() {
     <Card>
       <CardContent className="grid gap-5">
         <h1 className="text-lg font-semibold">{t("title")}</h1>
-        <dl className="grid gap-4">
+        <dl className="grid gap-3">
           <SettingsDefinitionRow
             label={t("signInMethod")}
             value={email ? t("googleAccount", { email }) : common("notAvailable")}
