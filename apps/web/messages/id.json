@@ -1,4 +1,28 @@
 {
+  "demoBuy": {
+    "portfolio": "Lihat saldo wallet",
+    "holdings": "Saldo token uji · Solana Devnet",
+    "title": "Beli di Solana Devnet",
+    "disabled": "Pembelian devnet belum dikonfigurasi. Kamu tetap bisa menyelesaikan pratinjau.",
+    "limit": "Batas pembelian demo Rp5.000.000 per transaksi.",
+    "terms": "Bayar {input} uji dan terima {output} uji dalam satu transaksi. Jumlah mengikuti estimasi Apple yang kamu tinjau.",
+    "fees": "Wallet membayar biaya jaringan dalam SOL devnet dan sewa akun token jika akun baru diperlukan. Token ini tidak bernilai uang.",
+    "authorize": "Setujui pembelian token uji",
+    "preparing": "Menyiapkan transaksi…",
+    "back": "Kembali ke estimasi",
+    "wallet": "Masuk dengan wallet Solana yang terdaftar untuk demo ini.",
+    "expired": "Kuotasi telah berubah atau kedaluwarsa. Kembali dan minta estimasi baru.",
+    "preflight": "Simulasi gagal. Periksa saldo IDRX uji, SOL devnet, dan persediaan token Apple.",
+    "unavailable": "Persediaan atau layanan devnet belum tersedia.",
+    "notSent": "Transaksi belum dikirim. Periksa persetujuan wallet dan akses penyimpanan browser.",
+    "pending": "Menunggu verifikasi jaringan. Cek status sebelum mencoba lagi.",
+    "confirmed": "Pembelian token uji dikonfirmasi di devnet.",
+    "failed": "Transaksi gagal atau kedaluwarsa.",
+    "explorer": "Lihat di Solana Explorer",
+    "check": "Cek status",
+    "history": "Lihat riwayat beli",
+    "historyTitle": "Pembelian Solana Devnet di browser ini"
+  },
   "common": {
     "skipToContent": "Ke konten utama",
     "language": "Bahasa",
@@ -110,6 +134,7 @@
     "noNotifications": "Belum ada notifikasi.",
     "deposit": "Deposit",
     "withdraw": "Withdraw",
+    "stockTicker": "Ticker saham AS",
     "comingSoon": "Segera hadir",
     "previewAvailable": "Pratinjau tersedia",
     "viewMarkets": "Lihat pasar →",
@@ -164,16 +189,16 @@
     "browserSession": "Sesi di browser ini",
     "active": "Aktif",
     "name": "Nama",
-    "googleEmail": "Email Google",
+    "email": "Email",
     "menu": "Akun",
-    "signInWithGoogle": "Masuk dengan Google",
-    "connectingGoogle": "Menghubungkan ke Google…",
+    "signIn": "Masuk",
+    "openingSignIn": "Membuka pilihan masuk…",
     "checkingSession": "Memeriksa sesi masuk…",
     "loadingDevnetBalance": "Memuat saldo devnet…",
     "misconfigured": "Konfigurasi Privy atau alamat situs belum valid untuk masuk.",
     "signInUnavailable": "Layanan masuk belum bisa dimuat.",
     "reload": "Muat ulang",
-    "googleFailed": "Google belum bisa terhubung. Coba lagi.",
+    "signInFailed": "Belum bisa masuk. Coba lagi.",
     "devnetBalance": "Saldo devnet {amount} SOL",
     "accountFallback": "Akun 1Stocks",
     "activeSession": "Sesi aktif",
@@ -184,6 +209,9 @@
     "preparingWallet": "Menyiapkan dompet Solana…",
     "walletUnavailable": "Dompet Solana belum bisa disiapkan.",
     "publicAddress": "Alamat publik Solana",
+    "embeddedSolanaAddress": "Wallet bawaan Privy (Solana)",
+    "externalSolanaAddress": "Wallet eksternal Solana",
+    "externalEvmAddress": "Wallet eksternal EVM",
     "copyAddress": "Salin alamat",
     "addressCopied": "Alamat disalin.",
     "signingOut": "Keluar…",
@@ -195,6 +223,356 @@
     }
   },
   "landing": {
+    "goldify": {
+      "start": "Mulai Sekarang",
+      "nav": {
+        "label": "Navigasi utama",
+        "about": "Tentang",
+        "features": "Fitur",
+        "price": "Harga",
+        "education": "Edukasi",
+        "faq": "FAQ"
+      },
+      "hero": {
+        "badge": "Saham Amerika · 24 jam",
+        "title": "Saham Amerika,",
+        "accent": "24 jam dalam Rupiah.",
+        "intro": "Jelajahi pecahan token saham Apple (AAPL) dalam rupiah. Bandingkan biaya dan estimasi sebelum mengambil keputusan.",
+        "how": "Cara kerjanya"
+      },
+      "preview": {
+        "label": "Ilustrasi dashboard perdagangan AAPL",
+        "nav": {
+          "home": "Beranda",
+          "funding": "Deposit Rupiah",
+          "markets": "Pasar",
+          "history": "Riwayat",
+          "earn": "Portofolio"
+        },
+        "metrics": {
+          "apple": "Harga AAPL / IDR",
+          "capital": "Kapitalisasi",
+          "volume": "Volume (24H)",
+          "change": "Perubahan"
+        },
+        "balance": "Saldo contoh",
+        "sell": "Jual",
+        "buy": "Beli",
+        "amount": "Nominal rupiah",
+        "estimate": "Estimasi didapat"
+      },
+      "marquee": {
+        "label": "Ekosistem keuangan",
+        "caption": "Dari rupiah ke ekosistem token saham"
+      },
+      "about": {
+        "badge": "Why us",
+        "title": "Kenapa pilih platform kami",
+        "intro": "Dibangun khusus untuk investor yang butuh kejelasan, kecepatan, dan kontrol.",
+        "market": "Ringkasan Pasar AAPL",
+        "gauge": {
+          "strongSell": "SANGAT\nJUAL",
+          "sell": "JUAL",
+          "neutral": "NETRAL",
+          "buy": "BELI",
+          "strongBuy": "SANGAT\nBELI",
+          "signal": "Beli · +0,91%",
+          "sample": "Ilustrasi sentimen pasar AAPL: beli, perubahan naik 0,91 persen."
+        },
+        "metrics": {
+          "balance": {
+            "label": "Saldo Rupiah",
+            "caption": "Saldo contoh"
+          },
+          "price": {
+            "label": "Apple (AAPL)",
+            "caption": "+0,91% hari ini (contoh)"
+          },
+          "route": {
+            "label": "Rute Likuiditas",
+            "value": "Pratinjau",
+            "caption": "Contoh rute AAPL"
+          }
+        },
+        "cards": {
+          "prices": {
+            "title": "Pantau harga saham",
+            "body": "Lihat harga acuan Apple dan estimasi token dalam rupiah."
+          },
+          "wallet": {
+            "title": "Tanpa seed phrase",
+            "body": "Wallet tertanam tersedia setelah masuk ke akun."
+          },
+          "funding": {
+            "title": "Deposit Rupiah",
+            "body": "Kenali alur pendanaan rupiah dalam mode demo."
+          },
+          "fractional": {
+            "title": "Beli pecahan saham",
+            "body": "Lihat estimasi untuk pecahan saham tanpa satu lembar penuh."
+          }
+        }
+      },
+      "features": {
+        "badge": "Fitur utama",
+        "title": "Fitur untuk investor modern",
+        "intro": "Pantau harga dan telaah penawaran dalam satu alur.",
+        "cards": {
+          "dashboard": {
+            "title": "Dashboard beli & jual saham",
+            "body": "Bandingkan penawaran dan tinjau estimasi sebelum mengonfirmasi."
+          },
+          "control": {
+            "title": "Kontrol penuh di tangan Anda.",
+            "body": "Lihat rincian transaksi sebelum mengambil keputusan."
+          },
+          "beforeAfter": {
+            "title": "Sebelum dan sesudah 1stocks",
+            "body": "Mulai dari nominal rupiah tanpa menghitung setiap konversi sendiri."
+          },
+          "analytics": {
+            "title": "Analisis harga & rute likuiditas",
+            "body": "Tinjau biaya dan penawaran yang tersedia untuk setiap penerbit."
+          }
+        },
+        "comparison": {
+          "walletSetup": "Setup wallet dan seed phrase",
+          "networkFees": "Gas fee dan perpindahan jaringan",
+          "googleLogin": "Masuk dengan Google",
+          "rupiahPreview": "Pratinjau dengan nominal rupiah"
+        },
+        "analyticsLabel": "Analisis teknikal"
+      },
+      "values": {
+        "badge": "Prinsip kami",
+        "title": "Prinsip di balik platform kami",
+        "intro": "Kejelasan informasi saat memilih token saham.",
+        "cards": {
+          "accuracy": {
+            "title": "Akurasi harga utama",
+            "body": "Tinjau estimasi dan sumber harga yang tersedia."
+          },
+          "simplicity": {
+            "title": "Sederhana tanpa kompromi",
+            "body": "Mulai dari saham dan nominal dalam rupiah."
+          },
+          "transparency": {
+            "title": "Transparansi penuh",
+            "body": "Periksa biaya, jaringan, dan penerbit sebelum melanjutkan."
+          },
+          "access": {
+            "title": "Akses pratinjau kapan saja",
+            "body": "Jelajahi estimasi tanpa melakukan transaksi."
+          },
+          "investors": {
+            "title": "Dibuat untuk investor",
+            "body": "Bandingkan pilihan yang relevan dari satu layar."
+          },
+          "iteration": {
+            "title": "Pembaruan berkelanjutan",
+            "body": "Cakupan aset dan rute berkembang seiring verifikasi."
+          }
+        }
+      },
+      "process": {
+        "title": "Bagaimana platform bekerja",
+        "badge": "Cara kerja",
+        "start": "Siap untuk mulai?",
+        "intro": "Dari masuk hingga meninjau penawaran Apple, semuanya bermula dari rupiah.",
+        "cta": "Mulai Sekarang",
+        "steps": {
+          "signin": {
+            "title": "1. Masuk dengan Google",
+            "body": "Gunakan Google atau salah satu metode masuk yang tersedia di aplikasi.",
+            "preview": "Masuk ke 1stocks",
+            "action": "Buka pilihan masuk"
+          },
+          "funding": {
+            "title": "2. Tinjau pendanaan rupiah",
+            "body": "Lihat tampilan pendanaan demo dan pilih nominal untuk estimasi.",
+            "preview": "Contoh nominal Rp1.000.000",
+            "action": "Lihat pendanaan"
+          },
+          "trade": {
+            "title": "3. Bandingkan penawaran Apple",
+            "body": "Tinjau penawaran dan biaya untuk melihat estimasi jumlah token yang diterima.",
+            "preview": "Apple Inc. · AAPL",
+            "action": "Buka pratinjau Apple"
+          }
+        },
+        "description": "Dari masuk dengan Google hingga menjelajahi penawaran Apple dalam rupiah."
+      },
+      "integrations": {
+        "badge": "Ekosistem",
+        "title": "Terhubung dengan ekosistem Anda",
+        "intro": "Kenali aset, jaringan, dan penyedia yang dibahas di ekosistem 1stocks."
+      },
+      "testimonials": {
+        "badge": "Skenario penggunaan",
+        "title": "Cara menggunakan 1stocks",
+        "intro": "Contoh cara menjelajahi fitur dalam demo.",
+        "cards": {
+          "compare": {
+            "title": "Bandingkan penerbit",
+            "body": "Lihat perbedaan estimasi penawaran untuk saham Apple."
+          },
+          "start": {
+            "title": "Mulai dari rupiah",
+            "body": "Masukkan nominal untuk melihat estimasi pecahan saham."
+          },
+          "control": {
+            "title": "Tinjau dulu sebelum lanjut",
+            "body": "Periksa ringkasan biaya, jumlah, dan kondisi penawaran."
+          },
+          "funding": {
+            "title": "Pelajari cara deposit",
+            "body": "Lihat langkah pendanaan rupiah yang tersedia di demo."
+          },
+          "wallet": {
+            "title": "Kenali akun dan wallet",
+            "body": "Pelajari fungsi wallet tertanam setelah masuk."
+          },
+          "learn": {
+            "title": "Jelajahi pasar AS",
+            "body": "Buka katalog saham dan lihat aset yang bisa dijelajahi."
+          }
+        }
+      },
+      "faq": {
+        "title": "Butuh detail lebih lanjut?",
+        "intro": "Pelajari cara kerja platform dan apa yang bisa Anda coba."
+      },
+      "blogs": {
+        "badge": "Edukasi",
+        "title": "Wawasan Pasar Saham AS",
+        "intro": "Pelajari saham acuan, token tertokenisasi, dan cara membandingkan penawaran.",
+        "cta": "Buka pusat bantuan",
+        "cards": {
+          "outlook": {
+            "category": "Pasar",
+            "title": "Jelajahi saham Apple",
+            "body": "Mulai dari detail Apple untuk melihat harga acuan dan penawarannya."
+          },
+          "issuers": {
+            "category": "Penerbit",
+            "title": "Perbedaan penerbit token Apple",
+            "body": "Pahami sumber, biaya, dan risiko dari masing-masing penawaran."
+          },
+          "strategy": {
+            "category": "Katalog",
+            "title": "Kenali saham yang tersedia",
+            "body": "Telusuri saham dan jaringan yang ditampilkan di katalog."
+          }
+        }
+      },
+      "cta": {
+        "badge": "Trade smarter",
+        "title": "Akses saham AS lebih cerdas mulai hari ini.",
+        "action": "Mulai Hari Ini",
+        "viewFeatures": "Lihat Fitur",
+        "intro": "Buka pratinjau Apple dalam rupiah dan pelajari penawaran yang tersedia."
+      },
+      "footer": {
+        "title": "Presisi Pasar + Kontrol Penuh.",
+        "disclaimer": "Token saham membawa risiko pasar, likuiditas, dan penerbit. Informasi di halaman ini bukan saran investasi.",
+        "nav": "Navigasi footer",
+        "markets": "Pasar AAPL",
+        "funding": "Deposit Rupiah",
+        "help": "Bantuan",
+        "home": "Beranda",
+        "catalog": "Katalog saham",
+        "risk": "Disclaimer risiko",
+        "groups": {
+          "pages": "Halaman utama",
+          "product": "Produk",
+          "support": "Bantuan dan risiko"
+        },
+        "newsletter": {
+          "title": "Dapatkan pembaruan pasar lewat email",
+          "subscribe": "Buka pendaftaran newsletter",
+          "fallbackTitle": "Ikuti wawasan pasar saham AS",
+          "fallbackLink": "Lihat wawasan pasar"
+        }
+      }
+    },
+    "welcome": {
+      "title": "Saham Amerika,",
+      "titleAccent": "24 jam.",
+      "intro": "Pratinjau pembelian token saham Apple pakai rupiah. Lihat perkiraan biaya dan jumlah saham dalam satu tempat.",
+      "signIn": "Masuk dengan Google",
+      "howItWorks": "Cara kerjanya",
+      "disclaimer": "Token saham bukan saham. Tidak untuk warga atau penduduk Amerika Serikat. Bukan saran investasi.",
+      "readDisclaimer": "Baca disclaimer",
+      "help": "BANTUAN",
+      "faqTitle": "Pertanyaan yang sering ditanyakan",
+      "support": "Masih ada pertanyaan?",
+      "supportLink": "Buka Bantuan",
+      "assetLink": "Lihat estimasi Apple",
+      "benefits": {
+        "wallet": {
+          "title": "Tanpa seed phrase",
+          "body": "Wallet tertanam tersedia saat masuk."
+        },
+        "funding": {
+          "title": "Deposit Rupiah",
+          "body": "Pendanaan rupiah masih dalam tahap demo."
+        },
+        "fractional": {
+          "title": "Beli pecahan saham",
+          "body": "Lihat estimasi tanpa membeli satu lembar penuh."
+        }
+      },
+      "preview": {
+        "asset": "AAPL · harga simulasi",
+        "change": "+0,91%",
+        "sample": "CONTOH: BELI RP1.000.000",
+        "received": "Perkiraan didapat",
+        "quantity": "0,1698 saham",
+        "cost": "Harga per saham (semua biaya)"
+      },
+      "faq": {
+        "token": {
+          "question": "Apa itu token saham?",
+          "answer": "Token saham adalah aset digital yang memberi eksposur pada nilai saham. Hak dan syarat setiap token bergantung pada penerbit."
+        },
+        "issuers": {
+          "question": "Kenapa ada tiga versi Apple?",
+          "answer": "Beberapa penerbit menyediakan token dengan saham acuan Apple. Pratinjau menampilkan penawaran yang didukung, dan katalog memberi label pada produk yang dibatasi."
+        },
+        "selection": {
+          "question": "Bagaimana 1stocks memilih?",
+          "answer": "Penawaran dibandingkan berdasarkan estimasi jumlah, biaya, dan ketersediaan rute. Periksa detail setiap penerbit sebelum memilih."
+        },
+        "dividends": {
+          "question": "Apakah saya dapat dividen?",
+          "answer": "Perlakuan dividen berbeda antarpenerbit. Cek dokumen resmi penerbit untuk produk yang dipilih."
+        },
+        "hours": {
+          "question": "Kapan saya bisa transaksi?",
+          "answer": "Pratinjau dapat dibuka kapan saja. Ketersediaan estimasi dan transaksi bergantung pada rute, jaringan, serta produk yang didukung."
+        },
+        "wallet": {
+          "question": "Apakah saya perlu wallet atau seed phrase?",
+          "answer": "Kamu bisa melihat pratinjau sebagai tamu. Saat masuk, kamu dapat memakai opsi wallet yang tersedia di aplikasi."
+        },
+        "transfer": {
+          "question": "Bisakah saya memindahkan token ke wallet lain?",
+          "answer": "Dukungan transfer bergantung pada token dan jaringan. Demo transfer aset uji tersedia terpisah di Solana devnet."
+        },
+        "region": {
+          "question": "Kenapa orang di Amerika Serikat tidak bisa memakai 1stocks?",
+          "answer": "Kelayakan pengguna mengikuti pembatasan produk dan penerbit. Demo ini ditujukan untuk Indonesia. Token saham memiliki risiko harga, likuiditas, dan penerbit. Informasi ini bukan saran investasi."
+        },
+        "earn": {
+          "question": "Apa itu Earn?",
+          "answer": "Earn adalah alur yang memperlihatkan konsep pengelolaan token saham untuk memperoleh imbal hasil. Ketersediaannya bergantung pada fitur, aset, dan mitra."
+        },
+        "fees": {
+          "question": "Berapa biayanya?",
+          "answer": "Biaya yang tersedia ditampilkan saat meninjau estimasi. Kalkulator di bawah memakai contoh harga untuk menjelaskan alurnya."
+        }
+      }
+    },
     "mainNav": "Navigasi utama",
     "markets": "Pasar",
     "howItWorks": "Cara kerja",
@@ -370,7 +748,7 @@
     "searchPlaceholder": "Cari saham, mis. Apple",
     "searchResults": "Hasil pencarian",
     "searchSubmit": "Cari",
-    "back": "← Pasar",
+    "back": "Pasar",
     "openApplePreview": "Buka pratinjau Apple →",
     "catalogNote": "Katalog resmi. Kelayakan pengguna, hak ekonomi dan likuiditas perlu diverifikasi sebelum penerbit dapat dibandingkan.",
     "productMissing": "Produk belum tersedia dari penerbit ini di katalog terverifikasi.",
@@ -389,7 +767,7 @@
     }
   },
   "buyStock": {
-    "backToMarkets": "← Pasar",
+    "backToMarkets": "Pasar",
     "issuerCatalog": "Katalog penerbit",
     "company": "Apple Inc.",
     "productCount": "{ticker} · {count} produk token saham",
@@ -424,8 +802,8 @@
     "estimatedReceived": "Estimasi diterima",
     "reviewEstimate": "Tinjau estimasi",
     "compareIssuers": "Lihat perbandingan penerbit",
-    "editAmount": "← Ubah nominal",
-    "compareTitle": "Bandingkan token Apple",
+    "editAmount": "Ubah nominal",
+    "compareTitle": "Bandingkan token {name}",
     "compareIntro": "Penawaran seluruh penerbit memakai nominal yang sama. Ketersediaan penawaran belum memverifikasi kelayakan pengguna.",
     "amount": "Nominal",
     "refreshing": "Memperbarui…",
@@ -442,8 +820,8 @@
     "select": "Pilih",
     "estimateUnavailable": "Estimasi belum tersedia.",
     "compareFootnote": "Estimasi dan minimum ditampilkan dalam unit masing-masing token. Rute yang tersedia tidak mengukur kedalaman likuiditas.",
-    "backToTokens": "← Pilih token",
-    "reviewTitle": "Tinjau estimasi Apple",
+    "backToTokens": "Pilih token",
+    "reviewTitle": "Tinjau estimasi {name}",
     "reviewIntro": "Periksa produk, jumlah token, dan biaya sebelum menyelesaikan pratinjau.",
     "rupiahAmount": "Nominal rupiah",
     "token": "Token",
@@ -540,7 +918,8 @@
     "analysis": {
       "label": "Analisis AI",
       "title": "Analisis AI penerbit",
-      "intro": "Penjelasan model berdasarkan kuotasi dan dokumen penerbit. Keputusan kelayakan tetap mengikuti pemeriksaan di atas.",
+      "intro": "AI membandingkan Apple dengan kuotasi mainnet LI.FI dan dokumen xStocks, Ondo, serta Binance. Untuk Indonesia, AAPLB hanya informasi. Pembelian demo memakai token uji.",
+      "issuerSource": "Dokumen {token} · ditinjau {date}",
       "sources": {
         "quoteAAPLx": "Kuotasi LI.FI AAPLx",
         "quoteAAPLon": "Kuotasi LI.FI AAPLon",
@@ -559,9 +938,9 @@
       "freshnessItem": "{label} {fetched} WIB (berlaku hingga {expires} WIB)",
       "freshnessNote": "OpenAI {model} · {items}. Penjelasan ini tidak menjadi dasar nasihat investasi.",
       "unavailable": "Analisis AI belum tersedia. Kamu tetap bisa membandingkan kuotasi.",
-      "sessionExpired": "Sesi masuk perlu diperbarui. Masuk ulang dengan Google untuk memakai analisis AI.",
+      "sessionExpired": "Sesi masuk perlu diperbarui. Masuk ulang untuk memakai analisis AI.",
       "rateLimited": "Batas analisis tercapai. Coba lagi sebentar.",
-      "signIn": "Analisis AI tersedia setelah masuk dengan Google. Kuotasi tetap bisa dibandingkan dalam mode tamu.",
+      "signIn": "Analisis AI tersedia setelah masuk. Kuotasi tetap bisa dibandingkan dalam mode tamu.",
       "loading": "Meminta analisis…",
       "refresh": "Perbarui analisis",
       "request": "Minta analisis AI"
@@ -597,6 +976,181 @@
       "feeIncluded": "{name} · {amount} {symbol} · termasuk dalam kuotasi",
       "feeExcluded": "{name} · {amount} {symbol} · di luar kuotasi",
       "unavailableTitle": "Kuotasi belum tersedia"
+    },
+    "trade": {
+      "panel": "Panel perdagangan",
+      "sideLabel": "Beli atau jual",
+      "buy": "Beli",
+      "sell": "Jual",
+      "buyCta": "Beli {name}",
+      "sellCta": "Jual {name}",
+      "amount": "Jumlah",
+      "unitIdr": "Mode rupiah",
+      "unitShares": "Mode saham",
+      "shareMark": "Saham",
+      "slider": "Porsi dari maksimum",
+      "max": "Maks",
+      "balance": "Balance Rupiah",
+      "owned": "Dimiliki",
+      "holdingValue": "Nilai saham Anda",
+      "sharesUnit": "{amount} saham",
+      "enterAmount": "Masukkan jumlah untuk melihat perkiraan.",
+      "estimatedSharesLabel": "Perkiraan didapat",
+      "estimatedProceedsLabel": "Perkiraan diterima",
+      "estimatedCostLabel": "Perkiraan biaya",
+      "sharesSoldLabel": "Saham yang dijual",
+      "sharePrice": "Harga per saham (semua biaya)",
+      "belowMinimum": "Minimum order {min}.",
+      "shortBalance": "Balance Rupiah kurang {amount}.",
+      "depositCta": "Deposit {amount}",
+      "noHoldings": "Kamu belum punya saham ini.",
+      "exceedsHoldings": "Jumlah melebihi saham yang kamu miliki ({owned}).",
+      "notTradable": "Perdagangan untuk {name} belum dibuka. Kamu tetap bisa melihat harga dan data.",
+      "marketClosedTitle": "Bursa tutup",
+      "marketClosed": "Bursa AS tutup. Order baru bisa dilanjutkan pada sesi berikutnya.",
+      "marketHours": "21:30–04:00, Senin–Jumat (WIB)",
+      "accountRestrictedTitle": "Akun dibatasi",
+      "accountRestricted": "Akun ini dibatasi. Trading tidak tersedia sampai pembatasan dibuka.",
+      "processing": "Order sedang diproses",
+      "failed": "Order gagal",
+      "priceChangedTitle": "Harga berubah",
+      "priceChanged": "Harga berubah dari {from} menjadi {to} per saham.",
+      "acceptPrice": "Lanjut dengan harga baru",
+      "priceUnavailable": "Belum ada harga",
+      "chartLabel": "Grafik harga",
+      "chartHint": "Geser grafik ke kiri atau kanan untuk melihat periode lain.",
+      "chartUsdNote": "Grafik menampilkan harga bursa dalam USD. Panel perdagangan memakai rupiah.",
+      "chartSource": "TradingView",
+      "chartUnavailable": "Grafik belum tersedia untuk saham ini.",
+      "periodsLabel": "Periode grafik",
+      "styleLabel": "Jenis grafik",
+      "area": "Area",
+      "candle": "Candle",
+      "periods": {
+        "day": "1 Hari",
+        "week": "1 Minggu",
+        "month": "1 Bulan",
+        "quarter": "3 Bulan",
+        "year": "1 Tahun"
+      },
+      "liveFeed": "Baru saja dibeli",
+      "live": "Live",
+      "boughtAmount": "{name} membeli saham senilai {amount}",
+      "boughtShares": "{name} membeli {amount} saham",
+      "soldAmount": "{name} menjual saham senilai {amount}",
+      "soldShares": "{name} menjual {amount} saham",
+      "justNow": "baru saja",
+      "minutesAgo": "{count} menit lalu",
+      "justBoughtTitle": "Pratinjau beli {name} selesai",
+      "justSoldTitle": "Pratinjau jual {name} selesai",
+      "loadFailedTitle": "Data saham belum bisa dimuat",
+      "loadFailed": "Muat ulang halaman untuk mencoba lagi.",
+      "detailTabs": "Detail saham",
+      "tabs": {
+        "summary": "Ringkasan",
+        "about": "Tentang token",
+        "data": "Data"
+      },
+      "aboutBody": "1Stocks membandingkan token yang mewakili {name}. Ketentuan hukum, hak pemegang, dan risiko mengikuti dokumen masing-masing penerbit.",
+      "issuerDocument": "Dokumen penerbit",
+      "dataEmptyTitle": "Data belum tersedia",
+      "dataEmptyBody": "Angka fundamental untuk saham ini belum ada.",
+      "summary": {
+        "reference": "Harga referensi",
+        "previousClose": "Penutupan sebelumnya",
+        "marketStatus": "Status bursa AS",
+        "open": "Bursa AS buka",
+        "closed": "Bursa AS tutup",
+        "hours": "Jam bursa AS (WIB)",
+        "availability": "Transaksi di 1stocks",
+        "always": "24/7",
+        "fx": "Kurs",
+        "fxValue": "{rate} / USD"
+      },
+      "fields": {
+        "marketCap": "Market cap",
+        "open": "Harga pembukaan",
+        "previousClose": "Penutupan sebelumnya",
+        "dayRange": "Rentang hari ini",
+        "week52": "Rentang 52 minggu",
+        "volume": "Volume rata-rata (3 bulan)",
+        "pe": "P/E (TTM)",
+        "eps": "EPS (TTM)",
+        "dividend": "Dividen per tahun",
+        "beta": "Beta (5 tahun)",
+        "sharesOutstanding": "Saham beredar",
+        "sector": "Sektor",
+        "industry": "Industri",
+        "exchange": "Bursa",
+        "earnings": "Laporan keuangan berikutnya",
+        "ceo": "CEO",
+        "headquarters": "Kantor pusat",
+        "employees": "Karyawan"
+      },
+      "sectors": {
+        "technology": "Teknologi",
+        "finance": "Keuangan",
+        "consumer": "Konsumen",
+        "communication": "Komunikasi"
+      },
+      "industries": {
+        "consumerElectronics": "Elektronik konsumen",
+        "software": "Perangkat lunak",
+        "internet": "Internet",
+        "automotive": "Otomotif",
+        "payments": "Pembayaran"
+      },
+      "history": {
+        "title": "Riwayat transaksi",
+        "holdingsTab": "Kepemilikan",
+        "emptyTitle": "Belum ada trade",
+        "emptyBody": "Order beli dan jual Anda akan tampil di sini.",
+        "time": "Waktu",
+        "pair": "Pasangan",
+        "side": "Sisi",
+        "price": "Harga per saham",
+        "quantity": "Jumlah",
+        "total": "Total",
+        "status": "Status",
+        "filled": "Berhasil",
+        "pending": "Diproses",
+        "failed": "Gagal"
+      },
+      "holdings": {
+        "title": "Kepemilikan",
+        "emptyTitle": "Belum ada kepemilikan",
+        "emptyBody": "Saham yang kamu beli akan tampil di sini.",
+        "token": "Token",
+        "shares": "Saham",
+        "average": "Harga rata-rata",
+        "value": "Nilai"
+      },
+      "deposit": {
+        "title": "Deposit Cepat",
+        "subtitle": "Tanpa meninggalkan grafik.",
+        "amount": "Nominal deposit",
+        "limits": "Min. {min} · Maks. {max}",
+        "presets": "Pilihan nominal",
+        "fee": "Masuk ke balance ({percent}%)",
+        "total": "Total dibayar",
+        "continue": "Lanjut bayar",
+        "fullPage": "Buka halaman penuh Deposit"
+      },
+      "why": {
+        "title": "Kenapa token ini?",
+        "internal": "Halaman internal. Pengguna tidak melihat halaman ini dari navigasi.",
+        "intro": "Perbandingan ini menjelaskan syarat penerbit untuk {name}. Keputusan di alur beli tetap memakai kuotasi yang masih berlaku.",
+        "empty": "Logika agregator untuk saham ini belum tersedia.",
+        "token": "Token",
+        "issuer": "Penerbit",
+        "entity": "Bentuk hukum",
+        "chain": "Chain",
+        "collateral": "Cadangan",
+        "dividend": "Dividen",
+        "fees": "Biaya",
+        "transfer": "Transfer",
+        "ratio": "Saham per token"
+      }
     }
   },
   "portfolio": {
@@ -610,6 +1164,7 @@
     "empty": "Belum ada saldo AAPLx atau AAPLon di dompet ini.",
     "atomicUnits": "{amount} unit atomik",
     "signIn": "Masuk untuk melihat saldo AAPLx dan AAPLon dari dompet Solana.",
+    "solanaHoldingsOnly": "Pembacaan saldo saham saat ini tersedia untuk wallet Solana.",
     "walletNotReady": "Dompet perlu siap sebelum saldo mainnet dapat dibaca."
   },
   "history": {
@@ -877,6 +1432,8 @@
     "mintMissing": "Mint token SPL demo belum dikonfigurasi.",
     "signInRequired": "Masuk melalui Privy diperlukan untuk menandatangani transfer devnet.",
     "retryWallet": "Coba siapkan dompet lagi",
+    "embeddedWalletRequired": "Transfer demo memerlukan wallet Solana bawaan Privy. Masuk dengan Google atau email pada akun demo yang memiliki wallet bawaan.",
+    "sender": "Pengirim demo (wallet bawaan Privy)",
     "invalidAddress": "Alamat dompet tidak valid.",
     "tokenLabel": "Token demo devnet",
     "mint": "Mint demo <code>{mint}</code>",

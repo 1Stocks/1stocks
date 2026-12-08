@@ -138,7 +138,7 @@ function DevnetTransfer({
   } = transfer;
   const recipientError = fieldMessage(form.formState.errors.recipient?.message, t);
   const consentError = fieldMessage(form.formState.errors.agreed?.message, t);
-  const tokenItems = Object.fromEntries(tokens.map((token) => [token.mint, token.symbol]));
+  const tokenItems = Object.fromEntries(tokens.map((token) => [token.mint, token.displaySymbol]));
 
   return (
     <div className="grid gap-4">
@@ -159,7 +159,7 @@ function DevnetTransfer({
             <SelectContent>
               {tokens.map((token) => (
                 <SelectItem key={token.mint} value={token.mint}>
-                  {token.symbol}
+                  {token.displaySymbol}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -314,16 +314,21 @@ export function DevnetDemo({ mint, tokens }: { mint: Address | null; tokens: Dem
     }
   }
 
-  if (!isAddress(session.wallet.address)) {
+  const sender =
+    session.wallet.source === "embedded" ? session.wallet.address : session.embeddedWalletAddress;
+  if (!sender) {
+    return <StatusAlert variant="info">{t("embeddedWalletRequired")}</StatusAlert>;
+  }
+  if (!isAddress(sender)) {
     return <StatusAlert variant="destructive">{t("invalidAddress")}</StatusAlert>;
   }
 
   return (
-    <DevnetTransfer
-      key={session.wallet.address}
-      mint={fallbackMint}
-      tokens={tokens}
-      from={session.wallet.address}
-    />
+    <>
+      <DetailList>
+        <DetailRow label={t("sender")} value={<WalletAddress address={sender} />} />
+      </DetailList>
+      <DevnetTransfer key={sender} mint={fallbackMint} tokens={tokens} from={sender} />
+    </>
   );
 }

@@ -10,7 +10,6 @@ async function openSignedInComparison(page: Page) {
   await waitForFixture(page, "signed-in");
   await chooseHundredThousand(page);
   await viewEstimate(page);
-  await page.getByRole("button", { name: "Lihat perbandingan penerbit" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Bandingkan token Apple" }),
   ).toBeVisible();
@@ -22,7 +21,15 @@ const analysisBody = {
   points: [
     {
       text: "Fixture explanation compares the two quoted products.",
-      evidence: ["eligibility"],
+      evidence: ["eligibility", "terms-AAPLon"],
+    },
+  ],
+  issuerSources: [
+    {
+      id: "terms-AAPLon",
+      token: "AAPLon",
+      source: "https://app.ondo.finance/assets/aaplon",
+      reviewedAt: "2026-12-08",
     },
   ],
   freshness: [
@@ -45,11 +52,10 @@ test.describe("issuer analysis", () => {
     await page.goto(supportedStockPath);
     await chooseHundredThousand(page);
     await viewEstimate(page);
-    await page.getByRole("button", { name: "Lihat perbandingan penerbit" }).click();
 
     await expect(
       page.getByText(
-        "Analisis AI tersedia setelah masuk dengan Google. Kuotasi tetap bisa dibandingkan dalam mode tamu.",
+        "Analisis AI tersedia setelah masuk. Kuotasi tetap bisa dibandingkan dalam mode tamu.",
       ),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Minta analisis AI" })).toHaveCount(0);
@@ -71,6 +77,9 @@ test.describe("issuer analysis", () => {
     await expect(
       page.getByText("Fixture explanation compares the two quoted products."),
     ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Dokumen AAPLon · ditinjau 2026-12-08" }),
+    ).toHaveAttribute("href", "https://app.ondo.finance/assets/aaplon");
     await expect(page.getByText(/fixture-model/)).toBeVisible();
   });
 

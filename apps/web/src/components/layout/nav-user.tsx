@@ -50,10 +50,9 @@ export function NavUser() {
   const session = useWalletSession();
   const [open, setOpen] = useState(false);
   const signedIn = session.status === "signed-in";
-  const label = signedIn
-    ? session.google?.name || session.google?.email || t("accountFallback")
-    : t("menu");
-  const detail = signedIn ? session.google?.email || t("activeSession") : t("purchasePreview");
+  const email = signedIn ? session.email || session.google?.email : undefined;
+  const label = signedIn ? session.google?.name || email || t("accountFallback") : t("menu");
+  const detail = signedIn ? email || t("activeSession") : t("purchasePreview");
   const initial = label.slice(0, 1).toLocaleUpperCase(intlTag(locale));
 
   return (

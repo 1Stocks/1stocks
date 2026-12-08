@@ -1,6 +1,6 @@
 "use client";
 
-import type { RefObject } from "react";
+import { useState, type RefObject } from "react";
 import { ArrowLeft } from "lucide-react";
 import { issuerProfiles, tokenRegistry } from "@1stocks/shared";
 import { useTranslations } from "next-intl";
@@ -12,6 +12,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { useActiveLocale } from "@/i18n/use-locale";
 import type { QuoteProblem, Review } from "../../model/buy-types";
 import { issuerField, reviewRisk } from "../../model/issuer-copy";
+import { formatDecimalPoint } from "@/lib/formatters";
 import {
   formatIdr,
   formatMinimum,
@@ -21,7 +22,13 @@ import {
 import { FeeBreakdown } from "../fee-breakdown";
 import { RequestError } from "../request-error";
 
+import dynamic from "next/dynamic";
+import type { DemoBuyConfig } from "@/types/devnet-buy";
+const DevnetBuy = dynamic(() => import("../devnet-buy/devnet-buy").then((m) => m.DevnetBuy));
+
 export function OrderReview({
+  demo,
+  name,
   review,
   isCurrent,
   isRequesting,
@@ -30,6 +37,8 @@ export function OrderReview({
   onBack,
   onConfirm,
 }: {
+  demo: DemoBuyConfig | null;
+  name: string;
   review: Review;
   isCurrent: boolean;
   isRequesting: boolean;
@@ -39,9 +48,20 @@ export function OrderReview({
   onConfirm: () => void;
 }) {
   const t = useTranslations("buyStock");
+  const [buying, setBuying] = useState(false);
+  const d = useTranslations("demoBuy");
   const locale = useActiveLocale();
   const quote = review.quote;
+  const isBuy = review.set.side === "buy";
   const route = quote.router ? t("routeVia", { router: quote.router }) : t("routeDirect");
+  if (isBuy && buying && demo)
+    return (
+      <Card className="mx-auto w-full max-w-lg">
+        <CardContent>
+          <DevnetBuy config={demo} review={review} onBack={() => setBuying(false)} />
+        </CardContent>
+      </Card>
+    );
   return (
     <Card className="mx-auto w-full max-w-lg" aria-busy={isRequesting}>
       <CardHeader>
@@ -55,14 +75,22 @@ export function OrderReview({
             ref={headingRef}
             className="text-2xl font-semibold tracking-tight outline-none"
           >
-            {t("reviewTitle")}
+            {t("reviewTitle", { name })}
           </h1>
         </CardTitle>
         <CardDescription>{t("reviewIntro")}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
         <DetailList>
-          <DetailRow label={t("rupiahAmount")} value={formatIdr(review.set.amount, locale)} mono />
+          <DetailRow
+            label={review.set.side === "sell" ? t("trade.sharesSoldLabel") : t("rupiahAmount")}
+            value={
+              review.set.side === "sell"
+                ? formatDecimalPoint(review.set.amount, locale)
+                : formatIdr(review.set.amount, locale)
+            }
+            mono
+          />
           <DetailRow label={t("token")} value={quote.token} />
           <DetailRow label={t("issuer")} value={tokenRegistry[quote.token].issuer} />
           <DetailRow label={t("instrument")} value={issuerField(quote.token, "instrument", t)} />
@@ -110,6 +138,15 @@ export function OrderReview({
           <p className="text-sm text-destructive" role="alert">
             {t("expiredContinue")}
           </p>
+        ) : null}
+        {isBuy ? (
+          demo && BigInt(review.set.amount) <= 5000000n ? (
+            <Button disabled={!isCurrent || isRequesting} onClick={() => setBuying(true)}>
+              {d("title")}
+            </Button>
+          ) : (
+            <p className="text-sm text-muted-foreground">{d(demo ? "limit" : "disabled")}</p>
+          )
         ) : null}
         <RequestError problem={requestError} />
         <Button type="button" className="w-full" disabled={isRequesting} onClick={onConfirm}>

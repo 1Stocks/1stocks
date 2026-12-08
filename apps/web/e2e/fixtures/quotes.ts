@@ -179,27 +179,89 @@ export function quoteFixture(amount: string, options: QuoteOptions = {}): StockQ
   };
 }
 
+export function sellQuoteFixture(shares: string): StockQuotesResponse {
+  const fetchedAt = new Date().toISOString();
+  const expiresAt = new Date(Date.now() + 10 * 60_000).toISOString();
+  const route = {
+    id: "fixture-sell-route",
+    issuer: "xstocks" as const,
+    funding: { chainId: solanaChain, address: primaryMint },
+    deployment: { chainId: solanaChain, address: primaryMint },
+    provider: "fixture",
+    tool: "fixture-router",
+  };
+  return {
+    source: "LI.FI",
+    cluster: "solana-mainnet",
+    mode: "quote-only",
+    side: "sell",
+    tradedShares: shares,
+    input: { symbol: "IDRX", mint: idrxMint, decimals: 2, amountAtomic: "0" },
+    quotes: [
+      {
+        status: "quoted",
+        token: "AAPLx",
+        quoteId: "fixture-sell",
+        fetchedAt,
+        expiresAt,
+        router: "fixture-router",
+        route,
+        output: { symbol: "IDRX", mint: idrxMint, decimals: 2, amountAtomic: "16213800" },
+        spent: { symbol: "AAPLx", mint: primaryMint, decimals: 8, amountAtomic: "2812000" },
+        minimumOutputAtomic: "16000000",
+        idrxPerToken: "0",
+        feeCosts: [],
+        gasCosts: [],
+        costData: "reported",
+      },
+      { status: "unavailable", token: "AAPLon", code: "NO_ROUTE" },
+    ],
+    selection: {
+      candidates: [
+        {
+          token: "AAPLx",
+          status: "quotable",
+          quoteId: "fixture-sell",
+          productEligibility: "unverified",
+          receiveBufferBps: 100,
+          gaps: ["ELIGIBILITY_UNVERIFIED"],
+        },
+        { token: "AAPLon", status: "excluded", reason: "NO_ROUTE" },
+        { token: "AAPLB", status: "excluded", reason: "JURISDICTION_RESTRICTED" },
+      ],
+      decision: {
+        status: "only_quotable",
+        token: "AAPLx",
+        quoteId: "fixture-sell",
+        reason: "ONLY_FRESH_ROUTE",
+      },
+    },
+  };
+}
+
 export async function mockQuotes(
   page: Page,
   build: (amount: string) => StockQuotesResponse = (amount) => quoteFixture(amount),
+  sellBuild: (shares: string) => StockQuotesResponse = (shares) => sellQuoteFixture(shares),
 ) {
   await page.route("**/api/quotes/**", async (route) => {
-    const amount = new URL(route.request().url()).searchParams.get("amountIdrx") ?? "";
+    const params = new URL(route.request().url()).searchParams;
+    const body =
+      params.get("side") === "sell"
+        ? sellBuild(params.get("amountShares") ?? "")
+        : build(params.get("amountIdrx") ?? "");
     await route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify(build(amount)),
+      body: JSON.stringify(body),
     });
   });
 }
 
 export async function chooseHundredThousand(page: Page) {
-  await page
-    .getByRole("group", { name: "Pilihan nominal" })
-    .getByRole("button", { name: "Rp100.000" })
-    .click();
+  await page.getByRole("textbox", { name: "Jumlah" }).fill("100000");
 }
 
 export async function viewEstimate(page: Page) {
-  await page.getByRole("button", { name: "Lihat estimasi" }).click();
+  await page.getByRole("button", { name: "Beli Apple" }).click();
 }

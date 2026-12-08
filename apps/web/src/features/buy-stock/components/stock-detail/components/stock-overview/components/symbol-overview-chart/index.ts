@@ -1,1 +1,1 @@
-export { SymbolOverviewChart } from "./symbol-overview-chart";
+export { SymbolOverviewChart, type ChartRange, type ChartStyle } from "./symbol-overview-chart";

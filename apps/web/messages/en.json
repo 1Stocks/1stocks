@@ -1,4 +1,28 @@
 {
+  "demoBuy": {
+    "portfolio": "View wallet balances",
+    "holdings": "Test token balances · Solana Devnet",
+    "title": "Buy on Solana Devnet",
+    "disabled": "Devnet purchases are not configured. You can still finish the preview.",
+    "limit": "The demo limit is IDR 5,000,000 per purchase.",
+    "terms": "Pay {input} in test tokens and receive {output} in test tokens in one transaction, using the Apple estimate you reviewed.",
+    "fees": "Your wallet pays the network fee in devnet SOL and token account rent if needed. These tokens have no monetary value.",
+    "authorize": "Approve test-token purchase",
+    "preparing": "Preparing transaction…",
+    "back": "Back to estimate",
+    "wallet": "Sign in with the Solana wallet registered for this demo.",
+    "expired": "The quote changed or expired. Go back and get a fresh estimate.",
+    "preflight": "Simulation failed. Check test IDRX, devnet SOL and Apple token inventory.",
+    "unavailable": "The demo inventory or devnet service is unavailable.",
+    "notSent": "Transaction was not sent. Check wallet approval and browser storage access.",
+    "pending": "Awaiting network verification. Check the status before trying again.",
+    "confirmed": "Test-token purchase confirmed on devnet.",
+    "failed": "Transaction failed or expired.",
+    "explorer": "View on Solana Explorer",
+    "check": "Check status",
+    "history": "View purchase history",
+    "historyTitle": "Solana Devnet purchases in this browser"
+  },
   "common": {
     "skipToContent": "Skip to main content",
     "language": "Language",
@@ -110,6 +134,7 @@
     "noNotifications": "No notifications yet.",
     "deposit": "Deposit",
     "withdraw": "Withdraw",
+    "stockTicker": "U.S. stock ticker",
     "comingSoon": "Coming soon",
     "previewAvailable": "Preview available",
     "viewMarkets": "View markets →",
@@ -164,16 +189,16 @@
     "browserSession": "Session in this browser",
     "active": "Active",
     "name": "Name",
-    "googleEmail": "Google email",
+    "email": "Email",
     "menu": "Account",
-    "signInWithGoogle": "Sign in with Google",
-    "connectingGoogle": "Connecting to Google…",
+    "signIn": "Sign in",
+    "openingSignIn": "Opening sign-in options…",
     "checkingSession": "Checking sign-in…",
     "loadingDevnetBalance": "Loading devnet balance…",
     "misconfigured": "Privy configuration or the site address is not valid for sign-in.",
     "signInUnavailable": "Sign-in could not be loaded.",
     "reload": "Reload",
-    "googleFailed": "Google could not connect. Try again.",
+    "signInFailed": "Could not sign in. Try again.",
     "devnetBalance": "Devnet balance {amount} SOL",
     "accountFallback": "1Stocks account",
     "activeSession": "Active session",
@@ -184,6 +209,9 @@
     "preparingWallet": "Preparing Solana wallet…",
     "walletUnavailable": "The Solana wallet could not be prepared.",
     "publicAddress": "Solana public address",
+    "embeddedSolanaAddress": "Privy embedded wallet (Solana)",
+    "externalSolanaAddress": "External Solana wallet",
+    "externalEvmAddress": "External EVM wallet",
     "copyAddress": "Copy address",
     "addressCopied": "Address copied.",
     "signingOut": "Signing out…",
@@ -195,6 +223,356 @@
     }
   },
   "landing": {
+    "goldify": {
+      "start": "Get started",
+      "nav": {
+        "label": "Main navigation",
+        "about": "About",
+        "features": "Features",
+        "price": "Prices",
+        "education": "Learn",
+        "faq": "FAQ"
+      },
+      "hero": {
+        "badge": "U.S. stocks · 24 hours",
+        "title": "U.S. stocks,",
+        "accent": "24 hours in rupiah.",
+        "intro": "Explore fractional Apple stock tokens (AAPL) in rupiah. Compare costs and estimates before deciding.",
+        "how": "How it works"
+      },
+      "preview": {
+        "label": "Illustrative AAPL trading dashboard",
+        "nav": {
+          "home": "Home",
+          "funding": "Deposit rupiah",
+          "markets": "Markets",
+          "history": "History",
+          "earn": "Portfolio"
+        },
+        "metrics": {
+          "apple": "Apple price / IDR",
+          "capital": "Market cap",
+          "volume": "Volume (24H)",
+          "change": "Change"
+        },
+        "balance": "Sample balance",
+        "sell": "Sell",
+        "buy": "Buy",
+        "amount": "Amount in rupiah",
+        "estimate": "Estimated exposure"
+      },
+      "marquee": {
+        "label": "Financial ecosystem",
+        "caption": "From rupiah to the stock token ecosystem"
+      },
+      "about": {
+        "badge": "Why us",
+        "title": "Why choose our platform",
+        "intro": "Built for investors who value clarity, speed, and control.",
+        "market": "AAPL market summary",
+        "gauge": {
+          "strongSell": "STRONG\nSELL",
+          "sell": "SELL",
+          "neutral": "NEUTRAL",
+          "buy": "BUY",
+          "strongBuy": "STRONG\nBUY",
+          "signal": "Buy · +0.91%",
+          "sample": "Sample AAPL market sentiment: buy, up 0.91 percent."
+        },
+        "metrics": {
+          "balance": {
+            "label": "Rupiah Balance",
+            "caption": "Sample balance"
+          },
+          "price": {
+            "label": "Apple (AAPL)",
+            "caption": "+0.91% today (sample)"
+          },
+          "route": {
+            "label": "Liquidity Route",
+            "value": "Preview",
+            "caption": "Sample AAPL route"
+          }
+        },
+        "cards": {
+          "prices": {
+            "title": "Track stock prices",
+            "body": "See Apple reference prices and estimated token prices in rupiah."
+          },
+          "wallet": {
+            "title": "No seed phrase",
+            "body": "An embedded wallet is available after signing in."
+          },
+          "funding": {
+            "title": "Deposit rupiah",
+            "body": "Explore the demo rupiah funding flow."
+          },
+          "fractional": {
+            "title": "Fractional share exposure",
+            "body": "Preview exposure to a fraction of a share."
+          }
+        }
+      },
+      "features": {
+        "badge": "Core features",
+        "title": "Features for modern investors",
+        "intro": "Track prices and review offers in a single flow.",
+        "cards": {
+          "dashboard": {
+            "title": "Buy and sell dashboard",
+            "body": "Compare offers and review estimates before confirming."
+          },
+          "control": {
+            "title": "Stay in control.",
+            "body": "Review transaction details before deciding."
+          },
+          "beforeAfter": {
+            "title": "Before and after 1stocks",
+            "body": "Start with an amount in rupiah without calculating every conversion yourself."
+          },
+          "analytics": {
+            "title": "Price and liquidity route analysis",
+            "body": "Review costs and available offers across issuers."
+          }
+        },
+        "comparison": {
+          "walletSetup": "Wallet and seed phrase setup",
+          "networkFees": "Gas fees and network switching",
+          "googleLogin": "Sign in with Google",
+          "rupiahPreview": "Preview an amount in rupiah"
+        },
+        "analyticsLabel": "Technical analytics"
+      },
+      "values": {
+        "badge": "Our values",
+        "title": "The principles behind our platform",
+        "intro": "Clear information when choosing stock tokens.",
+        "cards": {
+          "accuracy": {
+            "title": "Price accuracy",
+            "body": "Review estimates and available pricing sources."
+          },
+          "simplicity": {
+            "title": "Uncompromising simplicity",
+            "body": "Start with a stock and an amount in rupiah."
+          },
+          "transparency": {
+            "title": "Full transparency",
+            "body": "Check fees, networks, and issuers before continuing."
+          },
+          "access": {
+            "title": "Preview anytime",
+            "body": "Explore estimates before making a transaction."
+          },
+          "investors": {
+            "title": "Built for investors",
+            "body": "Compare relevant choices from one screen."
+          },
+          "iteration": {
+            "title": "Continuous improvements",
+            "body": "Asset and route coverage evolves with verification."
+          }
+        }
+      },
+      "process": {
+        "title": "How the platform works",
+        "badge": "How it works",
+        "start": "Ready to start?",
+        "intro": "From signing in to reviewing Apple offers, start with rupiah.",
+        "cta": "Get started",
+        "steps": {
+          "signin": {
+            "title": "1. Sign in with Google",
+            "body": "Use Google or another sign-in method available in the app.",
+            "preview": "Sign in to 1stocks",
+            "action": "Open sign-in options"
+          },
+          "funding": {
+            "title": "2. Review rupiah funding",
+            "body": "Explore demo funding and choose an amount to estimate.",
+            "preview": "Example: IDR 1,000,000",
+            "action": "View funding"
+          },
+          "trade": {
+            "title": "3. Compare Apple offers",
+            "body": "Review offers and costs to estimate how many tokens you would receive.",
+            "preview": "Apple Inc. · AAPL",
+            "action": "Open Apple preview"
+          }
+        },
+        "description": "From signing in with Google to exploring Apple offers in rupiah."
+      },
+      "integrations": {
+        "badge": "Integrations",
+        "title": "Connected to your ecosystem",
+        "intro": "Explore assets, networks, and providers in the 1stocks ecosystem."
+      },
+      "testimonials": {
+        "badge": "Use cases",
+        "title": "How to use 1stocks",
+        "intro": "Examples of how to explore the demo.",
+        "cards": {
+          "compare": {
+            "title": "Compare issuers",
+            "body": "Compare estimated offers on Apple stock."
+          },
+          "start": {
+            "title": "Start with rupiah",
+            "body": "Enter an amount to preview fractional share exposure."
+          },
+          "control": {
+            "title": "Review before proceeding",
+            "body": "Review fees, amounts, and offer conditions."
+          },
+          "funding": {
+            "title": "Explore deposits",
+            "body": "See the rupiah funding steps available in the demo."
+          },
+          "wallet": {
+            "title": "Get to know your wallet",
+            "body": "Learn how the embedded wallet works after signing in."
+          },
+          "learn": {
+            "title": "Explore US markets",
+            "body": "Open the stock catalog and see which assets you can explore."
+          }
+        }
+      },
+      "faq": {
+        "title": "Need more detail?",
+        "intro": "Learn how the platform works and what you can try."
+      },
+      "blogs": {
+        "badge": "Learn",
+        "title": "U.S. stock market insights",
+        "intro": "Explore reference stocks, stock tokens, and how to compare offers.",
+        "cta": "Open the help center",
+        "cards": {
+          "outlook": {
+            "category": "Markets",
+            "title": "Explore Apple stock",
+            "body": "Start with Apple to review reference prices and offers."
+          },
+          "issuers": {
+            "category": "Issuers",
+            "title": "Differences between Apple token issuers",
+            "body": "Understand the sources, costs, and risks behind each offer."
+          },
+          "strategy": {
+            "category": "Catalog",
+            "title": "Explore available stocks",
+            "body": "Explore the stocks and networks listed in the catalog."
+          }
+        }
+      },
+      "cta": {
+        "badge": "Trade smarter",
+        "title": "A smarter way to explore U.S. stocks.",
+        "action": "Get started today",
+        "viewFeatures": "View features",
+        "intro": "Preview Apple in rupiah and learn about available offers."
+      },
+      "footer": {
+        "title": "Market precision. Full control.",
+        "disclaimer": "Stock tokens carry market, liquidity, and issuer risk. This page is not investment advice.",
+        "nav": "Footer navigation",
+        "markets": "AAPL market",
+        "funding": "Deposit rupiah",
+        "help": "Help",
+        "home": "Home",
+        "catalog": "Stock catalog",
+        "risk": "Risk disclaimer",
+        "groups": {
+          "pages": "Main pages",
+          "product": "Products",
+          "support": "Help and risk"
+        },
+        "newsletter": {
+          "title": "Get market updates by email",
+          "subscribe": "Open newsletter signup",
+          "fallbackTitle": "Follow insights on US stocks",
+          "fallbackLink": "View market insights"
+        }
+      }
+    },
+    "welcome": {
+      "title": "U.S. stocks,",
+      "titleAccent": "24 hours.",
+      "intro": "Preview an Apple stock token purchase in rupiah. See the estimated costs and share exposure in one place.",
+      "signIn": "Sign in with Google",
+      "howItWorks": "How it works",
+      "disclaimer": "Stock tokens are not stocks. Unavailable to U.S. citizens or residents. Not investment advice.",
+      "readDisclaimer": "Read disclaimer",
+      "help": "HELP",
+      "faqTitle": "Frequently asked questions",
+      "support": "Still have questions?",
+      "supportLink": "Open Help",
+      "assetLink": "View the Apple estimate",
+      "benefits": {
+        "wallet": {
+          "title": "No seed phrase",
+          "body": "An embedded wallet is available at sign-in."
+        },
+        "funding": {
+          "title": "Deposit Rupiah",
+          "body": "Rupiah funding is currently in demo."
+        },
+        "fractional": {
+          "title": "Fractional shares",
+          "body": "View an estimate for less than one share."
+        }
+      },
+      "preview": {
+        "asset": "AAPL · sample price",
+        "change": "+0.91%",
+        "sample": "EXAMPLE: BUY IDR 1,000,000",
+        "received": "Estimated exposure",
+        "quantity": "0.1698 shares",
+        "cost": "Price per share (all fees)"
+      },
+      "faq": {
+        "token": {
+          "question": "What is a stock token?",
+          "answer": "A stock token is a digital asset that provides exposure to the value of a stock. Its rights and terms depend on the issuer."
+        },
+        "issuers": {
+          "question": "Why are there three Apple tokens?",
+          "answer": "Several issuers offer tokens linked to Apple stock. The preview shows supported offers, and the catalog flags restricted products."
+        },
+        "selection": {
+          "question": "How does 1stocks choose?",
+          "answer": "Offers are compared using estimated quantity, cost, and route availability. Review issuer details before choosing."
+        },
+        "dividends": {
+          "question": "Do I receive dividends?",
+          "answer": "Dividend treatment varies by issuer. Check the issuer’s documentation for the selected product."
+        },
+        "hours": {
+          "question": "When can I trade?",
+          "answer": "You can open the preview at any time. Estimate and trade availability depend on the route, network, and supported product."
+        },
+        "wallet": {
+          "question": "Do I need a wallet or seed phrase?",
+          "answer": "Guests can preview estimates. When you sign in, choose from the wallet options available in the app."
+        },
+        "transfer": {
+          "question": "Can I move tokens to another wallet?",
+          "answer": "Transfers depend on the asset and network. The separate Solana devnet demo supports test token transfers."
+        },
+        "region": {
+          "question": "Why is 1stocks unavailable to people in the United States?",
+          "answer": "Eligibility follows product and issuer restrictions. The demo is intended for Indonesia. Stock tokens carry market, liquidity, and issuer risk. This is not investment advice."
+        },
+        "earn": {
+          "question": "What is Earn?",
+          "answer": "Earn illustrates how stock tokens could be used to earn a yield. Availability depends on the feature, asset, and partner."
+        },
+        "fees": {
+          "question": "How much does it cost?",
+          "answer": "Available costs appear when you review an estimate. The calculator below uses sample pricing to show how it works."
+        }
+      }
+    },
     "mainNav": "Main navigation",
     "markets": "Markets",
     "howItWorks": "How it works",
@@ -370,7 +748,7 @@
     "searchPlaceholder": "Search stocks, e.g. Apple",
     "searchResults": "Search results",
     "searchSubmit": "Search",
-    "back": "← Markets",
+    "back": "Markets",
     "openApplePreview": "Open Apple preview →",
     "catalogNote": "Official catalog. User eligibility, economic rights, and liquidity must be verified before issuers can be compared.",
     "productMissing": "No product from this issuer is in the verified catalog yet.",
@@ -389,7 +767,7 @@
     }
   },
   "buyStock": {
-    "backToMarkets": "← Markets",
+    "backToMarkets": "Markets",
     "issuerCatalog": "Issuer catalog",
     "company": "Apple Inc.",
     "productCount": "{ticker} · {count} stock-token products",
@@ -424,8 +802,8 @@
     "estimatedReceived": "Estimated received",
     "reviewEstimate": "Review estimate",
     "compareIssuers": "Compare issuers",
-    "editAmount": "← Change amount",
-    "compareTitle": "Compare Apple tokens",
+    "editAmount": "Change amount",
+    "compareTitle": "Compare {name} tokens",
     "compareIntro": "Every issuer offer uses the same amount. An available offer does not verify user eligibility.",
     "amount": "Amount",
     "refreshing": "Refreshing…",
@@ -442,8 +820,8 @@
     "select": "Select",
     "estimateUnavailable": "Estimate not available yet.",
     "compareFootnote": "Estimates and minimums are shown in each token's units. An available route does not measure liquidity depth.",
-    "backToTokens": "← Choose token",
-    "reviewTitle": "Review the Apple estimate",
+    "backToTokens": "Choose token",
+    "reviewTitle": "Review the {name} estimate",
     "reviewIntro": "Check the product, token amount, and fees before finishing the preview.",
     "rupiahAmount": "Rupiah amount",
     "token": "Token",
@@ -540,7 +918,8 @@
     "analysis": {
       "label": "AI analysis",
       "title": "Issuer AI analysis",
-      "intro": "A model explanation based on quotes and issuer documents. Eligibility still follows the check above.",
+      "intro": "AI compares Apple using mainnet LI.FI quotes and disclosures from xStocks, Ondo and Binance. AAPLB is informational for Indonesia. Demo purchases use test tokens.",
+      "issuerSource": "{token} disclosure · reviewed {date}",
       "sources": {
         "quoteAAPLx": "LI.FI quote AAPLx",
         "quoteAAPLon": "LI.FI quote AAPLon",
@@ -559,9 +938,9 @@
       "freshnessItem": "{label} {fetched} WIB (valid until {expires} WIB)",
       "freshnessNote": "OpenAI {model} · {items}. This explanation is not investment advice.",
       "unavailable": "AI analysis is not available. You can still compare quotes.",
-      "sessionExpired": "Sign-in needs to be refreshed. Sign in again with Google to use AI analysis.",
+      "sessionExpired": "Sign-in needs to be refreshed. Sign in again to use AI analysis.",
       "rateLimited": "Analysis limit reached. Try again shortly.",
-      "signIn": "AI analysis is available after you sign in with Google. Quotes can still be compared in guest mode.",
+      "signIn": "AI analysis is available after you sign in. Quotes can still be compared in guest mode.",
       "loading": "Requesting analysis…",
       "refresh": "Refresh analysis",
       "request": "Request AI analysis"
@@ -597,6 +976,181 @@
       "feeIncluded": "{name} · {amount} {symbol} · included in the quote",
       "feeExcluded": "{name} · {amount} {symbol} · outside the quote",
       "unavailableTitle": "Quotes not available yet"
+    },
+    "trade": {
+      "panel": "Trade panel",
+      "sideLabel": "Buy or sell",
+      "buy": "Buy",
+      "sell": "Sell",
+      "buyCta": "Buy {name}",
+      "sellCta": "Sell {name}",
+      "amount": "Amount",
+      "unitIdr": "Rupiah mode",
+      "unitShares": "Share mode",
+      "shareMark": "Shares",
+      "slider": "Portion of the maximum",
+      "max": "Max",
+      "balance": "Rupiah balance",
+      "owned": "Owned",
+      "holdingValue": "Your share value",
+      "sharesUnit": "{amount} shares",
+      "enterAmount": "Enter an amount to see the estimate.",
+      "estimatedSharesLabel": "Estimated shares",
+      "estimatedProceedsLabel": "Estimated proceeds",
+      "estimatedCostLabel": "Estimated cost",
+      "sharesSoldLabel": "Shares sold",
+      "sharePrice": "Price per share (all fees)",
+      "belowMinimum": "Minimum order is {min}.",
+      "shortBalance": "Rupiah balance is short by {amount}.",
+      "depositCta": "Deposit {amount}",
+      "noHoldings": "You do not hold this stock yet.",
+      "exceedsHoldings": "This amount is above the shares you hold ({owned}).",
+      "notTradable": "Trading for {name} is not open yet. You can still view the price and data.",
+      "marketClosedTitle": "Market closed",
+      "marketClosed": "The US market is closed. A new order can continue on the next session.",
+      "marketHours": "21:30–04:00, Monday–Friday (WIB)",
+      "accountRestrictedTitle": "Account restricted",
+      "accountRestricted": "This account is restricted. Trading stays unavailable until the restriction is lifted.",
+      "processing": "Order is processing",
+      "failed": "Order failed",
+      "priceChangedTitle": "Price changed",
+      "priceChanged": "The price moved from {from} to {to} per share.",
+      "acceptPrice": "Continue with the new price",
+      "priceUnavailable": "No price yet",
+      "chartLabel": "Price chart",
+      "chartHint": "Drag the chart left or right to see another period.",
+      "chartUsdNote": "The chart shows the exchange price in USD. The trade panel uses rupiah.",
+      "chartSource": "TradingView",
+      "chartUnavailable": "A chart is not available for this stock yet.",
+      "periodsLabel": "Chart period",
+      "styleLabel": "Chart style",
+      "area": "Area",
+      "candle": "Candle",
+      "periods": {
+        "day": "1 Day",
+        "week": "1 Week",
+        "month": "1 Month",
+        "quarter": "3 Months",
+        "year": "1 Year"
+      },
+      "liveFeed": "Just bought",
+      "live": "Live",
+      "boughtAmount": "{name} bought shares worth {amount}",
+      "boughtShares": "{name} bought {amount} shares",
+      "soldAmount": "{name} sold shares worth {amount}",
+      "soldShares": "{name} sold {amount} shares",
+      "justNow": "just now",
+      "minutesAgo": "{count} minutes ago",
+      "justBoughtTitle": "{name} buy preview complete",
+      "justSoldTitle": "{name} sell preview complete",
+      "loadFailedTitle": "Stock data could not be loaded",
+      "loadFailed": "Reload the page to try again.",
+      "detailTabs": "Stock detail",
+      "tabs": {
+        "summary": "Summary",
+        "about": "About the token",
+        "data": "Data"
+      },
+      "aboutBody": "1Stocks compares tokens that represent {name}. Legal terms, holder rights, and risks follow each issuer's documents.",
+      "issuerDocument": "Issuer document",
+      "dataEmptyTitle": "Data is not available yet",
+      "dataEmptyBody": "Fundamental figures for this stock are not here yet.",
+      "summary": {
+        "reference": "Reference price",
+        "previousClose": "Previous close",
+        "marketStatus": "US market status",
+        "open": "US market open",
+        "closed": "US market closed",
+        "hours": "US market hours (WIB)",
+        "availability": "Trading on 1stocks",
+        "always": "24/7",
+        "fx": "Rate",
+        "fxValue": "{rate} / USD"
+      },
+      "fields": {
+        "marketCap": "Market cap",
+        "open": "Open",
+        "previousClose": "Previous close",
+        "dayRange": "Day range",
+        "week52": "52-week range",
+        "volume": "Average volume (3 months)",
+        "pe": "P/E (TTM)",
+        "eps": "EPS (TTM)",
+        "dividend": "Dividend per year",
+        "beta": "Beta (5 years)",
+        "sharesOutstanding": "Shares outstanding",
+        "sector": "Sector",
+        "industry": "Industry",
+        "exchange": "Exchange",
+        "earnings": "Next earnings",
+        "ceo": "CEO",
+        "headquarters": "Headquarters",
+        "employees": "Employees"
+      },
+      "sectors": {
+        "technology": "Technology",
+        "finance": "Finance",
+        "consumer": "Consumer",
+        "communication": "Communication"
+      },
+      "industries": {
+        "consumerElectronics": "Consumer electronics",
+        "software": "Software",
+        "internet": "Internet",
+        "automotive": "Automotive",
+        "payments": "Payments"
+      },
+      "history": {
+        "title": "Trade history",
+        "holdingsTab": "Holdings",
+        "emptyTitle": "No trades yet",
+        "emptyBody": "Your buy and sell orders will show up here.",
+        "time": "Time",
+        "pair": "Pair",
+        "side": "Side",
+        "price": "Price per share",
+        "quantity": "Quantity",
+        "total": "Total",
+        "status": "Status",
+        "filled": "Filled",
+        "pending": "Processing",
+        "failed": "Failed"
+      },
+      "holdings": {
+        "title": "Holdings",
+        "emptyTitle": "No holdings yet",
+        "emptyBody": "Shares you buy will show up here.",
+        "token": "Token",
+        "shares": "Shares",
+        "average": "Average price",
+        "value": "Value"
+      },
+      "deposit": {
+        "title": "Quick deposit",
+        "subtitle": "Without leaving the chart.",
+        "amount": "Deposit amount",
+        "limits": "Min. {min} · Max. {max}",
+        "presets": "Amount choices",
+        "fee": "Added to balance ({percent}%)",
+        "total": "Total to pay",
+        "continue": "Continue to pay",
+        "fullPage": "Open the full Deposit page"
+      },
+      "why": {
+        "title": "Why this token?",
+        "internal": "Internal page. Users do not reach this page from navigation.",
+        "intro": "This comparison explains issuer terms for {name}. The buy flow still uses a fresh quote.",
+        "empty": "Aggregator logic is not available for this stock yet.",
+        "token": "Token",
+        "issuer": "Issuer",
+        "entity": "Legal form",
+        "chain": "Chain",
+        "collateral": "Collateral",
+        "dividend": "Dividend",
+        "fees": "Fees",
+        "transfer": "Transfer",
+        "ratio": "Shares per token"
+      }
     }
   },
   "portfolio": {
@@ -610,6 +1164,7 @@
     "empty": "No AAPLx or AAPLon balance in this wallet.",
     "atomicUnits": "{amount} atomic units",
     "signIn": "Sign in to see AAPLx and AAPLon balances from your Solana wallet.",
+    "solanaHoldingsOnly": "Stock balances are currently available for Solana wallets.",
     "walletNotReady": "The wallet must be ready before the mainnet balance can be read."
   },
   "history": {
@@ -877,6 +1432,8 @@
     "mintMissing": "The SPL demo token mint is not configured.",
     "signInRequired": "Sign in with Privy to sign a devnet transfer.",
     "retryWallet": "Try preparing the wallet again",
+    "embeddedWalletRequired": "Demo transfers require a Privy embedded Solana wallet. Sign in with Google or email on a demo account that has an embedded wallet.",
+    "sender": "Demo sender (Privy embedded wallet)",
     "invalidAddress": "The wallet address is not valid.",
     "tokenLabel": "Devnet demo token",
     "mint": "Demo mint <code>{mint}</code>",

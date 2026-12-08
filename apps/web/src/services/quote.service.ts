@@ -35,14 +35,22 @@ function problemCode(error: HttpError): QuoteProblem {
 
 export async function requestQuotes({
   symbol,
+  side = "buy",
   amountIdrx,
+  amountShares,
   signal,
 }: {
   symbol: string;
-  amountIdrx: string;
+  side?: "buy" | "sell";
+  amountIdrx?: string;
+  amountShares?: string;
   signal?: AbortSignal;
 }) {
-  const query = new URLSearchParams({ amountIdrx });
+  const query = new URLSearchParams(
+    side === "sell"
+      ? { side: "sell", amountShares: amountShares ?? "" }
+      : { amountIdrx: amountIdrx ?? "" },
+  );
   try {
     return await fetchJson<StockQuotesResponse>(`${endpoint.QUOTES}/${symbol}?${query}`, {
       signal,

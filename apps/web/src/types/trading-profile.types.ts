@@ -1,0 +1,99 @@
+export type TradeSide = "buy" | "sell";
+
+export type TradingIssuer = {
+  token: string;
+  name: string;
+  documentUrl: string | null;
+};
+
+export type LiveFeedItem = {
+  id: string;
+  nameMask: string;
+  side: TradeSide;
+  amountIdr: number | null;
+  shares: string | null;
+  minutesAgo: number;
+};
+
+export type TradeHistoryStatus = "filled" | "pending" | "failed";
+
+export type TradeHistoryItem = {
+  id: string;
+  at: string;
+  ticker: string;
+  side: TradeSide;
+  priceIdr: number;
+  shares: string;
+  totalIdr: number;
+  status: TradeHistoryStatus;
+};
+
+export type HoldingItem = {
+  id: string;
+  ticker: string;
+  token: string;
+  shares: string;
+  averagePriceIdr: number;
+  valueIdr: number;
+};
+
+export type Fundamentals = {
+  marketCap: string;
+  openUsd: number;
+  previousCloseUsd: number;
+  dayLowUsd: number;
+  dayHighUsd: number;
+  week52LowUsd: number;
+  week52HighUsd: number;
+  averageVolume: string;
+  pe: string;
+  epsUsd: number;
+  dividend: string;
+  beta: string;
+  sharesOutstanding: string;
+  sectorKey: "technology" | "finance" | "consumer" | "communication";
+  industryKey: "consumerElectronics" | "software" | "internet" | "automotive" | "payments";
+  exchangeName: string;
+  nextEarnings: string;
+  ceo: string;
+  headquarters: string;
+  employees: string;
+};
+
+export type IssuerLogicRow = {
+  token: string;
+  issuer: string;
+  legalEntity: string;
+  chain: string;
+  collateral: string;
+  dividend: string;
+  fees: string;
+  transfer: string;
+  sharesPerToken: string;
+};
+
+export type TradingProfile = {
+  ticker: string;
+  name: string;
+  shortName: string;
+  displayName: string;
+  exchange: string | null;
+  tradingViewSymbol: string | null;
+  tradable: boolean;
+  referencePriceIdr: number | null;
+  referencePriceUsd: number | null;
+  changePct: number | null;
+  previousCloseUsd: number | null;
+  rupiahPerUsd: number | null;
+  minOrderIdr: number;
+  balanceIdr: number;
+  holdingsShares: string;
+  marketOpen: boolean;
+  accountRestricted: boolean;
+  issuers: TradingIssuer[];
+  feed: LiveFeedItem[];
+  history: TradeHistoryItem[];
+  holdings: HoldingItem[];
+  fundamentals: Fundamentals | null;
+  issuerLogic: IssuerLogicRow[] | null;
+};

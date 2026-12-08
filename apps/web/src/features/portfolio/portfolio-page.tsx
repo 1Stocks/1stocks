@@ -1,3 +1,6 @@
+import { readDemoRegistry } from "@1stocks/asset-catalog/demo";
+import { tokenRegistry } from "@1stocks/shared";
+import { DevnetHoldings } from "./components/devnet-holdings/devnet-holdings";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/common/page-header";
@@ -8,6 +11,11 @@ import { OfficialHoldings } from "./components/official-holdings";
 
 export async function PortfolioPage() {
   const t = await getTranslations("portfolio");
+  const assets = readDemoRegistry(process.env.SOLANA_DEMO_TOKEN_REGISTRY).flatMap((t) => {
+    const symbol = t.displaySymbol;
+    if (symbol !== "IDRX" && symbol !== "AAPLx" && symbol !== "AAPLon") return [];
+    return [{ symbol, mint: t.mint, decimals: tokenRegistry[symbol].solanaMainnet.mint.decimals }];
+  });
   return (
     <div className="grid gap-4.5">
       <PageHeader title={t("title")} />
@@ -37,6 +45,7 @@ export async function PortfolioPage() {
           </CardContent>
         </Card>
       </div>
+      <DevnetHoldings assets={assets} />
     </div>
   );
 }

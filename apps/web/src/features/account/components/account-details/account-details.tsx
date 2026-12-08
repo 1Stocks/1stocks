@@ -41,10 +41,10 @@ export function AccountProfile({ security = false }: { security?: boolean }) {
           <>
             <DetailRow label={t("name")} value={session.google?.name || common("notAvailable")} />
             <DetailRow
-              label={t("googleEmail")}
+              label={t("email")}
               value={
                 <span className="wrap-anywhere">
-                  {session.google?.email || common("notAvailable")}
+                  {session.email || session.google?.email || common("notAvailable")}
                 </span>
               }
             />

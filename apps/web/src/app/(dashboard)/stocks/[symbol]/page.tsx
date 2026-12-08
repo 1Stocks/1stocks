@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { catalog } from "@1stocks/asset-catalog/catalog";
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
+import { demoBuyConfig } from "@/server/devnet-buy-config";
 import { BuyStockPage } from "@/features/buy-stock";
+import { findCatalogInstrument } from "@/server/trading-profile";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -11,16 +14,27 @@ export async function generateMetadata({
   params: Promise<{ symbol: string }>;
 }): Promise<Metadata> {
   const t = await getTranslations("metadata");
-  const stock = findSupportedStock((await params).symbol);
-  const item = stock ? catalog.find((entry) => entry.id === stock.catalogId) : undefined;
+  const instrument = findCatalogInstrument((await params).symbol);
   return {
-    title: item ? t("stock", { name: item.name, ticker: item.ticker }) : t("fallback"),
+    title: instrument
+      ? t("stock", { name: instrument.name, ticker: instrument.ticker })
+      : t("fallback"),
   };
 }
 
-export default async function StockRoute({ params }: { params: Promise<{ symbol: string }> }) {
+export default async function StockRoute({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ symbol: string }>;
+  searchParams: Promise<{ side?: string }>;
+}) {
   const { symbol } = await params;
-  const stock = findSupportedStock(symbol);
-  if (!stock) notFound();
-  return <BuyStockPage symbol={stock.symbol} />;
+  const instrument = findCatalogInstrument(symbol);
+  if (!instrument) notFound();
+  const side = (await searchParams).side === "sell" ? "sell" : "buy";
+  const demos = findSupportedStock(instrument.ticker)
+    ? { AAPLx: demoBuyConfig("AAPLx"), AAPLon: demoBuyConfig("AAPLon") }
+    : null;
+  return <BuyStockPage symbol={instrument.ticker} initialSide={side} demos={demos} />;
 }

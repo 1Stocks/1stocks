@@ -14,6 +14,6 @@ export async function setFixtureSession(context: BrowserContext, value: E2eFixtu
 }
 
 export async function waitForFixture(page: Page, value: E2eFixture) {
-  const name = value === "signed-in" ? "Fixture session ready" : "Fixture signed out";
+  const name = value === "signed-out" ? "Fixture signed out" : "Fixture session ready";
   await expect(page.getByText(name, { exact: true })).toBeAttached();
 }

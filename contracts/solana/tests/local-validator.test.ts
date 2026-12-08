@@ -1,14 +1,23 @@
+import { buildDemoBuy } from "../../../apps/web/src/lib/solana/devnet-buy";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { address, createSolanaRpc, signature } from "@solana/kit";
+import {
+  address,
+  createKeyPairFromBytes,
+  getBase64EncodedWireTransaction,
+  partiallySignTransaction,
+  signTransaction,
+  createSolanaRpc,
+  signature,
+} from "@solana/kit";
 import { findAssociatedTokenPda, TOKEN_PROGRAM_ADDRESS } from "@solana-program/token";
 
 test(
-  "local validator creates mint and accounts, rejects wrong authority, and confirms transfer",
+  "local validator settles both Apple purchase legs and rolls back a failed delivery",
   {
     skip: process.env.RUN_LOCAL_SOLANA_TESTS !== "1",
   },
@@ -84,5 +93,74 @@ test(
     );
     assert.equal((await rpc.getTokenAccountBalance(target).send()).value.amount, "100");
     assert.equal((await rpc.getTokenAccountBalance(source).send()).value.amount, "200");
+
+    // Buy with the remaining 2 IDRX from authority. Recipient acts as the Apple inventory.
+    call("solana", ["-u", url, "airdrop", "1", authority.owner]);
+    const stock = key("stock");
+    spl("create-token", "--decimals", "8", "--mint-authority", payer.owner, stock.path);
+    spl("create-account", stock.owner, "--owner", recipient.owner);
+    const ata = async (owner: typeof payer.owner) =>
+      (
+        await findAssociatedTokenPda({
+          owner,
+          mint: stock.owner,
+          tokenProgram: TOKEN_PROGRAM_ADDRESS,
+        })
+      )[0];
+    const stockSource = await ata(recipient.owner);
+    const stockDestination = await ata(authority.owner);
+    const pair = async (path: string) =>
+      createKeyPairFromBytes(Uint8Array.from(JSON.parse(readFileSync(path, "utf8"))));
+    const order = async (received: bigint) => {
+      const { value: lifetime } = await rpc.getLatestBlockhash({ commitment: "confirmed" }).send();
+      const tx = await buildDemoBuy(
+        {
+          buyer: authority.owner,
+          inventory: recipient.owner,
+          fundingMint: token.owner,
+          stockMint: stock.owner,
+          payment: 100n,
+          received,
+          stockDecimals: 8,
+        },
+        lifetime,
+      );
+      const offered = await partiallySignTransaction([await pair(recipient.path)], tx);
+      assert.equal(offered.signatures[authority.owner], null);
+      return getBase64EncodedWireTransaction(
+        await signTransaction([await pair(authority.path)], offered),
+      );
+    };
+    const send = async (wire: Awaited<ReturnType<typeof order>>) => {
+      const sig = await rpc
+        .sendTransaction(wire, { encoding: "base64", skipPreflight: true })
+        .send();
+      for (let i = 0; i < 30; i++) {
+        const status = (await rpc.getSignatureStatuses([sig]).send()).value[0];
+        if (status && status.confirmationStatus !== "processed") return status;
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
+      throw new Error("Timed out waiting for validator confirmation");
+    };
+    const balance = async (account: typeof payer.owner) =>
+      (await rpc.getTokenAccountBalance(account, { commitment: "confirmed" }).send()).value.amount;
+    const failed = await send(await order(20000000n));
+    assert.ok(failed.err);
+    assert.equal(await balance(source), "200");
+    assert.equal(await balance(target), "100");
+    assert.equal(
+      (
+        await rpc
+          .getAccountInfo(stockDestination, { encoding: "base64", commitment: "confirmed" })
+          .send()
+      ).value,
+      null,
+    );
+    spl("mint", stock.owner, "1", stockSource, "--mint-authority", payer.path);
+    assert.equal((await send(await order(25000000n))).err, null);
+    assert.equal(await balance(source), "100");
+    assert.equal(await balance(target), "200");
+    assert.equal(await balance(stockSource), "75000000");
+    assert.equal(await balance(stockDestination), "25000000");
   },
 );
