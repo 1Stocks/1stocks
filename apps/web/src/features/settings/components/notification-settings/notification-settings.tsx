@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
@@ -13,34 +13,36 @@ export function NotificationSettings() {
   const { preferences, toggle } = useNotificationSettings();
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-lg font-semibold">{t("title")}</CardTitle>
-      </CardHeader>
-      <CardContent className="grid gap-1">
-        {notificationPreferenceOrder.map((id, index) => (
-          <div key={id}>
-            {index > 0 ? <Separator /> : null}
-            <Field className="py-3 sm:flex-row sm:items-center sm:justify-between">
-              <FieldLabel
-                htmlFor={`notification-${id}`}
-                className="min-w-0 font-normal break-words text-foreground"
-              >
-                {id === "priceMove"
-                  ? t.rich("priceMove", {
-                      mono: (chunks) => <span className="font-mono tabular-nums">{chunks}</span>,
-                    })
-                  : t(id)}
-              </FieldLabel>
-              <Switch
-                id={`notification-${id}`}
-                checked={preferences[id]}
-                onCheckedChange={(checked) => toggle(id, checked)}
-              />
-            </Field>
-          </div>
-        ))}
-      </CardContent>
-    </Card>
+    <div className="grid gap-4 lg:gap-6">
+      <div className="flex flex-col gap-2">
+        <h2 className="text-lg font-semibold">{t("title")}</h2>
+      </div>
+
+      <Card className="py-1">
+        <CardContent className="grid">
+          {notificationPreferenceOrder.map((id, index) => (
+            <div key={id}>
+              {index > 0 ? <Separator /> : null}
+              <Field orientation="horizontal" className="min-h-14">
+                <FieldLabel
+                  htmlFor={`notification-${id}`}
+                >
+                  {id === "priceMove"
+                    ? t.rich("priceMove", {
+                        mono: (chunks) => <span className="font-mono tabular-nums">{chunks}</span>,
+                      })
+                    : t(id)}
+                </FieldLabel>
+                <Switch
+                  id={`notification-${id}`}
+                  checked={preferences[id]}
+                  onCheckedChange={(checked) => toggle(id, checked)}
+                />
+              </Field>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
   );
 }

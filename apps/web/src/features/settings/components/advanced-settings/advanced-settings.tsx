@@ -39,11 +39,12 @@ export function AdvancedSettings() {
 
   return (
     <div className="grid gap-4 lg:gap-6">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-lg font-semibold">{t("title")}</h2>
+        <p className="text-sm text-muted-foreground">{t("intro")}</p>
+      </div>
+
       <Card>
-        <CardHeader>
-          <CardTitle className="text-lg font-semibold">{t("title")}</CardTitle>
-          <CardDescription>{t("intro")}</CardDescription>
-        </CardHeader>
         <CardContent className="grid gap-5">
           <div className="grid gap-2">
             <p className="text-sm text-muted-foreground">{t("walletAddress")}</p>

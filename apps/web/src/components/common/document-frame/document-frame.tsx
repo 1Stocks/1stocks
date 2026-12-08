@@ -20,9 +20,14 @@ export function DocumentFrame({
 
   if (signedIn) {
     return (
-      <div className="grid gap-4">
-        <h1 className="font-display text-2xl font-semibold">{title}</h1>
-        {children}
+      <div className="grid gap-4 lg:gap-6">
+        <h1 className="text-lg font-semibold">{title}</h1>
+        
+        <Card>
+          <CardContent>
+            {children}
+          </CardContent>
+        </Card>
       </div>
     );
   }
@@ -31,7 +36,7 @@ export function DocumentFrame({
     <Card className="mx-auto w-full max-w-xl">
       <CardHeader>
         <CardTitle>
-          <h1 className="text-xl">{title}</h1>
+          <h1 className="text-lg font-semibold">{title}</h1>
         </CardTitle>
       </CardHeader>
       <CardContent className="grid gap-3">

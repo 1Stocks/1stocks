@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -56,9 +56,6 @@ export function AddAccountForm({
   return (
     <form onSubmit={form.handleSubmit(onSave)} noValidate>
       <Card>
-        <CardHeader>
-          <CardTitle className="text-lg font-semibold">{t("addTitle")}</CardTitle>
-        </CardHeader>
         <CardContent>
           <FieldGroup>
             <Field>

@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Empty,
   EmptyContent,
@@ -24,20 +24,23 @@ export function PayoutAccounts() {
   const book = usePayoutAccounts();
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="grid gap-4 lg:gap-6">
+
+      {book.accounts.length === 0 ? null : (
+        <div className="flex gap-2 items-center justify-between">
+          <h2 className="text-lg font-semibold">{t("title")}</h2>
+
+          {!book.adding ? (
+            <Button type="button" size="sm" onClick={book.startAdd}>
+              <Plus aria-hidden />
+              {t("add")}
+            </Button>
+          ): null}
+        </div>
+      )}
+
       {!book.adding ? (
         <Card>
-          {book.accounts.length === 0 ? null : (
-            <CardHeader>
-              <CardTitle className="text-lg font-semibold">{t("title")}</CardTitle>
-              <CardAction>
-                <Button type="button" size="sm" onClick={book.startAdd}>
-                  <Plus aria-hidden />
-                  {t("add")}
-                </Button>
-              </CardAction>
-            </CardHeader>
-          )}
           <CardContent className="grid gap-4">
             {book.accounts.length === 0 ? (
               <Empty className="border-0">

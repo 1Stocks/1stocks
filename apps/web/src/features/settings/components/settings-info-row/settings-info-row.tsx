@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { Field, FieldLabel } from "@/components/ui/field";
 
 const rowClass =
-  "flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4";
-const valueClass = "min-w-0 text-sm break-words sm:text-end";
+  "flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4";
+const valueClass = "min-w-0 text-sm text-muted-foreground break-words sm:text-end";
 
 export function SettingsInfoRow({
   label,
@@ -29,9 +30,9 @@ export function SettingsInfoRow({
 
 export function SettingsDefinitionRow({ label, value }: { label: ReactNode; value: ReactNode }) {
   return (
-    <div className={rowClass}>
-      <dt className="min-w-0 text-sm text-muted-foreground">{label}</dt>
+    <Field orientation="horizontal" className={rowClass}>
+      <FieldLabel>{label}</FieldLabel>
       <dd className={valueClass}>{value}</dd>
-    </div>
+    </Field>
   );
 }

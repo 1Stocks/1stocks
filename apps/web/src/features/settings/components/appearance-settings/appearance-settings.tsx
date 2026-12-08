@@ -18,7 +18,7 @@ export function AppearanceSettings() {
   const { locale, currency, setCurrency, chooseLocale } = useAppearanceSettings();
 
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-4 lg:gap-6">
       <h2 className="text-lg font-semibold">{t("title")}</h2>
 
       <Card>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { useWalletSession } from "@/features/account/model/use-wallet-session";
 import { SettingsDefinitionRow } from "@/features/settings/components/settings-info-row";
@@ -31,38 +31,47 @@ export function SecurityPanel() {
   const platform = userAgent ? devicePlatform(userAgent) : "device";
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-lg font-semibold">{t("title")}</CardTitle>
-      </CardHeader>
-      <CardContent className="grid gap-5">
-        <dl className="grid gap-3">
-          <SettingsDefinitionRow
-            label={t("signInMethod")}
-            value={email ? t("googleAccount", { email }) : common("notAvailable")}
-          />
-          <SettingsDefinitionRow
-            label={t("activeDevice")}
-            value={t("deviceValue", {
-              browser: t(`browsers.${browser}`),
-              platform: t(`platforms.${platform}`),
-            })}
-          />
-          <SettingsDefinitionRow
-            label={t("largeTrade")}
-            value={t.rich("passkeyThreshold", {
-              mono: (chunks) => <span className="font-mono tabular-nums">{chunks}</span>,
-            })}
-          />
-        </dl>
-        <Separator />
-        <div className="grid gap-4">
-          <p className="text-sm text-muted-foreground">{t("exportBody")}</p>
-          <Button nativeButton={false} render={<Link href="/settings/export-key" />}>
-            {t("exportAction")}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+    <div className="grid gap-4 lg:gap-6">
+      <div className="flex flex-col gap-2">
+        <h2 className="text-lg font-semibold">{t("title")}</h2>
+      </div>
+
+      <Card className="py-6">
+        <CardContent className="grid gap-5">
+          <div className="grid gap-6">
+            <SettingsDefinitionRow
+              label={t("signInMethod")}
+              value={email ? t("googleAccount", { email }) : common("notAvailable")}
+            />
+            <Separator />
+            <SettingsDefinitionRow
+              label={t("activeDevice")}
+              value={t("deviceValue", {
+                browser: t(`browsers.${browser}`),
+                platform: t(`platforms.${platform}`),
+              })}
+            />
+            <Separator />
+            <SettingsDefinitionRow
+              label={t("largeTrade")}
+              value={t.rich("passkeyThreshold", {
+                mono: (chunks) => <span className="font-mono tabular-nums">{chunks}</span>,
+              })}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent>
+          <div className="grid gap-4">
+            <p className="text-sm text-muted-foreground">{t("exportBody")}</p>
+            <Button nativeButton={false} render={<Link href="/settings/export-key" />}>
+              {t("exportAction")}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
