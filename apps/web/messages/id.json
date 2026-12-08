@@ -128,6 +128,7 @@
     "noNotifications": "Belum ada notifikasi.",
     "deposit": "Deposit",
     "withdraw": "Withdraw",
+    "stockTicker": "Ticker saham AS",
     "comingSoon": "Segera hadir",
     "previewAvailable": "Pratinjau tersedia",
     "viewMarkets": "Lihat pasar →",
@@ -216,6 +217,356 @@
     }
   },
   "landing": {
+    "goldify": {
+      "start": "Mulai Sekarang",
+      "nav": {
+        "label": "Navigasi utama",
+        "about": "Tentang",
+        "features": "Fitur",
+        "price": "Harga",
+        "education": "Edukasi",
+        "faq": "FAQ"
+      },
+      "hero": {
+        "badge": "Saham Amerika · 24 jam",
+        "title": "Saham Amerika,",
+        "accent": "24 jam dalam Rupiah.",
+        "intro": "Jelajahi pecahan token saham Apple (AAPL) dalam rupiah. Bandingkan biaya dan estimasi sebelum mengambil keputusan.",
+        "how": "Cara kerjanya"
+      },
+      "preview": {
+        "label": "Ilustrasi dashboard perdagangan AAPL",
+        "nav": {
+          "home": "Beranda",
+          "funding": "Deposit Rupiah",
+          "markets": "Pasar",
+          "history": "Riwayat",
+          "earn": "Portofolio"
+        },
+        "metrics": {
+          "apple": "Harga AAPL / IDR",
+          "capital": "Kapitalisasi",
+          "volume": "Volume (24H)",
+          "change": "Perubahan"
+        },
+        "balance": "Saldo contoh",
+        "sell": "Jual",
+        "buy": "Beli",
+        "amount": "Nominal rupiah",
+        "estimate": "Estimasi didapat"
+      },
+      "marquee": {
+        "label": "Ekosistem keuangan",
+        "caption": "Dari rupiah ke ekosistem token saham"
+      },
+      "about": {
+        "badge": "Why us",
+        "title": "Kenapa pilih platform kami",
+        "intro": "Dibangun khusus untuk investor yang butuh kejelasan, kecepatan, dan kontrol.",
+        "market": "Ringkasan Pasar AAPL",
+        "gauge": {
+          "strongSell": "SANGAT\nJUAL",
+          "sell": "JUAL",
+          "neutral": "NETRAL",
+          "buy": "BELI",
+          "strongBuy": "SANGAT\nBELI",
+          "signal": "Beli · +0,91%",
+          "sample": "Ilustrasi sentimen pasar AAPL: beli, perubahan naik 0,91 persen."
+        },
+        "metrics": {
+          "balance": {
+            "label": "Saldo Rupiah",
+            "caption": "Saldo contoh"
+          },
+          "price": {
+            "label": "Apple (AAPL)",
+            "caption": "+0,91% hari ini (contoh)"
+          },
+          "route": {
+            "label": "Rute Likuiditas",
+            "value": "Pratinjau",
+            "caption": "Contoh rute AAPL"
+          }
+        },
+        "cards": {
+          "prices": {
+            "title": "Pantau harga saham",
+            "body": "Lihat harga acuan Apple dan estimasi token dalam rupiah."
+          },
+          "wallet": {
+            "title": "Tanpa seed phrase",
+            "body": "Wallet tertanam tersedia setelah masuk ke akun."
+          },
+          "funding": {
+            "title": "Deposit Rupiah",
+            "body": "Kenali alur pendanaan rupiah dalam mode demo."
+          },
+          "fractional": {
+            "title": "Beli pecahan saham",
+            "body": "Lihat estimasi untuk pecahan saham tanpa satu lembar penuh."
+          }
+        }
+      },
+      "features": {
+        "badge": "Fitur utama",
+        "title": "Fitur untuk investor modern",
+        "intro": "Pantau harga dan telaah penawaran dalam satu alur.",
+        "cards": {
+          "dashboard": {
+            "title": "Dashboard beli & jual saham",
+            "body": "Bandingkan penawaran dan tinjau estimasi sebelum mengonfirmasi."
+          },
+          "control": {
+            "title": "Kontrol penuh di tangan Anda.",
+            "body": "Lihat rincian transaksi sebelum mengambil keputusan."
+          },
+          "beforeAfter": {
+            "title": "Sebelum dan sesudah 1stocks",
+            "body": "Mulai dari nominal rupiah tanpa menghitung setiap konversi sendiri."
+          },
+          "analytics": {
+            "title": "Analisis harga & rute likuiditas",
+            "body": "Tinjau biaya dan penawaran yang tersedia untuk setiap penerbit."
+          }
+        },
+        "comparison": {
+          "walletSetup": "Setup wallet dan seed phrase",
+          "networkFees": "Gas fee dan perpindahan jaringan",
+          "googleLogin": "Masuk dengan Google",
+          "rupiahPreview": "Pratinjau dengan nominal rupiah"
+        },
+        "analyticsLabel": "Analisis teknikal"
+      },
+      "values": {
+        "badge": "Prinsip kami",
+        "title": "Prinsip di balik platform kami",
+        "intro": "Kejelasan informasi saat memilih token saham.",
+        "cards": {
+          "accuracy": {
+            "title": "Akurasi harga utama",
+            "body": "Tinjau estimasi dan sumber harga yang tersedia."
+          },
+          "simplicity": {
+            "title": "Sederhana tanpa kompromi",
+            "body": "Mulai dari saham dan nominal dalam rupiah."
+          },
+          "transparency": {
+            "title": "Transparansi penuh",
+            "body": "Periksa biaya, jaringan, dan penerbit sebelum melanjutkan."
+          },
+          "access": {
+            "title": "Akses pratinjau kapan saja",
+            "body": "Jelajahi estimasi tanpa melakukan transaksi."
+          },
+          "investors": {
+            "title": "Dibuat untuk investor",
+            "body": "Bandingkan pilihan yang relevan dari satu layar."
+          },
+          "iteration": {
+            "title": "Pembaruan berkelanjutan",
+            "body": "Cakupan aset dan rute berkembang seiring verifikasi."
+          }
+        }
+      },
+      "process": {
+        "title": "Bagaimana platform bekerja",
+        "badge": "Cara kerja",
+        "start": "Siap untuk mulai?",
+        "intro": "Dari masuk hingga meninjau penawaran Apple, semuanya bermula dari rupiah.",
+        "cta": "Mulai Sekarang",
+        "steps": {
+          "signin": {
+            "title": "1. Masuk dengan Google",
+            "body": "Gunakan Google atau salah satu metode masuk yang tersedia di aplikasi.",
+            "preview": "Masuk ke 1stocks",
+            "action": "Buka pilihan masuk"
+          },
+          "funding": {
+            "title": "2. Tinjau pendanaan rupiah",
+            "body": "Lihat tampilan pendanaan demo dan pilih nominal untuk estimasi.",
+            "preview": "Contoh nominal Rp1.000.000",
+            "action": "Lihat pendanaan"
+          },
+          "trade": {
+            "title": "3. Bandingkan penawaran Apple",
+            "body": "Tinjau penawaran dan biaya untuk melihat estimasi jumlah token yang diterima.",
+            "preview": "Apple Inc. · AAPL",
+            "action": "Buka pratinjau Apple"
+          }
+        },
+        "description": "Dari masuk dengan Google hingga menjelajahi penawaran Apple dalam rupiah."
+      },
+      "integrations": {
+        "badge": "Ekosistem",
+        "title": "Terhubung dengan ekosistem Anda",
+        "intro": "Kenali aset, jaringan, dan penyedia yang dibahas di ekosistem 1stocks."
+      },
+      "testimonials": {
+        "badge": "Skenario penggunaan",
+        "title": "Cara menggunakan 1stocks",
+        "intro": "Contoh cara menjelajahi fitur dalam demo.",
+        "cards": {
+          "compare": {
+            "title": "Bandingkan penerbit",
+            "body": "Lihat perbedaan estimasi penawaran untuk saham Apple."
+          },
+          "start": {
+            "title": "Mulai dari rupiah",
+            "body": "Masukkan nominal untuk melihat estimasi pecahan saham."
+          },
+          "control": {
+            "title": "Tinjau dulu sebelum lanjut",
+            "body": "Periksa ringkasan biaya, jumlah, dan kondisi penawaran."
+          },
+          "funding": {
+            "title": "Pelajari cara deposit",
+            "body": "Lihat langkah pendanaan rupiah yang tersedia di demo."
+          },
+          "wallet": {
+            "title": "Kenali akun dan wallet",
+            "body": "Pelajari fungsi wallet tertanam setelah masuk."
+          },
+          "learn": {
+            "title": "Jelajahi pasar AS",
+            "body": "Buka katalog saham dan lihat aset yang bisa dijelajahi."
+          }
+        }
+      },
+      "faq": {
+        "title": "Butuh detail lebih lanjut?",
+        "intro": "Pelajari cara kerja platform dan apa yang bisa Anda coba."
+      },
+      "blogs": {
+        "badge": "Edukasi",
+        "title": "Wawasan Pasar Saham AS",
+        "intro": "Pelajari saham acuan, token tertokenisasi, dan cara membandingkan penawaran.",
+        "cta": "Buka pusat bantuan",
+        "cards": {
+          "outlook": {
+            "category": "Pasar",
+            "title": "Jelajahi saham Apple",
+            "body": "Mulai dari detail Apple untuk melihat harga acuan dan penawarannya."
+          },
+          "issuers": {
+            "category": "Penerbit",
+            "title": "Perbedaan penerbit token Apple",
+            "body": "Pahami sumber, biaya, dan risiko dari masing-masing penawaran."
+          },
+          "strategy": {
+            "category": "Katalog",
+            "title": "Kenali saham yang tersedia",
+            "body": "Telusuri saham dan jaringan yang ditampilkan di katalog."
+          }
+        }
+      },
+      "cta": {
+        "badge": "Trade smarter",
+        "title": "Akses saham AS lebih cerdas mulai hari ini.",
+        "action": "Mulai Hari Ini",
+        "viewFeatures": "Lihat Fitur",
+        "intro": "Buka pratinjau Apple dalam rupiah dan pelajari penawaran yang tersedia."
+      },
+      "footer": {
+        "title": "Presisi Pasar + Kontrol Penuh.",
+        "disclaimer": "Token saham membawa risiko pasar, likuiditas, dan penerbit. Informasi di halaman ini bukan saran investasi.",
+        "nav": "Navigasi footer",
+        "markets": "Pasar AAPL",
+        "funding": "Deposit Rupiah",
+        "help": "Bantuan",
+        "home": "Beranda",
+        "catalog": "Katalog saham",
+        "risk": "Disclaimer risiko",
+        "groups": {
+          "pages": "Halaman utama",
+          "product": "Produk",
+          "support": "Bantuan dan risiko"
+        },
+        "newsletter": {
+          "title": "Dapatkan pembaruan pasar lewat email",
+          "subscribe": "Buka pendaftaran newsletter",
+          "fallbackTitle": "Ikuti wawasan pasar saham AS",
+          "fallbackLink": "Lihat wawasan pasar"
+        }
+      }
+    },
+    "welcome": {
+      "title": "Saham Amerika,",
+      "titleAccent": "24 jam.",
+      "intro": "Pratinjau pembelian token saham Apple pakai rupiah. Lihat perkiraan biaya dan jumlah saham dalam satu tempat.",
+      "signIn": "Masuk dengan Google",
+      "howItWorks": "Cara kerjanya",
+      "disclaimer": "Token saham bukan saham. Tidak untuk warga atau penduduk Amerika Serikat. Bukan saran investasi.",
+      "readDisclaimer": "Baca disclaimer",
+      "help": "BANTUAN",
+      "faqTitle": "Pertanyaan yang sering ditanyakan",
+      "support": "Masih ada pertanyaan?",
+      "supportLink": "Buka Bantuan",
+      "assetLink": "Lihat estimasi Apple",
+      "benefits": {
+        "wallet": {
+          "title": "Tanpa seed phrase",
+          "body": "Wallet tertanam tersedia saat masuk."
+        },
+        "funding": {
+          "title": "Deposit Rupiah",
+          "body": "Pendanaan rupiah masih dalam tahap demo."
+        },
+        "fractional": {
+          "title": "Beli pecahan saham",
+          "body": "Lihat estimasi tanpa membeli satu lembar penuh."
+        }
+      },
+      "preview": {
+        "asset": "AAPL · harga simulasi",
+        "change": "+0,91%",
+        "sample": "CONTOH: BELI RP1.000.000",
+        "received": "Perkiraan didapat",
+        "quantity": "0,1698 saham",
+        "cost": "Harga per saham (semua biaya)"
+      },
+      "faq": {
+        "token": {
+          "question": "Apa itu token saham?",
+          "answer": "Token saham adalah aset digital yang memberi eksposur pada nilai saham. Hak dan syarat setiap token bergantung pada penerbit."
+        },
+        "issuers": {
+          "question": "Kenapa ada tiga versi Apple?",
+          "answer": "Beberapa penerbit menyediakan token dengan saham acuan Apple. Pratinjau menampilkan penawaran yang didukung, dan katalog memberi label pada produk yang dibatasi."
+        },
+        "selection": {
+          "question": "Bagaimana 1stocks memilih?",
+          "answer": "Penawaran dibandingkan berdasarkan estimasi jumlah, biaya, dan ketersediaan rute. Periksa detail setiap penerbit sebelum memilih."
+        },
+        "dividends": {
+          "question": "Apakah saya dapat dividen?",
+          "answer": "Perlakuan dividen berbeda antarpenerbit. Cek dokumen resmi penerbit untuk produk yang dipilih."
+        },
+        "hours": {
+          "question": "Kapan saya bisa transaksi?",
+          "answer": "Pratinjau dapat dibuka kapan saja. Ketersediaan estimasi dan transaksi bergantung pada rute, jaringan, serta produk yang didukung."
+        },
+        "wallet": {
+          "question": "Apakah saya perlu wallet atau seed phrase?",
+          "answer": "Kamu bisa melihat pratinjau sebagai tamu. Saat masuk, kamu dapat memakai opsi wallet yang tersedia di aplikasi."
+        },
+        "transfer": {
+          "question": "Bisakah saya memindahkan token ke wallet lain?",
+          "answer": "Dukungan transfer bergantung pada token dan jaringan. Demo transfer aset uji tersedia terpisah di Solana devnet."
+        },
+        "region": {
+          "question": "Kenapa orang di Amerika Serikat tidak bisa memakai 1stocks?",
+          "answer": "Kelayakan pengguna mengikuti pembatasan produk dan penerbit. Demo ini ditujukan untuk Indonesia. Token saham memiliki risiko harga, likuiditas, dan penerbit. Informasi ini bukan saran investasi."
+        },
+        "earn": {
+          "question": "Apa itu Earn?",
+          "answer": "Earn adalah alur yang memperlihatkan konsep pengelolaan token saham untuk memperoleh imbal hasil. Ketersediaannya bergantung pada fitur, aset, dan mitra."
+        },
+        "fees": {
+          "question": "Berapa biayanya?",
+          "answer": "Biaya yang tersedia ditampilkan saat meninjau estimasi. Kalkulator di bawah memakai contoh harga untuk menjelaskan alurnya."
+        }
+      }
+    },
     "mainNav": "Navigasi utama",
     "markets": "Pasar",
     "howItWorks": "Cara kerja",

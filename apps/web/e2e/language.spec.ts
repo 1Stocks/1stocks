@@ -5,7 +5,8 @@ test.describe("language", () => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "id");
 
-    await page.getByRole("button", { name: "English" }).click();
+    await page.getByRole("combobox").click();
+    await page.getByRole("option", { name: "English" }).click();
     await expect(page).toHaveTitle("1Stocks | Buy stock tokens with rupiah");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     const cookies = await page.context().cookies();

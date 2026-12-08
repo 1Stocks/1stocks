@@ -128,6 +128,7 @@
     "noNotifications": "No notifications yet.",
     "deposit": "Deposit",
     "withdraw": "Withdraw",
+    "stockTicker": "U.S. stock ticker",
     "comingSoon": "Coming soon",
     "previewAvailable": "Preview available",
     "viewMarkets": "View markets →",
@@ -216,6 +217,356 @@
     }
   },
   "landing": {
+    "goldify": {
+      "start": "Get started",
+      "nav": {
+        "label": "Main navigation",
+        "about": "About",
+        "features": "Features",
+        "price": "Prices",
+        "education": "Learn",
+        "faq": "FAQ"
+      },
+      "hero": {
+        "badge": "U.S. stocks · 24 hours",
+        "title": "U.S. stocks,",
+        "accent": "24 hours in rupiah.",
+        "intro": "Explore fractional Apple stock tokens (AAPL) in rupiah. Compare costs and estimates before deciding.",
+        "how": "How it works"
+      },
+      "preview": {
+        "label": "Illustrative AAPL trading dashboard",
+        "nav": {
+          "home": "Home",
+          "funding": "Deposit rupiah",
+          "markets": "Markets",
+          "history": "History",
+          "earn": "Portfolio"
+        },
+        "metrics": {
+          "apple": "Apple price / IDR",
+          "capital": "Market cap",
+          "volume": "Volume (24H)",
+          "change": "Change"
+        },
+        "balance": "Sample balance",
+        "sell": "Sell",
+        "buy": "Buy",
+        "amount": "Amount in rupiah",
+        "estimate": "Estimated exposure"
+      },
+      "marquee": {
+        "label": "Financial ecosystem",
+        "caption": "From rupiah to the stock token ecosystem"
+      },
+      "about": {
+        "badge": "Why us",
+        "title": "Why choose our platform",
+        "intro": "Built for investors who value clarity, speed, and control.",
+        "market": "AAPL market summary",
+        "gauge": {
+          "strongSell": "STRONG\nSELL",
+          "sell": "SELL",
+          "neutral": "NEUTRAL",
+          "buy": "BUY",
+          "strongBuy": "STRONG\nBUY",
+          "signal": "Buy · +0.91%",
+          "sample": "Sample AAPL market sentiment: buy, up 0.91 percent."
+        },
+        "metrics": {
+          "balance": {
+            "label": "Rupiah Balance",
+            "caption": "Sample balance"
+          },
+          "price": {
+            "label": "Apple (AAPL)",
+            "caption": "+0.91% today (sample)"
+          },
+          "route": {
+            "label": "Liquidity Route",
+            "value": "Preview",
+            "caption": "Sample AAPL route"
+          }
+        },
+        "cards": {
+          "prices": {
+            "title": "Track stock prices",
+            "body": "See Apple reference prices and estimated token prices in rupiah."
+          },
+          "wallet": {
+            "title": "No seed phrase",
+            "body": "An embedded wallet is available after signing in."
+          },
+          "funding": {
+            "title": "Deposit rupiah",
+            "body": "Explore the demo rupiah funding flow."
+          },
+          "fractional": {
+            "title": "Fractional share exposure",
+            "body": "Preview exposure to a fraction of a share."
+          }
+        }
+      },
+      "features": {
+        "badge": "Core features",
+        "title": "Features for modern investors",
+        "intro": "Track prices and review offers in a single flow.",
+        "cards": {
+          "dashboard": {
+            "title": "Buy and sell dashboard",
+            "body": "Compare offers and review estimates before confirming."
+          },
+          "control": {
+            "title": "Stay in control.",
+            "body": "Review transaction details before deciding."
+          },
+          "beforeAfter": {
+            "title": "Before and after 1stocks",
+            "body": "Start with an amount in rupiah without calculating every conversion yourself."
+          },
+          "analytics": {
+            "title": "Price and liquidity route analysis",
+            "body": "Review costs and available offers across issuers."
+          }
+        },
+        "comparison": {
+          "walletSetup": "Wallet and seed phrase setup",
+          "networkFees": "Gas fees and network switching",
+          "googleLogin": "Sign in with Google",
+          "rupiahPreview": "Preview an amount in rupiah"
+        },
+        "analyticsLabel": "Technical analytics"
+      },
+      "values": {
+        "badge": "Our values",
+        "title": "The principles behind our platform",
+        "intro": "Clear information when choosing stock tokens.",
+        "cards": {
+          "accuracy": {
+            "title": "Price accuracy",
+            "body": "Review estimates and available pricing sources."
+          },
+          "simplicity": {
+            "title": "Uncompromising simplicity",
+            "body": "Start with a stock and an amount in rupiah."
+          },
+          "transparency": {
+            "title": "Full transparency",
+            "body": "Check fees, networks, and issuers before continuing."
+          },
+          "access": {
+            "title": "Preview anytime",
+            "body": "Explore estimates before making a transaction."
+          },
+          "investors": {
+            "title": "Built for investors",
+            "body": "Compare relevant choices from one screen."
+          },
+          "iteration": {
+            "title": "Continuous improvements",
+            "body": "Asset and route coverage evolves with verification."
+          }
+        }
+      },
+      "process": {
+        "title": "How the platform works",
+        "badge": "How it works",
+        "start": "Ready to start?",
+        "intro": "From signing in to reviewing Apple offers, start with rupiah.",
+        "cta": "Get started",
+        "steps": {
+          "signin": {
+            "title": "1. Sign in with Google",
+            "body": "Use Google or another sign-in method available in the app.",
+            "preview": "Sign in to 1stocks",
+            "action": "Open sign-in options"
+          },
+          "funding": {
+            "title": "2. Review rupiah funding",
+            "body": "Explore demo funding and choose an amount to estimate.",
+            "preview": "Example: IDR 1,000,000",
+            "action": "View funding"
+          },
+          "trade": {
+            "title": "3. Compare Apple offers",
+            "body": "Review offers and costs to estimate how many tokens you would receive.",
+            "preview": "Apple Inc. · AAPL",
+            "action": "Open Apple preview"
+          }
+        },
+        "description": "From signing in with Google to exploring Apple offers in rupiah."
+      },
+      "integrations": {
+        "badge": "Integrations",
+        "title": "Connected to your ecosystem",
+        "intro": "Explore assets, networks, and providers in the 1stocks ecosystem."
+      },
+      "testimonials": {
+        "badge": "Use cases",
+        "title": "How to use 1stocks",
+        "intro": "Examples of how to explore the demo.",
+        "cards": {
+          "compare": {
+            "title": "Compare issuers",
+            "body": "Compare estimated offers on Apple stock."
+          },
+          "start": {
+            "title": "Start with rupiah",
+            "body": "Enter an amount to preview fractional share exposure."
+          },
+          "control": {
+            "title": "Review before proceeding",
+            "body": "Review fees, amounts, and offer conditions."
+          },
+          "funding": {
+            "title": "Explore deposits",
+            "body": "See the rupiah funding steps available in the demo."
+          },
+          "wallet": {
+            "title": "Get to know your wallet",
+            "body": "Learn how the embedded wallet works after signing in."
+          },
+          "learn": {
+            "title": "Explore US markets",
+            "body": "Open the stock catalog and see which assets you can explore."
+          }
+        }
+      },
+      "faq": {
+        "title": "Need more detail?",
+        "intro": "Learn how the platform works and what you can try."
+      },
+      "blogs": {
+        "badge": "Learn",
+        "title": "U.S. stock market insights",
+        "intro": "Explore reference stocks, stock tokens, and how to compare offers.",
+        "cta": "Open the help center",
+        "cards": {
+          "outlook": {
+            "category": "Markets",
+            "title": "Explore Apple stock",
+            "body": "Start with Apple to review reference prices and offers."
+          },
+          "issuers": {
+            "category": "Issuers",
+            "title": "Differences between Apple token issuers",
+            "body": "Understand the sources, costs, and risks behind each offer."
+          },
+          "strategy": {
+            "category": "Catalog",
+            "title": "Explore available stocks",
+            "body": "Explore the stocks and networks listed in the catalog."
+          }
+        }
+      },
+      "cta": {
+        "badge": "Trade smarter",
+        "title": "A smarter way to explore U.S. stocks.",
+        "action": "Get started today",
+        "viewFeatures": "View features",
+        "intro": "Preview Apple in rupiah and learn about available offers."
+      },
+      "footer": {
+        "title": "Market precision. Full control.",
+        "disclaimer": "Stock tokens carry market, liquidity, and issuer risk. This page is not investment advice.",
+        "nav": "Footer navigation",
+        "markets": "AAPL market",
+        "funding": "Deposit rupiah",
+        "help": "Help",
+        "home": "Home",
+        "catalog": "Stock catalog",
+        "risk": "Risk disclaimer",
+        "groups": {
+          "pages": "Main pages",
+          "product": "Products",
+          "support": "Help and risk"
+        },
+        "newsletter": {
+          "title": "Get market updates by email",
+          "subscribe": "Open newsletter signup",
+          "fallbackTitle": "Follow insights on US stocks",
+          "fallbackLink": "View market insights"
+        }
+      }
+    },
+    "welcome": {
+      "title": "U.S. stocks,",
+      "titleAccent": "24 hours.",
+      "intro": "Preview an Apple stock token purchase in rupiah. See the estimated costs and share exposure in one place.",
+      "signIn": "Sign in with Google",
+      "howItWorks": "How it works",
+      "disclaimer": "Stock tokens are not stocks. Unavailable to U.S. citizens or residents. Not investment advice.",
+      "readDisclaimer": "Read disclaimer",
+      "help": "HELP",
+      "faqTitle": "Frequently asked questions",
+      "support": "Still have questions?",
+      "supportLink": "Open Help",
+      "assetLink": "View the Apple estimate",
+      "benefits": {
+        "wallet": {
+          "title": "No seed phrase",
+          "body": "An embedded wallet is available at sign-in."
+        },
+        "funding": {
+          "title": "Deposit Rupiah",
+          "body": "Rupiah funding is currently in demo."
+        },
+        "fractional": {
+          "title": "Fractional shares",
+          "body": "View an estimate for less than one share."
+        }
+      },
+      "preview": {
+        "asset": "AAPL · sample price",
+        "change": "+0.91%",
+        "sample": "EXAMPLE: BUY IDR 1,000,000",
+        "received": "Estimated exposure",
+        "quantity": "0.1698 shares",
+        "cost": "Price per share (all fees)"
+      },
+      "faq": {
+        "token": {
+          "question": "What is a stock token?",
+          "answer": "A stock token is a digital asset that provides exposure to the value of a stock. Its rights and terms depend on the issuer."
+        },
+        "issuers": {
+          "question": "Why are there three Apple tokens?",
+          "answer": "Several issuers offer tokens linked to Apple stock. The preview shows supported offers, and the catalog flags restricted products."
+        },
+        "selection": {
+          "question": "How does 1stocks choose?",
+          "answer": "Offers are compared using estimated quantity, cost, and route availability. Review issuer details before choosing."
+        },
+        "dividends": {
+          "question": "Do I receive dividends?",
+          "answer": "Dividend treatment varies by issuer. Check the issuer’s documentation for the selected product."
+        },
+        "hours": {
+          "question": "When can I trade?",
+          "answer": "You can open the preview at any time. Estimate and trade availability depend on the route, network, and supported product."
+        },
+        "wallet": {
+          "question": "Do I need a wallet or seed phrase?",
+          "answer": "Guests can preview estimates. When you sign in, choose from the wallet options available in the app."
+        },
+        "transfer": {
+          "question": "Can I move tokens to another wallet?",
+          "answer": "Transfers depend on the asset and network. The separate Solana devnet demo supports test token transfers."
+        },
+        "region": {
+          "question": "Why is 1stocks unavailable to people in the United States?",
+          "answer": "Eligibility follows product and issuer restrictions. The demo is intended for Indonesia. Stock tokens carry market, liquidity, and issuer risk. This is not investment advice."
+        },
+        "earn": {
+          "question": "What is Earn?",
+          "answer": "Earn illustrates how stock tokens could be used to earn a yield. Availability depends on the feature, asset, and partner."
+        },
+        "fees": {
+          "question": "How much does it cost?",
+          "answer": "Available costs appear when you review an estimate. The calculator below uses sample pricing to show how it works."
+        }
+      }
+    },
     "mainNav": "Main navigation",
     "markets": "Markets",
     "howItWorks": "How it works",

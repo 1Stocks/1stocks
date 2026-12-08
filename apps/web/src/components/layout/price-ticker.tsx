@@ -4,15 +4,28 @@ import Link from "next/link";
 import type { WheelEvent } from "react";
 import { useTranslations } from "next-intl";
 import { StockLogo } from "@/components/common/stock-logo";
+import { cn } from "@/lib/utils";
 
 const TICKER_ITEMS = [
-  { symbol: "AAPL", priceUsd: "$351.80", change: "+0,91%", available: true, href: "/stocks/aapl" },
-  { symbol: "TSLA", available: false, href: "/markets?q=TSLA" },
-  { symbol: "NVDA", available: false, href: "/markets?q=NVDA" },
-  { symbol: "MSFT", available: false, href: "/markets?q=MSFT" },
-  { symbol: "GOOGL", available: false, href: "/markets?q=GOOGL" },
-  { symbol: "AMZN", available: false, href: "/markets?q=AMZN" },
-  { symbol: "META", available: false, href: "/markets?q=META" },
+  {
+    symbol: "AAPL",
+    logo: "/landing/goldify/brands/apple.svg",
+    priceUsd: "$351.80",
+    change: "+0,91%",
+    available: true,
+    href: "/stocks/aapl",
+  },
+  { symbol: "TSLA", logo: "/stock-logos/tesla.svg", available: false, href: "/markets?q=TSLA" },
+  { symbol: "NVDA", logo: "/stock-logos/nvidia.png", available: false, href: "/markets?q=NVDA" },
+  { symbol: "MSFT", logo: "/stock-logos/microsoft.svg", available: false, href: "/markets?q=MSFT" },
+  {
+    symbol: "GOOGL",
+    logo: "/landing/goldify/brands/google.png",
+    available: false,
+    href: "/markets?q=GOOGL",
+  },
+  { symbol: "AMZN", logo: "/stock-logos/amazon.png", available: false, href: "/markets?q=AMZN" },
+  { symbol: "META", logo: "/stock-logos/meta.svg", available: false, href: "/markets?q=META" },
 ] as const;
 
 function TickerTrack({
@@ -25,7 +38,10 @@ function TickerTrack({
   return (
     <div
       aria-hidden={duplicate || undefined}
-      className="flex shrink-0 items-center gap-6 pr-6 whitespace-nowrap"
+      className={cn(
+        "flex shrink-0 items-center gap-6 pr-6 whitespace-nowrap",
+        duplicate && "motion-reduce:hidden",
+      )}
     >
       {TICKER_ITEMS.map((item) => (
         <Link
@@ -34,7 +50,11 @@ function TickerTrack({
           tabIndex={duplicate ? -1 : undefined}
           className="inline-flex shrink-0 items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
         >
-          <StockLogo symbol={item.symbol} className="size-4" />
+          <StockLogo
+            symbol={item.symbol}
+            src={item.logo}
+            className="size-5 bg-white [&_img]:object-contain [&_img]:p-0.5"
+          />
           <span className="font-semibold text-foreground">{item.symbol}</span>
           {item.available ? (
             <>
@@ -63,10 +83,12 @@ export function PriceTicker() {
 
   return (
     <div
+      role="region"
+      aria-label={t("stockTicker")}
       onWheel={handleWheel}
       className="ticker-marquee-group relative no-scrollbar flex min-h-10 w-full min-w-0 items-center overflow-x-auto border-b border-border bg-background/60 px-3 py-1.5 text-xs sm:px-5"
     >
-      <div className="animate-ticker-marquee flex w-max shrink-0 items-center motion-reduce:animate-none">
+      <div className="animate-ticker-marquee flex w-max shrink-0 items-center">
         <TickerTrack comingSoonLabel={comingSoonLabel} />
         <TickerTrack comingSoonLabel={comingSoonLabel} duplicate />
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { useWalletSession } from "@/features/account/model/use-wallet-session";
@@ -16,10 +16,12 @@ export function SignInButton({
   shape,
   className,
   label,
+  leadingIcon,
   pendingLabel,
   showError = true,
 }: AccountButtonProps & {
   label?: string;
+  leadingIcon?: ReactNode;
   pendingLabel?: string;
   showError?: boolean;
 }) {
@@ -61,7 +63,14 @@ export function SignInButton({
             onClick={session.login}
             disabled={session.pending}
           >
-            {session.pending ? pending : buttonLabel}
+            {session.pending ? (
+              pending
+            ) : (
+              <>
+                {leadingIcon}
+                {buttonLabel}
+              </>
+            )}
           </Button>
           {showError && session.failed ? <p role="alert">{t("signInFailed")}</p> : null}
         </>
