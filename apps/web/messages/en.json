@@ -164,7 +164,6 @@
     "title": "Notifications",
     "header": "Notifications",
     "markAllRead": "Mark all read",
-    "markSelectedRead": "Mark {count} read",
     "empty": "No notifications in this category.",
     "viewAll": "View all ({count})",
     "tabs": {
@@ -323,17 +322,18 @@
       "to": "To",
       "cancel": "Cancel",
       "apply": "Apply",
-      "customOption": "Custom range…",
+      "customOption": "Custom",
+      "change": "Change",
       "presets": {
         "24h": "24 hours",
-        "7d": "7 days",
+        "7d": "1 week",
         "30d": "1 month",
         "90d": "90 days",
-        "1y": "1 year"
+        "1y": "All"
       },
       "errors": {
         "missingDates": "Please select both start and end dates.",
-        "endBeforeStart": "End date must be on or after the start date.",
+        "endBeforeStart": "The start date must be before the end date.",
         "futureDate": "End date cannot be in the future."
       }
     }
@@ -357,7 +357,13 @@
     "previous": "← Previous",
     "pageStatus": "Page {index} / {total}",
     "next": "Next →",
-    "footnote": "Stocks other than Apple are coming soon and cannot be traded yet. Market cap is estimated.",
+    "footnote": "Prices, 7-day charts, and market cap update 24/7. All stocks can be traded starting from Rp50,000.",
+    "loadingMore": "Loading more stocks...",
+    "allLoaded": "Showing all stocks · All data loaded",
+    "categoryLoaded": "Showing {shown} of {total} stocks in {category}",
+    "emptyTitle": "No stocks found",
+    "emptyDescription": "No stocks match your search. Try another keyword like Apple, NVDA, or TSLA.",
+    "resetSearch": "Reset search",
     "categoriesLabel": "Stock categories",
     "exchangesLabel": "Exchange filter",
     "marketCap": "Market cap",

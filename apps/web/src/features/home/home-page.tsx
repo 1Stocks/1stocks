@@ -6,8 +6,6 @@ import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AccountGreeting } from "@/features/account/components/account-details";
-import { useActiveLocale } from "@/i18n/use-locale";
-import { formatRupiah } from "@/lib/formatters";
 import type { HomeDashboardData } from "@/types/home.types";
 import { FeaturedStockCard } from "./components/featured-stock-card";
 import { MarketToday } from "./components/market-today";
@@ -71,11 +69,7 @@ function Onboarding() {
         <span className="mt-5 h-px w-10 bg-white/15" aria-hidden />
         <Step n="2" title={t("stepBuyTitle")} hint={t("stepBuyHint")} icon="+" />
       </div>
-      <Button
-        nativeButton={false}
-        render={<Link href="/deposit" />}
-        className="h-10 rounded-full px-5"
-      >
+      <Button nativeButton={false} render={<Link href="/deposit" />}>
         {t("depositNow")}
       </Button>
     </section>
@@ -100,7 +94,6 @@ function Step({ n, title, hint, icon }: { n: string; title: string; hint: string
 export function HomePage() {
   const t = useTranslations("home");
   const common = useTranslations("common");
-  const locale = useActiveLocale();
   const {
     data,
     isLoading,
@@ -142,25 +135,15 @@ export function HomePage() {
       ) : null}
       {view === "balance" ? (
         <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,698fr)_minmax(280px,419fr)]">
-          <section className="grid content-start gap-4">
-            <div>
-              <p className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-                {t("rupiahBalance")}
-              </p>
-              <p className="text-[40px] leading-none font-semibold tracking-tight text-foreground tabular-nums">
-                {formatRupiah(data.rupiahBalanceIdr, locale)}
-              </p>
-            </div>
-            <p className="max-w-sm text-sm text-muted-foreground">{t("buyPrompt")}</p>
-            <Button
-              nativeButton={false}
-              render={<Link href={data.featuredStock.href} />}
-              className="h-10 w-fit rounded-full px-5"
-            >
-              {t("buyApple")}
-            </Button>
-          </section>
-          <RightColumn data={data} />
+          <TotalAssetsCard
+            data={data}
+            range={range}
+            customFrom={customFrom}
+            customTo={customTo}
+            onSelectPreset={selectPresetRange}
+            onApplyCustom={applyCustomRange}
+          />
+          <RightColumn data={data} earn />
         </div>
       ) : null}
       {view === "portfolio" ? (

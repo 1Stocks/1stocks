@@ -106,6 +106,16 @@ components/
 
 Hook owns queries/mutations; presentational units take props. Secrets and ranking stay in `src/server` / `packages/core`.
 
+## Before push
+
+From the repo root, in this order, on the changes you are about to push:
+
+1. `npm run format:check` — when it fails, `npm run format` the reported files and run the check again until it passes.
+2. `npm run lint` — fix every reported issue, then run it again until it passes.
+3. `npm test` — fix every failure, then run it again until it passes.
+
+Push only after all three pass. A failure in a later step means the earlier steps still have to pass on the fixed tree.
+
 ## Form validation
 
 - Zod schemas in `features/<name>/model/*-schema.ts`.

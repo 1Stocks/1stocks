@@ -164,7 +164,6 @@
     "title": "Notifikasi",
     "header": "Notifikasi",
     "markAllRead": "Tandai semua dibaca",
-    "markSelectedRead": "Tandai {count} dibaca",
     "empty": "Belum ada notifikasi di kategori ini.",
     "viewAll": "Lihat semua ({count})",
     "tabs": {
@@ -323,17 +322,18 @@
       "to": "Sampai",
       "cancel": "Batal",
       "apply": "Terapkan",
-      "customOption": "Rentang kustom…",
+      "customOption": "Kustom",
+      "change": "Ubah",
       "presets": {
         "24h": "24 jam",
-        "7d": "7 hari",
+        "7d": "1 minggu",
         "30d": "1 bulan",
         "90d": "90 hari",
-        "1y": "1 tahun"
+        "1y": "Semua"
       },
       "errors": {
         "missingDates": "Pilih tanggal mulai dan tanggal akhir.",
-        "endBeforeStart": "Tanggal akhir harus setelah atau sama dengan tanggal mulai.",
+        "endBeforeStart": "Tanggal mulai harus sebelum tanggal akhir.",
         "futureDate": "Tanggal akhir tidak boleh melebihi hari ini."
       }
     }
@@ -357,7 +357,13 @@
     "previous": "← Sebelumnya",
     "pageStatus": "Halaman {index} / {total}",
     "next": "Berikutnya →",
-    "footnote": "Saham selain Apple segera hadir dan belum bisa ditransaksikan. Market cap adalah perkiraan.",
+    "footnote": "Harga, grafik 7 hari, dan market cap diperbarui 24/7. Semua saham dapat ditransaksikan mulai Rp50.000.",
+    "loadingMore": "Memuat saham lainnya...",
+    "allLoaded": "Menampilkan seluruh saham · Semua data termuat",
+    "categoryLoaded": "Menampilkan {shown} dari {total} saham kategori {category}",
+    "emptyTitle": "Saham tidak ditemukan",
+    "emptyDescription": "Tidak ada saham yang cocok dengan pencarian Anda. Coba kata kunci lain seperti Apple, NVDA, atau TSLA.",
+    "resetSearch": "Reset pencarian",
     "categoriesLabel": "Kategori saham",
     "exchangesLabel": "Filter bursa",
     "marketCap": "Market cap",

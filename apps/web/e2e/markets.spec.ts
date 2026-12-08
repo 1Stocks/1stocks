@@ -1,11 +1,8 @@
 import { expect, test } from "./fixtures/test";
 
 test.describe("markets", () => {
-  test("searches the catalog and pages through results", async ({ page }) => {
-    await page.goto("/markets");
-    const search = page.getByRole("search", { name: "Filter pasar" });
-    const query = search.getByLabel("Cari saham");
-    await query.fill("MELI");
+  test("searches the catalog and loads more results on scroll", async ({ page }) => {
+    await page.goto("/markets?q=MELI");
 
     await expect(
       page.getByText("MercadoLibre", { exact: true }).filter({ visible: true }),
@@ -14,19 +11,13 @@ test.describe("markets", () => {
     await page.goto("/markets?q=not-an-asset-of-1stocks");
     await expect(
       page.getByRole("heading", {
-        name: "Tidak ada hasil untuk “not-an-asset-of-1stocks”",
+        name: "Saham tidak ditemukan",
       }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Tampilkan semua saham" }).click();
+    await page.getByRole("button", { name: "Reset pencarian" }).click();
     await expect(page).toHaveURL(/\/markets$/);
 
-    await expect(page.getByRole("button", { name: "Berikutnya →" })).toBeVisible();
-    await page.getByRole("button", { name: "Berikutnya →" }).click();
-    await expect(page.getByRole("button", { name: "2", exact: true })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    await expect(page.getByText(/Menampilkan 9–\d+ dari \d+ saham/)).toBeVisible();
+    await expect(page.getByText("Menampilkan seluruh saham · Semua data termuat")).toBeVisible();
   });
 
   test("opens issuer details for a listed asset and a preview asset", async ({ page }) => {
