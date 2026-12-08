@@ -19,8 +19,11 @@ export function NotificationSettings() {
         {notificationPreferenceOrder.map((id, index) => (
           <div key={id}>
             {index > 0 ? <Separator /> : null}
-            <Field orientation="horizontal" className="justify-between py-3">
-              <FieldLabel htmlFor={`notification-${id}`} className="font-normal text-foreground">
+            <Field className="py-3 sm:flex-row sm:items-center sm:justify-between">
+              <FieldLabel
+                htmlFor={`notification-${id}`}
+                className="min-w-0 font-normal break-words text-foreground"
+              >
                 {id === "priceMove"
                   ? t.rich("priceMove", {
                       mono: (chunks) => <span className="font-mono tabular-nums">{chunks}</span>,

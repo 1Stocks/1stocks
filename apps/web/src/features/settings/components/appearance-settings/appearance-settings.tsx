@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { SettingsInfoRow } from "@/features/settings/components/settings-info-row";
 import { displayCurrencies, isDisplayCurrency } from "@/features/settings/model/appearance";
 import { useAppearanceSettings } from "./use-appearance-settings";
 
@@ -29,17 +30,17 @@ export function AppearanceSettings() {
     <Card>
       <CardContent className="grid gap-4">
         <h1 className="text-lg font-semibold">{t("title")}</h1>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div className="min-w-0">
             <p className="text-sm font-medium">{t("displayCurrency")}</p>
-            <p className="text-sm text-muted-foreground">{t("currencyNote")}</p>
+            <p className="text-sm break-words text-muted-foreground">{t("currencyNote")}</p>
           </div>
           <RadioGroup
             value={currency}
             onValueChange={(value) => {
               if (isDisplayCurrency(value)) setCurrency(value);
             }}
-            className="grid w-fit grid-cols-2 gap-1 rounded-lg bg-background p-1"
+            className="grid w-full grid-cols-2 gap-1 rounded-lg bg-background p-1 sm:w-fit"
             aria-label={t("displayCurrency")}
           >
             {displayCurrencies.map((option) => (
@@ -55,30 +56,33 @@ export function AppearanceSettings() {
           </RadioGroup>
         </div>
         <Separator />
-        <div className="flex items-center justify-between gap-4">
-          <p className="text-sm font-medium">{t("language")}</p>
-          <Select
-            value={locale}
-            onValueChange={(value) => {
-              if (value === "id" || value === "en") void chooseLocale(value);
-            }}
-          >
-            <SelectTrigger aria-label={t("language")}>
-              <SelectValue>
-                <span aria-hidden>{current.flag}</span>
-                {t(current.id)}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent align="end">
-              {locales.map((item) => (
-                <SelectItem key={item.id} value={item.id}>
-                  <span aria-hidden>{item.flag}</span>
-                  {t(item.id)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <SettingsInfoRow
+          label={<span className="font-medium text-foreground">{t("language")}</span>}
+          labelClassName="text-foreground"
+          value={
+            <Select
+              value={locale}
+              onValueChange={(value) => {
+                if (value === "id" || value === "en") void chooseLocale(value);
+              }}
+            >
+              <SelectTrigger aria-label={t("language")} className="w-full sm:w-fit">
+                <SelectValue>
+                  <span aria-hidden>{current.flag}</span>
+                  {t(current.id)}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent align="end">
+                {locales.map((item) => (
+                  <SelectItem key={item.id} value={item.id}>
+                    <span aria-hidden>{item.flag}</span>
+                    {t(item.id)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          }
+        />
       </CardContent>
     </Card>
   );

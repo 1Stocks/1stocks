@@ -172,6 +172,33 @@ test.describe("settings", () => {
     ).toBeVisible();
   });
 
+  test("advanced rows stack on a phone without sideways scroll", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await setFixtureSession(page.context(), "signed-in");
+    await page.goto("/settings/advanced");
+    await waitForFixture(page, "signed-in");
+
+    const label = page.getByText("Penyedia wallet");
+    const value = page.getByText("Mitra keamanan akun terenkripsi");
+    await expect(label).toBeVisible();
+    const labelBox = await label.boundingBox();
+    const valueBox = await value.boundingBox();
+    if (!labelBox || !valueBox) throw new Error("wallet provider row is missing");
+    expect(valueBox.y).toBeGreaterThan(labelBox.y + labelBox.height - 1);
+
+    const chains = page.getByRole("list").filter({ hasText: "Ethereum" });
+    const chainBox = await chains.boundingBox();
+    if (!chainBox) throw new Error("chain list is missing");
+    expect(chainBox.height).toBeGreaterThan(48);
+
+    const overflow = await page.evaluate(() => {
+      const main = document.querySelector("main");
+      if (!main) return 1;
+      return main.scrollWidth - main.clientWidth;
+    });
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+
   test("asks before signing out", async ({ page }) => {
     await setFixtureSession(page.context(), "signed-in");
     await page.goto("/settings");

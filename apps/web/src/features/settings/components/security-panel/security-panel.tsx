@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { useWalletSession } from "@/features/account/model/use-wallet-session";
+import { SettingsDefinitionRow } from "@/features/settings/components/settings-info-row";
 import { deviceBrowser, devicePlatform } from "@/features/settings/model/device-label";
 
 function useClientUserAgent() {
@@ -33,30 +34,24 @@ export function SecurityPanel() {
     <Card>
       <CardContent className="grid gap-5">
         <h1 className="text-lg font-semibold">{t("title")}</h1>
-        <dl className="grid gap-4 text-sm">
-          <div className="flex items-baseline justify-between gap-4">
-            <dt className="text-muted-foreground">{t("signInMethod")}</dt>
-            <dd className="text-end">
-              {email ? t("googleAccount", { email }) : common("notAvailable")}
-            </dd>
-          </div>
-          <div className="flex items-baseline justify-between gap-4">
-            <dt className="text-muted-foreground">{t("activeDevice")}</dt>
-            <dd className="text-end">
-              {t("deviceValue", {
-                browser: t(`browsers.${browser}`),
-                platform: t(`platforms.${platform}`),
-              })}
-            </dd>
-          </div>
-          <div className="flex items-baseline justify-between gap-4">
-            <dt className="text-muted-foreground">{t("largeTrade")}</dt>
-            <dd className="text-end">
-              {t.rich("passkeyThreshold", {
-                mono: (chunks) => <span className="font-mono tabular-nums">{chunks}</span>,
-              })}
-            </dd>
-          </div>
+        <dl className="grid gap-4">
+          <SettingsDefinitionRow
+            label={t("signInMethod")}
+            value={email ? t("googleAccount", { email }) : common("notAvailable")}
+          />
+          <SettingsDefinitionRow
+            label={t("activeDevice")}
+            value={t("deviceValue", {
+              browser: t(`browsers.${browser}`),
+              platform: t(`platforms.${platform}`),
+            })}
+          />
+          <SettingsDefinitionRow
+            label={t("largeTrade")}
+            value={t.rich("passkeyThreshold", {
+              mono: (chunks) => <span className="font-mono tabular-nums">{chunks}</span>,
+            })}
+          />
         </dl>
         <Separator />
         <div className="grid gap-4">

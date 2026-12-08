@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { useWalletSession } from "@/features/account/model/use-wallet-session";
+import { SettingsDefinitionRow } from "@/features/settings/components/settings-info-row";
 import {
   complianceView,
   profileComplianceMock,
@@ -80,7 +81,7 @@ export function ProfilePanel({ compliance }: { compliance: ComplianceStatus }) {
             </div>
           </div>
 
-          <dl className="grid gap-3 text-sm">
+          <dl className="grid gap-3">
             {(
               [
                 ["citizenship", t("countryId")],
@@ -88,22 +89,24 @@ export function ProfilePanel({ compliance }: { compliance: ComplianceStatus }) {
                 ["birthDate", birthDate],
               ] as const
             ).map(([label, value]) => (
-              <div key={label} className="flex items-baseline justify-between gap-4">
-                <dt className="text-muted-foreground">{t(label)}</dt>
-                <dd>{value}</dd>
-              </div>
+              <SettingsDefinitionRow key={label} label={t(label)} value={value} />
             ))}
           </dl>
 
-          <section className="grid gap-3" aria-labelledby="us-person-heading">
-            <div className="flex items-start justify-between gap-4">
-              <div>
+          <section className="grid min-w-0 gap-3" aria-labelledby="us-person-heading">
+            <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+              <div className="min-w-0">
                 <h2 id="us-person-heading" className="text-base font-semibold">
                   {t("usPerson")}
                 </h2>
-                <p className="text-sm text-muted-foreground">{t("usPersonIntro")}</p>
+                <p className="text-sm break-words text-muted-foreground">{t("usPersonIntro")}</p>
               </div>
-              <p className={cn("shrink-0 text-sm font-medium", toneClass[view.summaryTone])}>
+              <p
+                className={cn(
+                  "text-sm font-medium break-words sm:shrink-0",
+                  toneClass[view.summaryTone],
+                )}
+              >
                 {t.rich(`summary.${view.summary}`, {
                   mono: (chunks) => <Mono>{chunks}</Mono>,
                 })}
