@@ -94,7 +94,7 @@ export function AddAccountForm({
                   <FieldLabel
                     key={provider.id}
                     className={cn(
-                      "pt-4 pb-3 w-auto cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-border has-data-checked:border-primary",
+                      "w-auto cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-border pt-4 pb-3 has-data-checked:border-primary",
                     )}
                   >
                     <RadioGroupItem value={provider.id} className="sr-only" />

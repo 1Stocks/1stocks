@@ -25,9 +25,8 @@ export function PayoutAccounts() {
 
   return (
     <div className="grid gap-4 lg:gap-6">
-
       {book.accounts.length === 0 ? null : (
-        <div className="flex gap-2 items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">{t("title")}</h2>
 
           {!book.adding ? (
@@ -35,7 +34,7 @@ export function PayoutAccounts() {
               <Plus aria-hidden />
               {t("add")}
             </Button>
-          ): null}
+          ) : null}
         </div>
       )}
 

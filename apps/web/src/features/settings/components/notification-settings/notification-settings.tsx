@@ -24,9 +24,7 @@ export function NotificationSettings() {
             <div key={id}>
               {index > 0 ? <Separator /> : null}
               <Field orientation="horizontal" className="min-h-14">
-                <FieldLabel
-                  htmlFor={`notification-${id}`}
-                >
+                <FieldLabel htmlFor={`notification-${id}`}>
                   {id === "priceMove"
                     ? t.rich("priceMove", {
                         mono: (chunks) => <span className="font-mono tabular-nums">{chunks}</span>,

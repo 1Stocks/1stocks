@@ -5,11 +5,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldLabel } from "@/components/ui/field";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-} from "@/components/ui/input-group";
+import { InputGroup, InputGroupAddon, InputGroupButton } from "@/components/ui/input-group";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useWalletSession } from "@/features/account/model/use-wallet-session";
 import {
@@ -53,7 +49,9 @@ export function AdvancedSettings() {
                 {address ? (
                   <MaskedWalletAddress length={address.length} />
                 ) : (
-                  <span className="text-sm text-muted-foreground">{account("preparingWallet")}</span>
+                  <span className="text-sm text-muted-foreground">
+                    {account("preparingWallet")}
+                  </span>
                 )}
               </div>
               <InputGroupAddon align="inline-end">
@@ -65,10 +63,7 @@ export function AdvancedSettings() {
           </div>
           <SettingsInfoRow label={t("walletProvider")} value={t("walletProviderValue")} />
 
-          <Button
-            nativeButton={false}
-            render={<Link href="/settings/export-key" />}
-          >
+          <Button nativeButton={false} render={<Link href="/settings/export-key" />}>
             {t("exportAction")}
           </Button>
         </CardContent>
@@ -114,7 +109,7 @@ export function AdvancedSettings() {
           <CardTitle className="text-lg font-semibold">{t("slippage")}</CardTitle>
           <CardDescription>{t("slippageDesc")}</CardDescription>
         </CardHeader>
-        
+
         <CardContent>
           <RadioGroup
             value={slippage}

@@ -32,16 +32,16 @@ export function AppearanceSettings() {
             className="grid w-full grid-cols-2 gap-1 rounded-lg bg-background p-1"
             aria-label={t("language")}
           >
-              {locales.map((item) => (
-                <FieldLabel
-                  key={item.id}
-                  className="h-7 w-auto cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 text-sm text-muted-foreground has-data-checked:bg-secondary has-data-checked:text-foreground"
-                >
-                  <RadioGroupItem value={item.id} className="sr-only" />
-                  <span aria-hidden>{item.flag}</span>
-                  {t(item.id)}
-                </FieldLabel>
-              ))}
+            {locales.map((item) => (
+              <FieldLabel
+                key={item.id}
+                className="h-7 w-auto cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 text-sm text-muted-foreground has-data-checked:bg-secondary has-data-checked:text-foreground"
+              >
+                <RadioGroupItem value={item.id} className="sr-only" />
+                <span aria-hidden>{item.flag}</span>
+                {t(item.id)}
+              </FieldLabel>
+            ))}
           </RadioGroup>
 
           <Separator className="sm:col-span-2" />
@@ -55,16 +55,16 @@ export function AppearanceSettings() {
             className="grid w-full grid-cols-2 gap-1 rounded-lg bg-background p-1"
             aria-label={t("displayCurrency")}
           >
-              {displayCurrencies.map((option) => (
-                <FieldLabel
-                  key={option}
-                  className="h-7 w-auto cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 text-sm text-muted-foreground has-data-checked:bg-secondary has-data-checked:text-foreground"
-                >
-                  <RadioGroupItem value={option} className="sr-only" />
-                  <span aria-hidden>{option === "idr" ? "🇮🇩" : "🇺🇸"}</span>
-                  {t(option)}
-                </FieldLabel>
-              ))}
+            {displayCurrencies.map((option) => (
+              <FieldLabel
+                key={option}
+                className="h-7 w-auto cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 text-sm text-muted-foreground has-data-checked:bg-secondary has-data-checked:text-foreground"
+              >
+                <RadioGroupItem value={option} className="sr-only" />
+                <span aria-hidden>{option === "idr" ? "🇮🇩" : "🇺🇸"}</span>
+                {t(option)}
+              </FieldLabel>
+            ))}
           </RadioGroup>
         </CardContent>
       </Card>

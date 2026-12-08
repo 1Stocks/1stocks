@@ -50,12 +50,7 @@ export function PayoutAccountRow({
         {account.primary ? (
           <Badge variant="brand">{t("primary")}</Badge>
         ) : (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => onMakePrimary(account.id)}
-          >
+          <Button type="button" variant="ghost" size="sm" onClick={() => onMakePrimary(account.id)}>
             {t("makePrimary")}
           </Button>
         )}

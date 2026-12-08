@@ -59,9 +59,17 @@ export function ProfilePanel({ compliance }: { compliance: ComplianceStatus }) {
           </div>
 
           <div className="grid gap-4">
-            <SettingsDefinitionRow key={"citizenship"} label={t("citizenship")} value={t("countryId")} />
+            <SettingsDefinitionRow
+              key={"citizenship"}
+              label={t("citizenship")}
+              value={t("countryId")}
+            />
             <Separator />
-            <SettingsDefinitionRow key={"residence"} label={t("residence")} value={t("countryId")} />
+            <SettingsDefinitionRow
+              key={"residence"}
+              label={t("residence")}
+              value={t("countryId")}
+            />
             <Separator />
             <SettingsDefinitionRow key={"birthDate"} label={t("birthDate")} value={birthDate} />
           </div>

@@ -22,11 +22,9 @@ export function DocumentFrame({
     return (
       <div className="grid gap-4 lg:gap-6">
         <h1 className="text-lg font-semibold">{title}</h1>
-        
+
         <Card>
-          <CardContent>
-            {children}
-          </CardContent>
+          <CardContent>{children}</CardContent>
         </Card>
       </div>
     );
