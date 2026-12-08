@@ -14,6 +14,7 @@ import {
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatDateTime, intlTag } from "@/lib/formatters";
 import { UsPersonCard } from "./components/us-person-card";
+import { Separator } from "@/components/ui/separator";
 
 export function ProfilePanel({ compliance }: { compliance: ComplianceStatus }) {
   const t = useTranslations("settings.profile");
@@ -42,7 +43,7 @@ export function ProfilePanel({ compliance }: { compliance: ComplianceStatus }) {
         </Alert>
       ) : null}
       <Card>
-        <CardContent className="grid gap-6">
+        <CardContent className="grid gap-8">
           <div className="flex items-center gap-4">
             <Avatar className="size-12">
               <AvatarFallback className="bg-[linear-gradient(135deg,var(--avatar-from),var(--avatar-to))] text-base font-medium text-primary-foreground">
@@ -57,17 +58,13 @@ export function ProfilePanel({ compliance }: { compliance: ComplianceStatus }) {
             </div>
           </div>
 
-          <dl className="grid gap-3">
-            {(
-              [
-                ["citizenship", t("countryId")],
-                ["residence", t("countryId")],
-                ["birthDate", birthDate],
-              ] as const
-            ).map(([label, value]) => (
-              <SettingsDefinitionRow key={label} label={t(label)} value={value} />
-            ))}
-          </dl>
+          <div className="grid gap-4">
+            <SettingsDefinitionRow key={"citizenship"} label={t("citizenship")} value={t("countryId")} />
+            <Separator />
+            <SettingsDefinitionRow key={"residence"} label={t("residence")} value={t("countryId")} />
+            <Separator />
+            <SettingsDefinitionRow key={"birthDate"} label={t("birthDate")} value={birthDate} />
+          </div>
         </CardContent>
       </Card>
 
