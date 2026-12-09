@@ -4,22 +4,36 @@ import { useTranslations } from "next-intl";
 import { ExternalLink } from "@/components/common/external-link";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { HistoryPanel, HoldingsPanel } from "../activity-tables";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatRupiah, formatUsd } from "@/lib/formatters";
 import type { Fundamentals, TradingProfile } from "@/types/trading-profile.types";
 
-export function DetailTabs({ profile }: { profile: TradingProfile }) {
+export function DetailTabs({
+  profile,
+  pending = false,
+}: {
+  profile: TradingProfile;
+  pending?: boolean;
+}) {
   const t = useTranslations("buyStock");
+  const historyCount = profile.history.length + (pending ? 1 : 0);
 
   return (
     <Tabs
       defaultValue="summary"
       className="min-w-0 rounded-xl border border-border-card bg-card p-[19px]"
     >
-      <TabsList variant="line" aria-label={t("trade.detailTabs")}>
+      <TabsList variant="segmented" aria-label={t("trade.detailTabs")} className="no-scrollbar">
         <TabsTrigger value="summary">{t("trade.tabs.summary")}</TabsTrigger>
         <TabsTrigger value="about">{t("trade.tabs.about")}</TabsTrigger>
         <TabsTrigger value="data">{t("trade.tabs.data")}</TabsTrigger>
+        <TabsTrigger value="history">
+          {t("trade.history.title")} {historyCount}
+        </TabsTrigger>
+        <TabsTrigger value="holdings">
+          {t("trade.holdings.title")} {profile.holdings.length}
+        </TabsTrigger>
       </TabsList>
       <TabsContent value="summary" className="pt-4">
         <Summary profile={profile} />
@@ -38,6 +52,12 @@ export function DetailTabs({ profile }: { profile: TradingProfile }) {
             </EmptyHeader>
           </Empty>
         )}
+      </TabsContent>
+      <TabsContent value="history" className="min-w-0 pt-4">
+        <HistoryPanel profile={profile} pending={pending} />
+      </TabsContent>
+      <TabsContent value="holdings" className="min-w-0 pt-4">
+        <HoldingsPanel profile={profile} />
       </TabsContent>
     </Tabs>
   );

@@ -12,6 +12,16 @@ test.describe("stock detail", () => {
     await expect(page.getByRole("button", { name: "Beli Apple" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Jual", exact: true })).toBeVisible();
     await expect(page.getByText("Masukkan jumlah untuk melihat perkiraan.")).toBeVisible();
+    const detailTabs = page.getByRole("tablist", { name: "Detail saham" });
+    await expect(detailTabs.getByRole("tab", { name: "Ringkasan" })).toBeVisible();
+    await detailTabs.getByRole("tab", { name: /Riwayat transaksi/ }).click();
+    await expect(page.getByRole("tabpanel", { name: /Riwayat transaksi/ })).toContainText(
+      "Belum ada trade",
+    );
+    await detailTabs.getByRole("tab", { name: /Kepemilikan/ }).click();
+    await expect(page.getByRole("tabpanel", { name: /Kepemilikan/ })).toContainText(
+      "Belum ada kepemilikan",
+    );
   });
 
   test("does not request a quote until the amount is valid", async ({ page }) => {

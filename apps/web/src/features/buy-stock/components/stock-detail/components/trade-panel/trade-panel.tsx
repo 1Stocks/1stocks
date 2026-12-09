@@ -170,7 +170,7 @@ export function TradePanel({
           setRawAmount("");
         }}
         spacing={0}
-        className="grid h-11 grid-cols-2 gap-[3px] rounded-[10px] bg-sidebar p-1"
+        className="grid h-11 w-full min-w-0 grid-cols-2 gap-[3px] rounded-[10px] bg-sidebar p-1"
         aria-label={t("trade.sideLabel")}
       >
         <ToggleGroupItem

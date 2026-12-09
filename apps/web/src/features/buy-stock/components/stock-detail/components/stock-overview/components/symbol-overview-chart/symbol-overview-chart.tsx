@@ -26,6 +26,41 @@ function themeColor(name: string) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
+function resolvedChannels(name: string) {
+  const probe = document.createElement("span");
+  probe.style.color = themeColor(name) || `var(${name})`;
+  document.body.append(probe);
+  const computed = getComputedStyle(probe).color;
+  probe.remove();
+  const match = computed.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/);
+  if (!match) return null;
+  return {
+    r: Math.round(Number(match[1])),
+    g: Math.round(Number(match[2])),
+    b: Math.round(Number(match[3])),
+  };
+}
+
+function hexColor(channels: { r: number; g: number; b: number }, alpha?: number) {
+  const part = (value: number) => value.toString(16).padStart(2, "0");
+  const base = `${part(channels.r)}${part(channels.g)}${part(channels.b)}`;
+  if (alpha === undefined) return `#${base}`;
+  return `#${base}${part(Math.round(alpha * 255))}`;
+}
+
+function seriesOverrides(chartStyle: ChartStyle) {
+  if (chartStyle !== "area") return undefined;
+  const primary = resolvedChannels("--primary");
+  if (!primary) return undefined;
+  const line = hexColor(primary);
+  return {
+    "mainSeriesProperties.lineStyle.color": line,
+    "mainSeriesProperties.areaStyle.linecolor": line,
+    "mainSeriesProperties.areaStyle.color1": hexColor(primary, 0.28),
+    "mainSeriesProperties.areaStyle.color2": hexColor(primary, 0.02),
+  };
+}
+
 /**
  * TradingView Advanced Chart. Our period and Area/Candle controls remount the
  * widget with `range`, `interval`, and `style` because the embed reads config once.
@@ -79,6 +114,7 @@ export function SymbolOverviewChart({
       calendar: false,
       hide_volume: true,
       withdateranges: false,
+      overrides: seriesOverrides(chartStyle),
       support_host: "https://www.tradingview.com",
     });
 

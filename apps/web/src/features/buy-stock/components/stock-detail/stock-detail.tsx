@@ -6,7 +6,6 @@ import type { BuyStockController } from "../../use-buy-stock";
 import type { TradingProfile } from "@/types/trading-profile.types";
 import type { TradeSide } from "../../model/trade-amount";
 import { ActivityFeed } from "./components/activity-feed";
-import { ActivityTables } from "./components/activity-tables";
 import { DetailTabs } from "./components/detail-tabs";
 import { PriceHeader } from "./components/price-header";
 import { TradeChart } from "./components/trade-chart";
@@ -56,7 +55,7 @@ export function StockDetail({
             onStyle={setChartStyle}
             onRange={setRange}
           />
-          <DetailTabs profile={profile} />
+          <DetailTabs profile={profile} pending={flow.isRequesting} />
         </div>
         <div className="grid min-w-0 gap-3">
           <TradePanel
@@ -73,7 +72,6 @@ export function StockDetail({
           <ActivityFeed profile={profile} />
         </div>
       </div>
-      <ActivityTables profile={profile} pending={flow.isRequesting} />
     </div>
   );
 }
