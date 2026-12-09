@@ -72,6 +72,14 @@ export type IssuerLogicRow = {
   sharesPerToken: string;
 };
 
+export type StockPeer = {
+  ticker: string;
+  name: string;
+  issuerCount: number;
+  priceIdr: number | null;
+  changePct: number | null;
+};
+
 export type TradingProfile = {
   ticker: string;
   name: string;
@@ -96,4 +104,5 @@ export type TradingProfile = {
   holdings: HoldingItem[];
   fundamentals: Fundamentals | null;
   issuerLogic: IssuerLogicRow[] | null;
+  peers: StockPeer[];
 };

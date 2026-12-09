@@ -95,7 +95,7 @@ export function SymbolOverviewChart({
   }, [chartStyle, config.interval, config.range, locale, symbol]);
 
   return (
-    <div className="relative h-[420px] w-full" aria-label={label}>
+    <div className="relative h-full min-h-[220px] w-full max-w-full min-w-0" aria-label={label}>
       {ready ? null : <Skeleton className="absolute inset-0 h-full w-full rounded-lg" />}
       <div
         ref={containerRef}

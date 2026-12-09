@@ -62,7 +62,10 @@ test.describe("stock detail", () => {
     });
     await page.goto(supportedStockPath);
     await expect(page.getByText("Akun dibatasi")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Beli Apple" })).toBeDisabled();
+    await expect(page.getByText("Bursa AS tutup · Tetap bisa transaksi 24/7")).toBeVisible();
+    await expect(page.getByText("Pembelian tidak tersedia")).toBeVisible();
+    await page.getByRole("button", { name: "Ke tab Jual" }).click();
+    await expect(page.getByRole("textbox", { name: "Jumlah" })).toBeVisible();
   });
 
   test("renders another catalog stock with trading disabled", async ({ page }) => {

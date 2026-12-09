@@ -143,7 +143,7 @@ test.describe("buy flow", () => {
     await page.goto(supportedStockPath);
     await chooseHundredThousand(page);
     await viewEstimate(page);
-    await expect(page.getByText("Harga berubah", { exact: true })).toBeVisible();
+    await expect(page.getByText(/sejak Anda membuka halaman/)).toBeVisible();
     await expect(
       page.getByRole("heading", { level: 1, name: "Bandingkan token Apple" }),
     ).toHaveCount(0);

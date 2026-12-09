@@ -8,7 +8,10 @@ import {
   holdingRows,
   tradeHistory,
 } from "@/features/buy-stock/model/mocks/activity.mock";
-import { tradingOverlay } from "@/features/buy-stock/model/mocks/trading-profile.mock";
+import {
+  stockSwitcher,
+  tradingOverlay,
+} from "@/features/buy-stock/model/mocks/trading-profile.mock";
 import { isUsEquitySessionOpen } from "@/features/buy-stock/model/market-session";
 import { stockMarketMeta } from "@/mocks/markets.mock";
 import type { TradingIssuer, TradingProfile } from "@/types/trading-profile.types";
@@ -71,5 +74,6 @@ export function buildTradingProfile(symbol: string, now = new Date()): TradingPr
     holdings: holdingRows(instrument.ticker),
     fundamentals: overlay?.fundamentals ?? null,
     issuerLogic: overlay?.issuerLogic ?? null,
+    peers: stockSwitcher.map((peer) => ({ ...peer })),
   };
 }

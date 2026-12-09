@@ -35,6 +35,7 @@ export function tradingProfileFixture(
     holdings: [],
     fundamentals: null,
     issuerLogic: null,
+    peers: [],
     ...patch,
     ticker,
   };

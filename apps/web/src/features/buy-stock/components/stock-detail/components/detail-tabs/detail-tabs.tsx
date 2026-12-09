@@ -12,7 +12,10 @@ export function DetailTabs({ profile }: { profile: TradingProfile }) {
   const t = useTranslations("buyStock");
 
   return (
-    <Tabs defaultValue="summary">
+    <Tabs
+      defaultValue="summary"
+      className="min-w-0 rounded-xl border border-border-card bg-card p-[19px]"
+    >
       <TabsList variant="line" aria-label={t("trade.detailTabs")}>
         <TabsTrigger value="summary">{t("trade.tabs.summary")}</TabsTrigger>
         <TabsTrigger value="about">{t("trade.tabs.about")}</TabsTrigger>
@@ -64,7 +67,7 @@ function Summary({ profile }: { profile: TradingProfile }) {
     },
     {
       label: t("trade.summary.marketStatus"),
-      value: profile.marketOpen ? t("trade.summary.open") : t("trade.summary.closed"),
+      value: profile.marketOpen ? t("trade.summary.open") : t("trade.marketClosedSummary"),
     },
     { label: t("trade.summary.hours"), value: t("trade.marketHours") },
     { label: t("trade.summary.availability"), value: t("trade.summary.always") },
@@ -77,7 +80,7 @@ function Summary({ profile }: { profile: TradingProfile }) {
     },
   ];
   return (
-    <dl className="grid gap-3 sm:grid-cols-2">
+    <dl className="grid gap-3">
       {rows.map((row) => (
         <div
           key={row.label}
@@ -93,10 +96,35 @@ function Summary({ profile }: { profile: TradingProfile }) {
 
 function About({ profile }: { profile: TradingProfile }) {
   const t = useTranslations("buyStock");
+  const exchange = profile.exchange ?? "—";
+  const rows = [
+    {
+      label: t("trade.tokenAbout.underlying"),
+      value: t("trade.tokenAbout.underlyingValue", {
+        name: profile.displayName,
+        exchange,
+        ticker: profile.ticker,
+      }),
+    },
+    { label: t("trade.tokenAbout.collateral"), value: t("trade.tokenAbout.collateralValue") },
+    { label: t("trade.tokenAbout.dividend"), value: t("trade.tokenAbout.dividendValue") },
+    { label: t("trade.tokenAbout.session"), value: t("trade.tokenAbout.sessionValue") },
+    { label: t("trade.tokenAbout.availability"), value: t("trade.tokenAbout.availabilityValue") },
+  ];
   return (
-    <div className="grid gap-3 text-sm">
-      <p className="text-muted-foreground">{t("trade.aboutBody", { name: profile.displayName })}</p>
-      <ul className="grid gap-2">
+    <div className="grid gap-3">
+      <p className="text-[15px] leading-[22.5px]">
+        {t("trade.aboutBody", { name: profile.displayName })}
+      </p>
+      <dl className="grid gap-3 text-[13px] leading-4">
+        {rows.map((row) => (
+          <div key={row.label} className="flex items-baseline justify-between gap-4">
+            <dt className="text-muted-foreground">{row.label}</dt>
+            <dd className="text-right font-medium">{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <ul className="grid gap-2 text-sm">
         {profile.issuers.map((issuer) => (
           <li key={issuer.token} className="flex flex-wrap items-center gap-2">
             <span className="font-medium">{issuer.token}</span>
@@ -183,11 +211,22 @@ function DataGrid({ values }: { values: Fundamentals }) {
     { label: t("trade.fields.employees"), value: values.employees },
   ];
   return (
-    <dl className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+    <dl className="grid gap-x-[18px] gap-y-3.5 sm:grid-cols-2 lg:grid-cols-3">
       {rows.map((row) => (
-        <div key={row.label} className="border-b border-border/60 py-2">
-          <dt className="text-xs text-muted-foreground">{row.label}</dt>
-          <dd className="font-mono text-sm tabular-nums">{row.value}</dd>
+        <div
+          key={row.label}
+          className={
+            row.label === t("trade.fields.industry") ||
+            row.label === t("trade.fields.exchange") ||
+            row.label === t("trade.fields.earnings")
+              ? "bg-background px-0 py-1"
+              : "bg-secondary px-0 py-1"
+          }
+        >
+          <dt className="text-[11px] leading-[16.5px] font-semibold tracking-[0.88px] text-muted-foreground uppercase">
+            {row.label}
+          </dt>
+          <dd className="font-mono text-sm leading-[21px] tabular-nums">{row.value}</dd>
         </div>
       ))}
     </dl>

@@ -39,7 +39,7 @@ function TickerTrack({
     <div
       aria-hidden={duplicate || undefined}
       className={cn(
-        "flex shrink-0 items-center gap-6 pr-6 whitespace-nowrap",
+        "flex shrink-0 items-center gap-2.5 pr-6 whitespace-nowrap",
         duplicate && "motion-reduce:hidden",
       )}
     >
@@ -64,6 +64,7 @@ function TickerTrack({
           ) : (
             <span className="text-muted-foreground/80">{comingSoonLabel}</span>
           )}
+          <span aria-hidden className="ml-2 h-3.5 w-px bg-white/12" />
         </Link>
       ))}
     </div>

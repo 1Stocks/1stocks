@@ -91,6 +91,15 @@ export const tradingOverlays: readonly TradingOverlay[] = [
   },
 ];
 
+export const stockSwitcher = [
+  { ticker: "AAPL", name: "Apple Inc.", issuerCount: 3, priceIdr: 5_857_470, changePct: 0.91 },
+  { ticker: "TSLA", name: "Tesla Inc.", issuerCount: 3, priceIdr: 6_893_933, changePct: 2.14 },
+  { ticker: "NVDA", name: "NVIDIA Corp.", issuerCount: 3, priceIdr: 2_314_350, changePct: -7.81 },
+  { ticker: "MSFT", name: "Microsoft Inc.", issuerCount: 2, priceIdr: 7_492_750, changePct: -3.66 },
+  { ticker: "V", name: "Visa Inc.", issuerCount: 2, priceIdr: 5_301_360, changePct: -0.84 },
+  { ticker: "NKE", name: "Nike Inc.", issuerCount: 1, priceIdr: 1_513_085, changePct: -2.42 },
+] as const;
+
 export function tradingOverlay(ticker: string) {
   return tradingOverlays.find((item) => item.ticker === ticker.toUpperCase());
 }
