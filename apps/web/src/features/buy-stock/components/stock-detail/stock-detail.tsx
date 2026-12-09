@@ -33,10 +33,7 @@ export function StockDetail({
   const [range, setRange] = useState<ChartRange>("1M");
 
   return (
-    <div
-      className="mx-auto grid w-full max-w-[1149px] min-w-0 gap-[18px] pt-[22px] pb-12"
-      aria-busy={flow.isRequesting}
-    >
+    <div className="grid min-w-0 gap-[18px]" aria-busy={flow.isRequesting}>
       {profile.accountRestricted ? (
         <div className={`${card} bg-compliance px-5 py-3 text-compliance-foreground`}>
           <p className="text-[13.5px] leading-[20.25px] font-semibold text-warning">

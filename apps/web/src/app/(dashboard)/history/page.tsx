@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { PageContainer } from "@/components/layout/page-container";
 import { HistoryPage } from "@/features/history";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,5 +13,9 @@ export default function HistoryRoute({
 }: {
   searchParams: Promise<{ jenis?: string | string[] }>;
 }) {
-  return <HistoryPage searchParams={searchParams} />;
+  return (
+    <PageContainer>
+      <HistoryPage searchParams={searchParams} />
+    </PageContainer>
+  );
 }

@@ -2,13 +2,14 @@ import Link from "next/link";
 import { Sprout } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/common/page-header";
+import { PageContainer } from "@/components/layout/page-container";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function EarnRoute() {
   const t = await getTranslations("navigation");
   return (
-    <div className="grid gap-4.5">
+    <PageContainer className="grid gap-4.5">
       <PageHeader title={t("earn")} description={t("earnSubtitle")} />
       <Card className="border border-border">
         <CardHeader className="flex flex-row items-center gap-3">
@@ -26,6 +27,6 @@ export default async function EarnRoute() {
           </Button>
         </CardContent>
       </Card>
-    </div>
+    </PageContainer>
   );
 }
