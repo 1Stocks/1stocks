@@ -3,6 +3,7 @@
 import { tokenRegistry, type IssuerToken } from "@1stocks/shared";
 import { useTranslations } from "next-intl";
 import { CountdownBadge } from "@/components/common/countdown-badge";
+import { IssuerLogo } from "@/components/common/issuer-logo";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
@@ -120,14 +121,22 @@ function QuoteTable({
             <TableRow key={row.token} data-state={row.selected ? "selected" : undefined}>
               <TableCell className="whitespace-normal">
                 {row.quote ? (
-                  <Label htmlFor={`quote-${row.token}`} className="grid gap-0.5">
-                    <span className="font-medium">{row.token}</span>
-                    <span className="text-xs font-normal text-muted-foreground">{row.issuer}</span>
+                  <Label htmlFor={`quote-${row.token}`} className="flex items-center gap-2">
+                    <IssuerLogo issuer={row.issuer} />
+                    <span className="grid gap-0.5">
+                      <span className="font-medium">{row.token}</span>
+                      <span className="text-xs font-normal text-muted-foreground">
+                        {row.issuer}
+                      </span>
+                    </span>
                   </Label>
                 ) : (
-                  <span className="grid gap-0.5">
-                    <span className="font-medium">{row.token}</span>
-                    <span className="text-xs text-muted-foreground">{row.issuer}</span>
+                  <span className="flex items-center gap-2">
+                    <IssuerLogo issuer={row.issuer} />
+                    <span className="grid gap-0.5">
+                      <span className="font-medium">{row.token}</span>
+                      <span className="text-xs text-muted-foreground">{row.issuer}</span>
+                    </span>
                   </span>
                 )}
               </TableCell>
@@ -191,8 +200,11 @@ function QuoteList({
               />
               <ItemContent>
                 <ItemTitle className="whitespace-normal">
-                  {row.token}
-                  <span className="font-normal text-muted-foreground">{row.issuer}</span>
+                  <IssuerLogo issuer={row.issuer} />
+                  <span>
+                    {row.token}{" "}
+                    <span className="font-normal text-muted-foreground">{row.issuer}</span>
+                  </span>
                 </ItemTitle>
                 <ItemDescription className="line-clamp-none font-mono tabular-nums">
                   {formatQuantity(row.quote.output, locale)}
@@ -207,8 +219,11 @@ function QuoteList({
             <Item key={row.token} variant="outline">
               <ItemContent>
                 <ItemTitle>
-                  {row.token}
-                  <span className="font-normal text-muted-foreground">{row.issuer}</span>
+                  <IssuerLogo issuer={row.issuer} />
+                  <span>
+                    {row.token}{" "}
+                    <span className="font-normal text-muted-foreground">{row.issuer}</span>
+                  </span>
                 </ItemTitle>
                 <ItemDescription className="line-clamp-none text-destructive">
                   {row.exclusion ? offerText(row.exclusion, t, errors) : t("estimateUnavailable")}

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Info, Landmark } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ExternalLink } from "@/components/common/external-link";
+import { IssuerLogo } from "@/components/common/issuer-logo";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -225,6 +226,7 @@ function About({ profile }: { profile: TradingProfile }) {
       <ul className="grid text-sm sm:gap-2">
         {profile.issuers.map((issuer) => (
           <li key={issuer.token} className="flex items-center gap-2 py-2 sm:py-0">
+            <IssuerLogo issuer={issuer.name} />
             <span className="font-medium">{issuer.token}</span>
             <span className="text-muted-foreground">{issuer.name}</span>
             {issuer.documentUrl ? (

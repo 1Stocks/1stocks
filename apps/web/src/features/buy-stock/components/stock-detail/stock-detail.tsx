@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import type { BuyStockController } from "../../use-buy-stock";
 import type { TradingProfile } from "@/types/trading-profile.types";
 import type { TradeSide } from "../../model/trade-amount";
+import { CardStack } from "@/components/common/card-stack";
 import { ActivityFeed } from "./components/activity-feed";
 import { DetailTabs } from "./components/detail-tabs";
 import { PriceHeader } from "./components/price-header";
@@ -43,7 +44,7 @@ export function StockDetail({
         </div>
       ) : null}
       <div className="grid min-w-0 items-start gap-[18px] lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <div className="grid min-w-0 gap-3">
+        <CardStack className="min-w-0">
           <PriceHeader profile={profile} />
           <TradeChart
             tradingViewSymbol={profile.tradingViewSymbol}
@@ -53,8 +54,8 @@ export function StockDetail({
             onRange={setRange}
           />
           <DetailTabs profile={profile} pending={flow.isRequesting} />
-        </div>
-        <div className="grid min-w-0 gap-3">
+        </CardStack>
+        <CardStack className="min-w-0">
           <TradePanel
             profile={profile}
             initialSide={initialSide}
@@ -67,7 +68,7 @@ export function StockDetail({
             onRetry={flow.dismissError}
           />
           <ActivityFeed profile={profile} />
-        </div>
+        </CardStack>
       </div>
     </div>
   );

@@ -3,6 +3,7 @@
 import { issuerProfiles, quotedStock, tokenRegistry } from "@1stocks/shared";
 import { useTranslations } from "next-intl";
 import { ExternalLink } from "@/components/common/external-link";
+import { IssuerLogo } from "@/components/common/issuer-logo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
@@ -57,9 +58,14 @@ export function IssuerTermsTable({ set }: { set: QuoteSet }) {
               </TableHead>
               {columns.map(({ token }) => (
                 <TableHead key={token} className="whitespace-normal">
-                  {token}
-                  <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
-                    {tokenRegistry[token].issuer}
+                  <span className="inline-flex items-center gap-2">
+                    <IssuerLogo issuer={tokenRegistry[token].issuer} />
+                    <span>
+                      {token}
+                      <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                        {tokenRegistry[token].issuer}
+                      </span>
+                    </span>
                   </span>
                 </TableHead>
               ))}

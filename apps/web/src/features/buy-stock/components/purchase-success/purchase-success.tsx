@@ -6,6 +6,7 @@ import { CircleCheck } from "lucide-react";
 import { tokenRegistry } from "@1stocks/shared";
 import { useTranslations } from "next-intl";
 import { DetailList, DetailRow } from "@/components/common/detail-list";
+import { IssuerLogo } from "@/components/common/issuer-logo";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
@@ -72,7 +73,15 @@ export function PurchaseSuccess({
               }
               mono
             />
-            <DetailRow label={t("issuer")} value={tokenRegistry[quote.token].issuer} />
+            <DetailRow
+              label={t("issuer")}
+              value={
+                <span className="inline-flex items-center gap-2">
+                  <IssuerLogo issuer={tokenRegistry[quote.token].issuer} />
+                  {tokenRegistry[quote.token].issuer}
+                </span>
+              }
+            />
             <DetailRow
               label={t("estimatedReceived")}
               value={formatQuantity(quote.output, locale)}

@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { BackLink } from "@/components/common/back-link";
 import { DetailList, DetailRow } from "@/components/common/detail-list";
 import { ExternalLink } from "@/components/common/external-link";
+import { IssuerLogo } from "@/components/common/issuer-logo";
 import { PageHeader } from "@/components/common/page-header";
 import { WalletAddress } from "@/components/common/wallet-address";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -71,7 +72,10 @@ export async function AssetIssuersPage({ params }: { params: Promise<{ assetId: 
           <Card key={id} className="border border-border">
             <CardHeader>
               <CardTitle>
-                <h2>{issuer.name}</h2>
+                <h2 className="flex items-center gap-2">
+                  <IssuerLogo issuer={issuer.name} />
+                  {issuer.name}
+                </h2>
               </CardTitle>
               <CardDescription>{issuer.legalEntity}</CardDescription>
             </CardHeader>

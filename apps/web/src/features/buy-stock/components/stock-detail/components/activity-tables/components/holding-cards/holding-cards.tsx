@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { IssuerLogo } from "@/components/common/issuer-logo";
 import { Button } from "@/components/ui/button";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatDecimalPoint, formatNumber, formatRupiah } from "@/lib/formatters";
@@ -41,7 +42,12 @@ function HoldingCard({ profile, row }: { profile: TradingProfile; row: HoldingIt
       dialogDescription={secondary}
       leading={<TokenMark initial={row.token.slice(0, 1)} />}
       title={<span className="truncate font-semibold">{row.token}</span>}
-      subtitle={<span className="truncate text-xs text-muted-foreground">{secondary}</span>}
+      subtitle={
+        <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+          {issuer ? <IssuerLogo issuer={issuer.name} /> : null}
+          <span className="truncate">{secondary}</span>
+        </span>
+      }
       trailing={
         <span className="grid text-end">
           <span className="font-mono text-sm tabular-nums">
