@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { IssuerLogo } from "@/components/common/issuer-logo";
+import { StockLogo } from "@/components/common/stock-logo";
 import { Button } from "@/components/ui/button";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatDecimalPoint, formatNumber, formatRupiah } from "@/lib/formatters";
 import type { HoldingItem, TradingProfile } from "@/types/trading-profile.types";
 import { holdingFigures, type HoldingFigures } from "../../../../../../model/holding-value";
-import { ActivityCard, ActivityDetail, InlineStat, TokenMark } from "../activity-card";
+import { ActivityCard, ActivityDetail, InlineStat } from "../activity-card";
 
 export function HoldingCards({ profile }: { profile: TradingProfile }) {
   return (
@@ -39,15 +40,10 @@ function HoldingCard({ profile, row }: { profile: TradingProfile; row: HoldingIt
     <ActivityCard
       label={t("trade.holdings.openDetails", { token: row.token })}
       dialogTitle={row.token}
-      dialogDescription={secondary}
-      leading={<TokenMark initial={row.token.slice(0, 1)} />}
+      dialogDescription={<IssuerLine issuer={issuer?.name} text={secondary} />}
+      leading={<StockLogo symbol={row.token} name={row.token} size={40} className="size-10" />}
       title={<span className="truncate font-semibold">{row.token}</span>}
-      subtitle={
-        <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-          {issuer ? <IssuerLogo issuer={issuer.name} /> : null}
-          <span className="truncate">{secondary}</span>
-        </span>
-      }
+      subtitle={<IssuerLine issuer={issuer?.name} text={secondary} />}
       trailing={
         <span className="grid text-end">
           <span className="font-mono text-sm tabular-nums">
@@ -114,7 +110,19 @@ function HoldingCard({ profile, row }: { profile: TradingProfile; row: HoldingIt
           value={gain}
           tone={gainClass(figures.gainIdr)}
         />
-        <ActivityDetail label={t("trade.holdings.issuer")} value={issuer?.name ?? "—"} />
+        <ActivityDetail
+          label={t("trade.holdings.issuer")}
+          value={
+            issuer ? (
+              <span className="inline-flex items-center justify-end gap-1.5">
+                <IssuerLogo issuer={issuer.name} size={16} />
+                {issuer.name}
+              </span>
+            ) : (
+              "—"
+            )
+          }
+        />
       </dl>
       <Button
         variant="secondary"
@@ -125,6 +133,15 @@ function HoldingCard({ profile, row }: { profile: TradingProfile; row: HoldingIt
         {t("trade.sell")}
       </Button>
     </ActivityCard>
+  );
+}
+
+function IssuerLine({ issuer, text }: { issuer?: string; text: string }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
+      {issuer ? <IssuerLogo issuer={issuer} size={16} /> : null}
+      <span className="truncate">{text}</span>
+    </span>
   );
 }
 

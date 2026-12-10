@@ -295,6 +295,27 @@
   }
 }
 
+@keyframes live-activity-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.35rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-live-activity-in {
+  animation: live-activity-in 280ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-live-activity-in {
+    animation: none;
+  }
+}
+
 @keyframes ticker-marquee {
   from {
     transform: translateX(0);

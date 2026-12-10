@@ -1,4 +1,5 @@
 import type { TradingProfile } from "../../src/types/trading-profile.types";
+import { xstocksTokenLogo } from "../../src/features/buy-stock/model/stock-logo-url";
 
 export function tradingProfileFixture(
   symbol: string,
@@ -12,6 +13,7 @@ export function tradingProfileFixture(
     shortName: tradable ? "Apple" : ticker,
     displayName: tradable ? "Apple Inc." : ticker,
     exchange: "NASDAQ",
+    logoUrl: tradable ? xstocksTokenLogo("AAPLx") : null,
     tradingViewSymbol: `NASDAQ:${ticker}`,
     tradable,
     referencePriceIdr: tradable ? 5_857_470 : null,

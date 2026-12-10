@@ -10,6 +10,7 @@ export type MarketStockItem = {
   id: string;
   ticker: string;
   name: string;
+  logoUrl: string | null;
   exchange: "NASDAQ" | "NYSE";
   category: Exclude<MarketCategory, "all">;
   available: boolean;

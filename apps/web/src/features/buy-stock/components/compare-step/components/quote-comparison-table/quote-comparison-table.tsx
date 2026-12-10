@@ -4,6 +4,7 @@ import { tokenRegistry, type IssuerToken } from "@1stocks/shared";
 import { useTranslations } from "next-intl";
 import { CountdownBadge } from "@/components/common/countdown-badge";
 import { IssuerLogo } from "@/components/common/issuer-logo";
+import { StockLogo } from "@/components/common/stock-logo";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
@@ -122,6 +123,7 @@ function QuoteTable({
               <TableCell className="whitespace-normal">
                 {row.quote ? (
                   <Label htmlFor={`quote-${row.token}`} className="flex items-center gap-2">
+                    <StockLogo symbol={row.token} name={row.token} size={24} className="size-6" />
                     <IssuerLogo issuer={row.issuer} />
                     <span className="grid gap-0.5">
                       <span className="font-medium">{row.token}</span>
@@ -132,6 +134,7 @@ function QuoteTable({
                   </Label>
                 ) : (
                   <span className="flex items-center gap-2">
+                    <StockLogo symbol={row.token} name={row.token} size={24} className="size-6" />
                     <IssuerLogo issuer={row.issuer} />
                     <span className="grid gap-0.5">
                       <span className="font-medium">{row.token}</span>
@@ -200,6 +203,7 @@ function QuoteList({
               />
               <ItemContent>
                 <ItemTitle className="whitespace-normal">
+                  <StockLogo symbol={row.token} name={row.token} size={24} className="size-6" />
                   <IssuerLogo issuer={row.issuer} />
                   <span>
                     {row.token}{" "}
@@ -219,6 +223,7 @@ function QuoteList({
             <Item key={row.token} variant="outline">
               <ItemContent>
                 <ItemTitle>
+                  <StockLogo symbol={row.token} name={row.token} size={24} className="size-6" />
                   <IssuerLogo issuer={row.issuer} />
                   <span>
                     {row.token}{" "}

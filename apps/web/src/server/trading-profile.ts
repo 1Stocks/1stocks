@@ -12,6 +12,8 @@ import {
   stockSwitcher,
   tradingOverlay,
 } from "@/features/buy-stock/model/mocks/trading-profile.mock";
+import { readMockLiveActivityEnabled } from "@/features/buy-stock/model/live-activity-flag";
+import { xstocksLogoForProducts } from "@/features/buy-stock/model/stock-logo-url";
 import { isUsEquitySessionOpen } from "@/features/buy-stock/model/market-session";
 import { stockMarketMeta } from "@/mocks/markets.mock";
 import type { TradingIssuer, TradingProfile } from "@/types/trading-profile.types";
@@ -55,6 +57,7 @@ export function buildTradingProfile(symbol: string, now = new Date()): TradingPr
     shortName: overlay?.shortName ?? instrument.name,
     displayName: overlay?.displayName ?? instrument.name,
     exchange,
+    logoUrl: xstocksLogoForProducts(instrument.products),
     tradingViewSymbol:
       overlay?.tradingViewSymbol ?? (exchange ? `${exchange}:${instrument.ticker}` : null),
     tradable: overlay?.tradable === true && quoteReady,
@@ -70,6 +73,7 @@ export function buildTradingProfile(symbol: string, now = new Date()): TradingPr
     accountRestricted: overlay?.accountRestricted === true,
     issuers: issuerRows(instrument),
     feed: activityFeed(instrument.ticker),
+    liveActivity: readMockLiveActivityEnabled(),
     history: tradeHistory(instrument.ticker),
     holdings: holdingRows(instrument.ticker),
     fundamentals: overlay?.fundamentals ?? null,

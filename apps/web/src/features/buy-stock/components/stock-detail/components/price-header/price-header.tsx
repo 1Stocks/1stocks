@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { ExchangeLogo } from "@/components/common/exchange-logo";
 import { StockLogo } from "@/components/common/stock-logo";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -39,14 +40,20 @@ export function PriceHeader({ profile }: { profile: TradingProfile }) {
         >
           <StockLogo
             symbol={profile.ticker}
-            className="size-8 shrink-0 bg-avatar text-foreground sm:size-10"
+            name={profile.displayName}
+            src={profile.logoUrl}
+            size={40}
+            className="size-8 bg-secondary sm:size-10"
           />
           <span className="grid min-w-0 text-left">
             <h1 className="truncate font-display text-base leading-5 font-semibold text-foreground sm:text-[28px] sm:leading-[42px] sm:tracking-[-0.28px]">
               {profile.displayName}
             </h1>
-            <span className="truncate text-xs leading-4 text-muted-foreground sm:text-[13.5px] sm:leading-[20.25px]">
-              {issuerLine}
+            <span className="flex min-w-0 items-center gap-1.5 text-xs leading-4 text-muted-foreground sm:text-[13.5px] sm:leading-[20.25px]">
+              {profile.exchange ? (
+                <ExchangeLogo code={profile.exchange} name={profile.exchange} size={14} />
+              ) : null}
+              <span className="truncate">{issuerLine}</span>
             </span>
           </span>
         </PopoverTrigger>

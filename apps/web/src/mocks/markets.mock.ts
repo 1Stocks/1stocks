@@ -1,4 +1,5 @@
 import { issuers, searchCatalog } from "@1stocks/asset-catalog/catalog";
+import { xstocksLogoForProducts } from "@/features/buy-stock/model/stock-logo-url";
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
 import type {
   MarketCategory,
@@ -155,6 +156,7 @@ export function getMockMarkets(params?: {
       id: stock.id,
       ticker: stock.ticker,
       name: stock.name,
+      logoUrl: xstocksLogoForProducts(stock.products),
       exchange: meta.exchange,
       category: meta.category,
       available,

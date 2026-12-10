@@ -21,6 +21,7 @@ export type TradeHistoryItem = {
   id: string;
   at: string;
   ticker: string;
+  token?: string;
   side: TradeSide;
   priceIdr: number;
   shares: string;
@@ -89,6 +90,7 @@ export type TradingProfile = {
   shortName: string;
   displayName: string;
   exchange: string | null;
+  logoUrl: string | null;
   tradingViewSymbol: string | null;
   tradable: boolean;
   referencePriceIdr: number | null;
@@ -103,6 +105,8 @@ export type TradingProfile = {
   accountRestricted: boolean;
   issuers: TradingIssuer[];
   feed: LiveFeedItem[];
+  /** Server says the mock Just bought stream is enabled for this response. */
+  liveActivity?: boolean;
   history: TradeHistoryItem[];
   holdings: HoldingItem[];
   fundamentals: Fundamentals | null;

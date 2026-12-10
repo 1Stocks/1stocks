@@ -6,7 +6,7 @@ import { IssuerLogo } from "@/components/common/issuer-logo";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatDateTime, formatDecimalPoint, formatRupiah } from "@/lib/formatters";
 import type { TradeHistoryItem, TradeSide, TradingProfile } from "@/types/trading-profile.types";
-import { ActivityCard, ActivityDetail, InlineStat, TokenMark } from "../activity-card";
+import { ActivityCard, ActivityDetail, InlineStat } from "../activity-card";
 
 type HistoryCard = {
   id: string;
@@ -48,19 +48,23 @@ export function HistoryCards({
           },
         ]
       : []),
-    ...profile.history.map((row) => ({
-      id: row.id,
-      token: named.token,
-      issuer: named.issuer,
-      side: row.side,
-      at: row.at,
-      shares: row.shares,
-      priceIdr: row.priceIdr,
-      totalIdr: row.totalIdr,
-      feeIdr: row.feeIdr ?? null,
-      status: row.status,
-      txUrl: row.txUrl ?? null,
-    })),
+    ...profile.history.map((row) => {
+      const token = row.token ?? named.token;
+      const issuer = profile.issuers.find((item) => item.token === token);
+      return {
+        id: row.id,
+        token,
+        issuer: issuer?.name ?? named.issuer,
+        side: row.side,
+        at: row.at,
+        shares: row.shares,
+        priceIdr: row.priceIdr,
+        totalIdr: row.totalIdr,
+        feeIdr: row.feeIdr ?? null,
+        status: row.status,
+        txUrl: row.txUrl ?? null,
+      };
+    }),
   ];
 
   return (
@@ -94,10 +98,11 @@ function HistoryCardView({ row }: { row: HistoryCard }) {
       label={t("trade.history.openDetails", { token: row.token })}
       dialogTitle={row.token}
       dialogDescription={when}
-      leading={<TokenMark initial={row.token.slice(0, 1)} />}
       title={
-        <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate font-semibold">{row.token}</span>
+        <span className="flex min-w-0 items-center gap-1.5 text-sm">
+          {row.issuer ? <IssuerLogo issuer={row.issuer} size={16} /> : null}
+          {row.issuer ? <span className="truncate font-semibold">{row.issuer}</span> : null}
+          <span className="truncate font-medium text-muted-foreground">{row.token}</span>
           <SideBadge side={row.side} />
         </span>
       }
@@ -125,8 +130,8 @@ function HistoryCardView({ row }: { row: HistoryCard }) {
           label={t("trade.holdings.issuer")}
           value={
             row.issuer ? (
-              <span className="inline-flex items-center justify-end gap-2">
-                <IssuerLogo issuer={row.issuer} />
+              <span className="inline-flex items-center justify-end gap-1.5">
+                <IssuerLogo issuer={row.issuer} size={16} />
                 {row.issuer}
               </span>
             ) : (

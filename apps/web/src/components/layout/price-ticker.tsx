@@ -4,28 +4,29 @@ import Link from "next/link";
 import type { WheelEvent } from "react";
 import { useTranslations } from "next-intl";
 import { StockLogo } from "@/components/common/stock-logo";
+import { xstocksTokenLogo } from "@/features/buy-stock/model/stock-logo-url";
 import { cn } from "@/lib/utils";
 
 const TICKER_ITEMS = [
   {
     symbol: "AAPL",
-    logo: "/landing/goldify/brands/apple.svg",
+    logo: xstocksTokenLogo("AAPLx"),
     priceUsd: "$351.80",
     change: "+0,91%",
     available: true,
     href: "/stocks/aapl",
   },
-  { symbol: "TSLA", logo: "/stock-logos/tesla.svg", available: false, href: "/markets?q=TSLA" },
-  { symbol: "NVDA", logo: "/stock-logos/nvidia.png", available: false, href: "/markets?q=NVDA" },
-  { symbol: "MSFT", logo: "/stock-logos/microsoft.svg", available: false, href: "/markets?q=MSFT" },
+  { symbol: "TSLA", logo: xstocksTokenLogo("TSLAx"), available: false, href: "/markets?q=TSLA" },
+  { symbol: "NVDA", logo: xstocksTokenLogo("NVDAx"), available: false, href: "/markets?q=NVDA" },
+  { symbol: "MSFT", logo: xstocksTokenLogo("MSFTx"), available: false, href: "/markets?q=MSFT" },
   {
     symbol: "GOOGL",
-    logo: "/landing/goldify/brands/google.png",
+    logo: xstocksTokenLogo("GOOGLx"),
     available: false,
     href: "/markets?q=GOOGL",
   },
-  { symbol: "AMZN", logo: "/stock-logos/amazon.png", available: false, href: "/markets?q=AMZN" },
-  { symbol: "META", logo: "/stock-logos/meta.svg", available: false, href: "/markets?q=META" },
+  { symbol: "AMZN", logo: xstocksTokenLogo("AMZNx"), available: false, href: "/markets?q=AMZN" },
+  { symbol: "META", logo: xstocksTokenLogo("METAx"), available: false, href: "/markets?q=META" },
 ] as const;
 
 function TickerTrack({

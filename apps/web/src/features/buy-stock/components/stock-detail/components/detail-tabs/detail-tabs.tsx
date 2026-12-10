@@ -2,8 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useState } from "react";
-import Image from "next/image";
-import { Info, Landmark } from "lucide-react";
+import { Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ExternalLink } from "@/components/common/external-link";
 import { IssuerLogo } from "@/components/common/issuer-logo";
@@ -14,7 +13,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { HistoryPanel, HoldingsPanel } from "../activity-tables";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { displayQuote } from "@/features/buy-stock/model/display-quote";
-import { exchangeLogo } from "@/features/buy-stock/model/exchange-logo";
+import { ExchangeLogo } from "@/components/common/exchange-logo";
 import { useDisplayCurrency } from "@/features/settings/model/display-currency";
 import { formatRupiah, formatUsd } from "@/lib/formatters";
 import type { Fundamentals, TradingProfile } from "@/types/trading-profile.types";
@@ -330,14 +329,9 @@ function DataGrid({ values }: { values: Fundamentals }) {
 }
 
 function ExchangeMark({ code, name }: { code: string; name: string }) {
-  const logo = exchangeLogo(code);
   return (
-    <span className="inline-flex items-center gap-1.5">
-      {logo ? (
-        <Image src={logo} alt="" width={18} height={18} className="size-[18px] rounded-sm" />
-      ) : (
-        <Landmark className="size-[18px] text-muted-foreground" aria-hidden />
-      )}
+    <span className="inline-flex items-center gap-1.5 font-sans">
+      <ExchangeLogo code={code} name={name} size={18} />
       {name}
     </span>
   );

@@ -37,7 +37,7 @@ export function IssuerLogo({
   className?: string;
 }) {
   const brand = brandFor(issuer);
-  const px = brand?.id === "xstocks" ? Math.max(24, size) : size;
+  const px = size;
   if (!brand) {
     const letter = issuer.trim().charAt(0).toUpperCase() || "?";
     return (
@@ -64,6 +64,7 @@ export function IssuerLogo({
         brand.id === "ondo" && "size-[78%] rounded-full",
         className,
       )}
+      style={brand.id === "ondo" ? undefined : { width: px, height: px }}
     />
   );
   if (brand.id !== "ondo") return image;

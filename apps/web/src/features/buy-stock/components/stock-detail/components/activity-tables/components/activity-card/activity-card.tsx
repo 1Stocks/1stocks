@@ -19,7 +19,7 @@ export function ActivityCard({
   label: string;
   dialogTitle: ReactNode;
   dialogDescription?: ReactNode;
-  leading: ReactNode;
+  leading?: ReactNode;
   title: ReactNode;
   subtitle?: ReactNode;
   trailing: ReactNode;
@@ -46,14 +46,6 @@ export function ActivityCard({
     >
       {children}
     </ResponsiveDialog>
-  );
-}
-
-export function TokenMark({ initial }: { initial: string }) {
-  return (
-    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary font-mono text-sm font-semibold">
-      {initial}
-    </span>
   );
 }
 

@@ -1,1 +1,1 @@
-export { ActivityCard, ActivityDetail, InlineStat, TokenMark } from "./activity-card";
+export { ActivityCard, ActivityDetail, InlineStat } from "./activity-card";
