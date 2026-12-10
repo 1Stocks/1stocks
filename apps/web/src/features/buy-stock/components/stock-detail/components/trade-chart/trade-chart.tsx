@@ -15,7 +15,7 @@ const SymbolOverviewChart = dynamic(
     import("../stock-overview/components/symbol-overview-chart").then(
       (mod) => mod.SymbolOverviewChart,
     ),
-  { ssr: false, loading: () => <Skeleton className="h-[420px] w-full rounded-lg" /> },
+  { ssr: false, loading: () => <Skeleton className="h-[420px] w-full rounded-none" /> },
 );
 
 const RANGES = [
@@ -47,10 +47,10 @@ export function TradeChart({
 
   return (
     <section
-      className="grid h-[465px] w-full max-w-full min-w-0 gap-2 overflow-hidden rounded-xl border border-border-card bg-card p-[19px]"
+      className="grid h-[465px] w-full max-w-full min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-xl border border-border-card bg-card px-0 pt-3 pb-4"
       aria-label={chartLabel}
     >
-      <div className="flex w-full min-w-0 items-center justify-between gap-2">
+      <div className="flex w-full min-w-0 items-center justify-between gap-2 px-4 sm:px-[19px]">
         <ToggleGroup
           value={[range]}
           onValueChange={(group) => {
@@ -107,10 +107,13 @@ export function TradeChart({
             label={chartLabel}
           />
         ) : (
-          <Skeleton className="h-full w-full rounded-lg" aria-label={t("trade.chartUnavailable")} />
+          <Skeleton
+            className="h-full w-full rounded-none"
+            aria-label={t("trade.chartUnavailable")}
+          />
         )}
       </div>
-      <p className="min-w-0 text-xs leading-[18px] wrap-break-word text-muted-foreground">
+      <p className="mt-4 min-w-0 px-4 text-xs leading-[18px] wrap-break-word text-muted-foreground sm:px-[19px]">
         {t("trade.chartHint")} {t("trade.chartUsdNote")}{" "}
         {tradingViewSymbol ? (
           <ExternalLink

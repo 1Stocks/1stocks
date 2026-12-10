@@ -192,10 +192,10 @@ export function SymbolOverviewChart({
       className="relative h-full min-h-[220px] w-full max-w-full min-w-0 overflow-hidden"
       aria-label={label}
     >
-      {ready ? null : <Skeleton className="absolute inset-0 h-full w-full rounded-lg" />}
+      {ready ? null : <Skeleton className="absolute inset-0 h-full w-full rounded-none" />}
       <div
         ref={containerRef}
-        className="tradingview-widget-container h-full w-full max-w-full min-w-0 overflow-hidden rounded-lg"
+        className="tradingview-widget-container h-full w-full max-w-full min-w-0 overflow-hidden rounded-none"
       />
     </div>
   );
