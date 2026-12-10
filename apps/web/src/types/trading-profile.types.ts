@@ -55,6 +55,7 @@ export type Fundamentals = {
   sharesOutstanding: string;
   sectorKey: "technology" | "finance" | "consumer" | "communication";
   industryKey: "consumerElectronics" | "software" | "internet" | "automotive" | "payments";
+  exchangeCode: string;
   exchangeName: string;
   nextEarnings: string;
   ceo: string;

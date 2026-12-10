@@ -1,7 +1,9 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useState } from "react";
-import { Info } from "lucide-react";
+import Image from "next/image";
+import { Info, Landmark } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ExternalLink } from "@/components/common/external-link";
 import { Button } from "@/components/ui/button";
@@ -11,6 +13,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { HistoryPanel, HoldingsPanel } from "../activity-tables";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { displayQuote } from "@/features/buy-stock/model/display-quote";
+import { exchangeLogo } from "@/features/buy-stock/model/exchange-logo";
 import { useDisplayCurrency } from "@/features/settings/model/display-currency";
 import { formatRupiah, formatUsd } from "@/lib/formatters";
 import type { Fundamentals, TradingProfile } from "@/types/trading-profile.types";
@@ -281,7 +284,7 @@ function industryLabel(
 function DataGrid({ values }: { values: Fundamentals }) {
   const t = useTranslations("buyStock");
   const locale = useActiveLocale();
-  const rows: { label: string; value: string }[] = [
+  const rows: { label: string; value: ReactNode }[] = [
     { label: t("trade.fields.marketCap"), value: values.marketCap },
     { label: t("trade.fields.open"), value: formatUsd(values.openUsd, locale) },
     { label: t("trade.fields.previousClose"), value: formatUsd(values.previousCloseUsd, locale) },
@@ -301,7 +304,10 @@ function DataGrid({ values }: { values: Fundamentals }) {
     { label: t("trade.fields.sharesOutstanding"), value: values.sharesOutstanding },
     { label: t("trade.fields.sector"), value: sectorLabel(values.sectorKey, t) },
     { label: t("trade.fields.industry"), value: industryLabel(values.industryKey, t) },
-    { label: t("trade.fields.exchange"), value: values.exchangeName },
+    {
+      label: t("trade.fields.exchange"),
+      value: <ExchangeMark code={values.exchangeCode} name={values.exchangeName} />,
+    },
     { label: t("trade.fields.earnings"), value: values.nextEarnings },
     { label: t("trade.fields.ceo"), value: values.ceo },
     { label: t("trade.fields.headquarters"), value: values.headquarters },
@@ -310,16 +316,7 @@ function DataGrid({ values }: { values: Fundamentals }) {
   return (
     <dl className="grid gap-x-[18px] gap-y-3.5 sm:grid-cols-2 lg:grid-cols-3">
       {rows.map((row) => (
-        <div
-          key={row.label}
-          className={
-            row.label === t("trade.fields.industry") ||
-            row.label === t("trade.fields.exchange") ||
-            row.label === t("trade.fields.earnings")
-              ? "bg-background px-3 py-2 sm:px-0 sm:py-1"
-              : "bg-secondary px-3 py-2 sm:px-0 sm:py-1"
-          }
-        >
+        <div key={row.label} className="bg-secondary px-4 py-3 sm:px-5 sm:py-4">
           <dt className="text-[11px] leading-[16.5px] font-semibold tracking-[0.88px] text-muted-foreground uppercase">
             {row.label}
           </dt>
@@ -327,5 +324,19 @@ function DataGrid({ values }: { values: Fundamentals }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+function ExchangeMark({ code, name }: { code: string; name: string }) {
+  const logo = exchangeLogo(code);
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {logo ? (
+        <Image src={logo} alt="" width={18} height={18} className="size-[18px] rounded-sm" />
+      ) : (
+        <Landmark className="size-[18px] text-muted-foreground" aria-hidden />
+      )}
+      {name}
+    </span>
   );
 }

@@ -47,6 +47,7 @@ export const tradingOverlays: readonly TradingOverlay[] = [
       sharesOutstanding: "14,9 miliar",
       sectorKey: "technology",
       industryKey: "consumerElectronics",
+      exchangeCode: "NASDAQ",
       exchangeName: "Nasdaq",
       nextEarnings: "29 Jan 2027",
       ceo: "Tim Cook",
