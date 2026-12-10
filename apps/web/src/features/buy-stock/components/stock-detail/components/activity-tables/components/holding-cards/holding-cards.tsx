@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ResponsiveDialog } from "@/components/common/responsive-dialog";
 import { Button } from "@/components/ui/button";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatDecimalPoint, formatNumber, formatRupiah } from "@/lib/formatters";
 import type { HoldingItem, TradingProfile } from "@/types/trading-profile.types";
 import { holdingFigures, type HoldingFigures } from "../../../../../../model/holding-value";
+import { ActivityCard, ActivityDetail, InlineStat, TokenMark } from "../activity-card";
 
 export function HoldingCards({ profile }: { profile: TradingProfile }) {
   return (
@@ -35,66 +35,59 @@ function HoldingCard({ profile, row }: { profile: TradingProfile; row: HoldingIt
   const secondary = issuer ? `${issuer.name} · ${row.ticker}` : row.ticker;
 
   return (
-    <ResponsiveDialog
-      title={row.token}
-      description={secondary}
-      trigger={
-        <Button
-          type="button"
-          variant="ghost"
-          className="h-auto w-full items-stretch justify-start rounded-xl border border-border-card bg-card p-3 text-left whitespace-normal hover:bg-secondary"
-          aria-label={t("trade.holdings.openDetails", { token: row.token })}
-        >
-          <span className="flex w-full items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary font-mono text-sm font-semibold">
-              {row.token.slice(0, 1)}
-            </span>
-            <span className="grid min-w-0 flex-1 gap-0.5">
-              <span className="truncate font-semibold">{row.token}</span>
-              <span className="truncate text-xs text-muted-foreground">{secondary}</span>
-            </span>
-            <span className="grid shrink-0 text-right">
-              <span className="font-mono text-sm tabular-nums">
-                {figures.valueIdr === null ? "—" : formatRupiah(figures.valueIdr, locale)}
-              </span>
-              <span className={`font-mono text-xs tabular-nums ${gainClass(figures.gainIdr)}`}>
-                {gain}
-              </span>
-            </span>
+    <ActivityCard
+      label={t("trade.holdings.openDetails", { token: row.token })}
+      dialogTitle={row.token}
+      dialogDescription={secondary}
+      leading={<TokenMark initial={row.token.slice(0, 1)} />}
+      title={<span className="truncate font-semibold">{row.token}</span>}
+      subtitle={<span className="truncate text-xs text-muted-foreground">{secondary}</span>}
+      trailing={
+        <span className="grid shrink-0 text-right">
+          <span className="font-mono text-sm tabular-nums">
+            {figures.valueIdr === null ? "—" : formatRupiah(figures.valueIdr, locale)}
           </span>
-          <span className="mt-3 hidden w-full grid-cols-3 gap-3 sm:grid">
-            <InlineStat
-              label={t("trade.holdings.shares")}
-              value={formatDecimalPoint(row.shares, locale)}
-            />
-            <InlineStat
-              label={t("trade.holdings.average")}
-              value={formatRupiah(row.averagePriceIdr, locale)}
-            />
-            <InlineStat
-              label={t("trade.holdings.current")}
-              value={
-                profile.referencePriceIdr === null
-                  ? "—"
-                  : formatRupiah(profile.referencePriceIdr, locale)
-              }
-            />
+          <span className={`font-mono text-xs tabular-nums ${gainClass(figures.gainIdr)}`}>
+            {gain}
           </span>
-        </Button>
+        </span>
+      }
+      inline={
+        <span className="mt-3 hidden w-full grid-cols-3 gap-3 sm:grid">
+          <InlineStat
+            label={t("trade.holdings.shares")}
+            value={formatDecimalPoint(row.shares, locale)}
+          />
+          <InlineStat
+            label={t("trade.holdings.average")}
+            value={formatRupiah(row.averagePriceIdr, locale)}
+          />
+          <InlineStat
+            label={t("trade.holdings.current")}
+            value={
+              profile.referencePriceIdr === null
+                ? "—"
+                : formatRupiah(profile.referencePriceIdr, locale)
+            }
+          />
+        </span>
       }
     >
       <dl className="grid gap-3 text-sm">
-        <Detail label={t("trade.holdings.shares")} value={formatDecimalPoint(row.shares, locale)} />
-        <Detail
+        <ActivityDetail
+          label={t("trade.holdings.shares")}
+          value={formatDecimalPoint(row.shares, locale)}
+        />
+        <ActivityDetail
           label={t("trade.holdings.available")}
           value={formatDecimalPoint(row.shares, locale)}
         />
-        <Detail label={t("trade.holdings.inEarn")} value="—" />
-        <Detail
+        <ActivityDetail label={t("trade.holdings.inEarn")} value="—" />
+        <ActivityDetail
           label={t("trade.holdings.average")}
           value={formatRupiah(row.averagePriceIdr, locale)}
         />
-        <Detail
+        <ActivityDetail
           label={t("trade.holdings.current")}
           value={
             profile.referencePriceIdr === null
@@ -102,16 +95,20 @@ function HoldingCard({ profile, row }: { profile: TradingProfile; row: HoldingIt
               : formatRupiah(profile.referencePriceIdr, locale)
           }
         />
-        <Detail
+        <ActivityDetail
           label={t("trade.holdings.cost")}
           value={figures.costIdr === null ? "—" : formatRupiah(figures.costIdr, locale)}
         />
-        <Detail
+        <ActivityDetail
           label={t("trade.holdings.value")}
           value={figures.valueIdr === null ? "—" : formatRupiah(figures.valueIdr, locale)}
         />
-        <Detail label={t("trade.holdings.pnl")} value={gain} tone={gainClass(figures.gainIdr)} />
-        <Detail label={t("trade.holdings.issuer")} value={issuer?.name ?? "—"} />
+        <ActivityDetail
+          label={t("trade.holdings.pnl")}
+          value={gain}
+          tone={gainClass(figures.gainIdr)}
+        />
+        <ActivityDetail label={t("trade.holdings.issuer")} value={issuer?.name ?? "—"} />
       </dl>
       <Button
         variant="secondary"
@@ -121,27 +118,7 @@ function HoldingCard({ profile, row }: { profile: TradingProfile; row: HoldingIt
       >
         {t("trade.sell")}
       </Button>
-    </ResponsiveDialog>
-  );
-}
-
-function InlineStat({ label, value }: { label: string; value: string }) {
-  return (
-    <span className="grid gap-0.5 text-left">
-      <span className="text-[11px] font-semibold tracking-[0.69px] text-muted-foreground uppercase">
-        {label}
-      </span>
-      <span className="font-mono text-[13.5px] leading-5 tabular-nums">{value}</span>
-    </span>
-  );
-}
-
-function Detail({ label, value, tone }: { label: string; value: string; tone?: string }) {
-  return (
-    <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className={`text-right font-mono tabular-nums ${tone ?? ""}`}>{value}</dd>
-    </div>
+    </ActivityCard>
   );
 }
 

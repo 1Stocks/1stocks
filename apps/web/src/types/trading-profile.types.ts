@@ -26,6 +26,8 @@ export type TradeHistoryItem = {
   shares: string;
   totalIdr: number;
   status: TradeHistoryStatus;
+  feeIdr?: number;
+  txUrl?: string;
 };
 
 export type HoldingItem = {

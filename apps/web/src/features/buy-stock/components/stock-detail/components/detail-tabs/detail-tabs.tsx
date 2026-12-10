@@ -39,7 +39,7 @@ export function DetailTabs({
           {t("trade.holdings.title")} {profile.holdings.length}
         </TabsTrigger>
       </TabsList>
-      <TabsContent value="summary" className="pt-4">
+      <TabsContent value="summary">
         <Summary profile={profile} />
       </TabsContent>
       <TabsContent value="about" className="pt-4">
@@ -104,12 +104,9 @@ function Summary({ profile }: { profile: TradingProfile }) {
     },
   ];
   return (
-    <dl className="grid gap-3">
+    <dl className="divide-y divide-border/60">
       {rows.map((row) => (
-        <div
-          key={row.label}
-          className="flex items-baseline justify-between gap-4 border-b border-border/60 py-2"
-        >
+        <div key={row.label} className="flex items-baseline justify-between gap-4 py-3">
           <dt className="text-sm text-muted-foreground">{row.label}</dt>
           <dd className="text-right font-mono text-sm tabular-nums">{row.value}</dd>
         </div>

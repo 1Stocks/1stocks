@@ -1150,7 +1150,10 @@
         "status": "Status",
         "filled": "Filled",
         "pending": "Processing",
-        "failed": "Failed"
+        "failed": "Failed",
+        "fee": "Fee",
+        "transaction": "Transaction",
+        "openDetails": "Details for {token}"
       },
       "holdings": {
         "title": "Holdings",
