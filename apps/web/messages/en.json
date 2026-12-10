@@ -1163,8 +1163,11 @@
         "average": "Average price",
         "current": "Current price",
         "value": "Value",
+        "cost": "Total cost",
         "pnl": "Gain/loss",
-        "sellAction": "Sell"
+        "issuer": "Issuer",
+        "sellAction": "Sell",
+        "openDetails": "Details for {token}"
       },
       "deposit": {
         "title": "Quick deposit",

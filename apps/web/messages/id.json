@@ -1163,8 +1163,11 @@
         "average": "Harga rata-rata",
         "current": "Harga sekarang",
         "value": "Nilai",
+        "cost": "Total biaya",
         "pnl": "Untung/rugi",
-        "sellAction": "Jual"
+        "issuer": "Penerbit",
+        "sellAction": "Jual",
+        "openDetails": "Detail {token}"
       },
       "deposit": {
         "title": "Deposit Cepat",

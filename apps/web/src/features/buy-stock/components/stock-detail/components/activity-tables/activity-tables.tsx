@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import {
   Table,
@@ -15,6 +13,7 @@ import {
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatDateTime, formatDecimalPoint, formatRupiah } from "@/lib/formatters";
 import type { TradingProfile } from "@/types/trading-profile.types";
+import { HoldingCards } from "./components/holding-cards";
 
 function historyStatus(
   status: TradingProfile["history"][number]["status"],
@@ -155,108 +154,17 @@ export function HistoryPanel({
 
 export function HoldingsPanel({ profile }: { profile: TradingProfile }) {
   const t = useTranslations("buyStock");
-  const locale = useActiveLocale();
 
-  return (
-    <>
-      {profile.holdings.length === 0 ? (
-        <Empty>
-          <EmptyHeader>
-            <EmptyTitle>{t("trade.holdings.emptyTitle")}</EmptyTitle>
-            <EmptyDescription>{t("trade.holdings.emptyBody")}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      ) : (
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="bg-secondary text-[11.5px] font-semibold tracking-[0.69px] text-muted-foreground uppercase">
-                  {t("trade.holdings.token")}
-                </TableHead>
-                <TableHead className="bg-secondary text-right text-[11.5px] font-semibold tracking-[0.69px] text-muted-foreground uppercase">
-                  {t("trade.holdings.shares")}
-                </TableHead>
-                <TableHead className="bg-secondary text-right text-[11.5px] font-semibold tracking-[0.69px] text-muted-foreground uppercase">
-                  {t("trade.holdings.available")}
-                </TableHead>
-                <TableHead className="bg-secondary text-right text-[11.5px] font-semibold tracking-[0.69px] text-muted-foreground uppercase">
-                  {t("trade.holdings.inEarn")}
-                </TableHead>
-                <TableHead className="bg-secondary text-right text-[11.5px] font-semibold tracking-[0.69px] text-muted-foreground uppercase">
-                  {t("trade.holdings.average")}
-                </TableHead>
-                <TableHead className="bg-secondary text-right text-[11.5px] font-semibold tracking-[0.69px] text-muted-foreground uppercase">
-                  {t("trade.holdings.current")}
-                </TableHead>
-                <TableHead className="bg-secondary text-right text-[11.5px] font-semibold tracking-[0.69px] text-muted-foreground uppercase">
-                  {t("trade.holdings.value")}
-                </TableHead>
-                <TableHead className="bg-secondary text-right text-[11.5px] font-semibold tracking-[0.69px] text-muted-foreground uppercase">
-                  {t("trade.holdings.pnl")}
-                </TableHead>
-                <TableHead className="bg-secondary text-[11.5px] font-semibold tracking-[0.69px] text-muted-foreground uppercase">
-                  {t("trade.holdings.sellAction")}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {profile.holdings.map((row) => {
-                const shares = Number(row.shares);
-                const cost = Number.isFinite(shares)
-                  ? Math.round(shares * row.averagePriceIdr)
-                  : null;
-                const pnl = cost === null ? null : row.valueIdr - cost;
-                return (
-                  <TableRow key={row.id}>
-                    <TableCell className="text-[13.5px] font-semibold">{row.token}</TableCell>
-                    <TableCell className="text-right font-mono text-[13.5px] leading-5 tabular-nums">
-                      {formatDecimalPoint(row.shares, locale)}
-                    </TableCell>
-                    <TableCell className="text-right font-mono text-[13.5px] leading-5 tabular-nums">
-                      {formatDecimalPoint(row.shares, locale)}
-                    </TableCell>
-                    <TableCell className="text-right font-mono text-[13.5px] leading-5 text-muted-foreground tabular-nums">
-                      —
-                    </TableCell>
-                    <TableCell className="text-right font-mono text-[13.5px] leading-5 tabular-nums">
-                      {formatRupiah(row.averagePriceIdr, locale)}
-                    </TableCell>
-                    <TableCell className="text-right font-mono text-[13.5px] leading-5 tabular-nums">
-                      {profile.referencePriceIdr === null
-                        ? "—"
-                        : formatRupiah(profile.referencePriceIdr, locale)}
-                    </TableCell>
-                    <TableCell className="text-right font-mono text-[13.5px] leading-5 tabular-nums">
-                      {formatRupiah(row.valueIdr, locale)}
-                    </TableCell>
-                    <TableCell
-                      className={`text-right font-mono text-[13.5px] leading-5 tabular-nums ${
-                        pnl !== null && pnl < 0 ? "text-destructive" : "text-primary"
-                      }`}
-                    >
-                      {pnl === null
-                        ? "—"
-                        : `${pnl > 0 ? "+" : pnl < 0 ? "-" : ""}${formatRupiah(Math.abs(pnl), locale)}`}
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        className="h-[34px] rounded-[10px]"
-                        nativeButton={false}
-                        render={<Link href={`/stocks/${row.ticker.toLowerCase()}?side=sell`} />}
-                      >
-                        {t("trade.sell")}
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-    </>
-  );
+  if (profile.holdings.length === 0) {
+    return (
+      <Empty>
+        <EmptyHeader>
+          <EmptyTitle>{t("trade.holdings.emptyTitle")}</EmptyTitle>
+          <EmptyDescription>{t("trade.holdings.emptyBody")}</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    );
+  }
+
+  return <HoldingCards profile={profile} />;
 }
