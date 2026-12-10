@@ -25,6 +25,7 @@ import { offerText } from "../../model/offer-text";
 import type { QuotedToken } from "../../model/quote-display";
 import { formatIdr, formatMinimum, formatQuantity } from "../../model/quote-format";
 import { RequestError } from "../request-error";
+import { CardStack } from "@/components/common/card-stack";
 
 const DevnetBuy = dynamic(() => import("../devnet-buy/devnet-buy").then((m) => m.DevnetBuy));
 
@@ -93,61 +94,47 @@ export function OrderReview({
   ].join(" ");
 
   return (
-    <div className="mx-auto grid w-full max-w-md gap-3" aria-busy={isRequesting}>
+    <CardStack className="mx-auto w-full max-w-md" aria-busy={isRequesting}>
+      <Button
+        variant="ghost"
+        type="button"
+        className="w-fit px-2"
+        disabled={isRequesting}
+        onClick={onBack}
+      >
+        <ArrowLeft />
+        {t("backToTokens")}
+      </Button>
+      
       <Card>
-        <CardHeader className="gap-3">
-          <Button
-            variant="ghost"
-            type="button"
-            className="w-fit px-2"
-            disabled={isRequesting}
-            onClick={onBack}
-          >
-            <ArrowLeft />
-            {t("backToTokens")}
-          </Button>
-          <CardTitle>
-            <h1
-              tabIndex={-1}
-              ref={headingRef}
-              className="text-xl font-semibold tracking-tight outline-none sm:text-2xl"
-            >
-              {t("reviewTitle", { name })}
-            </h1>
-          </CardTitle>
+        <CardHeader>
+          <CardTitle className="text-lg font-semibold">{t("reviewTitle", { name })}</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 px-4 sm:px-6">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-xl bg-secondary px-3 py-4">
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">{isBuy ? t("youPay") : t("youSell")}</p>
-              <p className="font-mono text-lg leading-tight font-semibold break-words tabular-nums sm:text-xl">
-                {paid}
-              </p>
-            </div>
-            <ArrowRight className="size-4 text-muted-foreground" aria-hidden />
-            <div className="min-w-0 text-end">
-              <p className="text-xs text-muted-foreground">{t("youReceive")}</p>
-              <p className="font-mono text-lg leading-tight font-semibold break-words tabular-nums sm:text-xl">
-                {received}
-              </p>
-            </div>
+
+        <CardContent className="grid gap-5">
+          <div className="flex flex-col gap-3 items-center rounded-xl bg-secondary px-4 pt-4 pb-3">
+            <p className="font-mono text-2xl leading-tight font-semibold break-words tabular-nums sm:text-3xl">
+              {paid}
+            </p>
+
+            {expired ? (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="w-fit"
+                disabled={isRequesting}
+                onClick={onConfirm}
+              >
+                {t("refreshEstimate")}
+              </Button>
+            ) : (
+              <Badge variant="outline" className="w-fit font-mono tabular-nums">
+                {t("validFor", { time: countdown.replace(/^0(?=\d:)/, "") })}
+              </Badge>
+            )}
           </div>
-          {expired ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="w-fit"
-              disabled={isRequesting}
-              onClick={onConfirm}
-            >
-              {t("refreshEstimate")}
-            </Button>
-          ) : (
-            <Badge variant="outline" className="w-fit font-mono tabular-nums">
-              {t("validFor", { time: countdown.replace(/^0(?=\d:)/, "") })}
-            </Badge>
-          )}
+
           <dl>
             <ReviewRow
               label={
@@ -178,8 +165,13 @@ export function OrderReview({
             />
             <ReviewRow label={t("instrument")} value={issuerField(quote.token, "instrument", t)} />
           </dl>
-          <Collapsible>
-            <div className="flex items-center justify-between gap-3">
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="grid gap-5">
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-5">
               <span className="inline-flex items-center gap-1 text-muted-foreground">
                 {t("reviewFeeTotal")}
                 <ClickTip label={t("reviewFeeTotal")} text={feeHint} />
@@ -188,39 +180,36 @@ export function OrderReview({
                 {includedTotal(fees, locale) ?? t("feesNotItemized")}
               </span>
             </div>
-            <CollapsibleTrigger className="text-sm text-muted-foreground">
-              {t("reviewFeeDetails")}
-            </CollapsibleTrigger>
-            <CollapsibleContent className="grid gap-2 pt-2">
-              {fees.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t("feesNotItemized")}</p>
-              ) : (
-                fees.map((fee, index) => (
-                  <div
-                    key={`${fee.name}-${index}`}
-                    className="flex items-center justify-between gap-3 text-sm"
-                  >
-                    <span className="inline-flex items-center gap-1 text-muted-foreground">
-                      {feeLabel(fee.name, t, errors)}
-                      <ClickTip
-                        label={feeLabel(fee.name, t, errors)}
-                        text={feeStatus(fee.included, t)}
-                      />
-                    </span>
-                    <span className="font-mono tabular-nums">
-                      {formatQuantity(fee.amount, locale)}
-                    </span>
-                  </div>
-                ))
-              )}
-            </CollapsibleContent>
-          </Collapsible>
+
+            {fees.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t("feesNotItemized")}</p>
+            ) : (
+              fees.map((fee, index) => (
+                <div
+                  key={`${fee.name}-${index}`}
+                  className="flex items-center justify-between gap-3 text-sm"
+                >
+                  <span className="inline-flex items-center gap-1 text-muted-foreground">
+                    {feeLabel(fee.name, t, errors)}
+                    <ClickTip
+                      label={feeLabel(fee.name, t, errors)}
+                      text={feeStatus(fee.included, t)}
+                    />
+                  </span>
+                  <span className="font-mono tabular-nums">
+                    {formatQuantity(fee.amount, locale)}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+
           <div className="rounded-lg bg-secondary px-3 py-2.5 text-sm">
             <p className="font-medium">{t("riskTitle")}</p>
             <p className="mt-1 text-muted-foreground">{reviewRisk(quote.token, t)}</p>
             <ExternalLink
               href={issuerProfiles[quote.token].documentUrl}
-              className="mt-2 h-auto px-0"
+              className="mt-2"
             >
               {t("issuerDocument")}
             </ExternalLink>
@@ -259,6 +248,7 @@ export function OrderReview({
       <div className="sticky bottom-0 z-10 -mx-4 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pt-0 sm:pb-0">
         <Button
           type="button"
+          size={"xl"}
           className="w-full"
           variant={isBuy ? "default" : "destructive"}
           disabled={isRequesting}
@@ -267,7 +257,7 @@ export function OrderReview({
           {isRequesting ? t("refreshing") : isCurrent ? t("finishPreview") : t("refreshEstimate")}
         </Button>
       </div>
-    </div>
+    </CardStack>
   );
 }
 

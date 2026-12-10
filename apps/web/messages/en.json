@@ -842,7 +842,7 @@
     "routeFees": "Route fees",
     "networkFees": "Network fees",
     "riskTitle": "Risk and terms",
-    "issuerDocument": "Issuer document ↗",
+    "issuerDocument": "Issuer document",
     "sourceDetails": "Estimate source details",
     "routeDetail": "Route {route} · Solana Mainnet. Input {input} assumes 1 IDRX per Rp1 of the amount.",
     "routeVia": "LI.FI via {router}",
@@ -863,8 +863,8 @@
     "feeExcluded": "Outside the estimate",
     "feeNames": {
       "lifi": "LI.FI fee",
-      "rent": "Solana token-account deposit",
-      "send": "Network send fee"
+      "rent": "Solana deposit",
+      "send": "Network fee"
     },
     "termsTitle": "Terms for each issuer",
     "infoKind": "Information type",

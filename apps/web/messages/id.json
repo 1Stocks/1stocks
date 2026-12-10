@@ -842,7 +842,7 @@
     "routeFees": "Biaya rute",
     "networkFees": "Biaya jaringan",
     "riskTitle": "Risiko dan ketentuan",
-    "issuerDocument": "Dokumen penerbit ↗",
+    "issuerDocument": "Dokumen penerbit",
     "sourceDetails": "Rincian sumber estimasi",
     "routeDetail": "Rute {route} · Solana Mainnet. Input {input} memakai asumsi 1 IDRX per Rp1 nominal.",
     "routeVia": "LI.FI via {router}",
@@ -863,8 +863,8 @@
     "feeExcluded": "Di luar estimasi",
     "feeNames": {
       "lifi": "Biaya LI.FI",
-      "rent": "Setoran akun token Solana",
-      "send": "Biaya kirim jaringan"
+      "rent": "Setoran Solana",
+      "send": "Biaya jaringan"
     },
     "termsTitle": "Syarat tiap penerbit",
     "infoKind": "Jenis informasi",
