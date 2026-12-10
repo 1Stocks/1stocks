@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/input-group";
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { sellToggleItemClass } from "../../sell-action";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatDecimalPoint, formatRupiah } from "@/lib/formatters";
 import type { TradingProfile } from "@/types/trading-profile.types";
@@ -179,10 +180,7 @@ export function TradePanel({
         >
           {t("trade.buy")}
         </ToggleGroupItem>
-        <ToggleGroupItem
-          value="sell"
-          className="h-9 w-full rounded-lg text-[13.5px] leading-5 font-medium text-muted-foreground aria-pressed:bg-destructive aria-pressed:font-semibold aria-pressed:text-sidebar"
-        >
+        <ToggleGroupItem value="sell" className={sellToggleItemClass}>
           {t("trade.sell")}
         </ToggleGroupItem>
       </ToggleGroup>
