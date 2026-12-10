@@ -97,7 +97,12 @@ export function CompareStep({
         </CardContent>
         <CardFooter className="flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
           <p className="text-sm text-muted-foreground">{t("compareFootnote")}</p>
-          <Button type="button" disabled={!canReview} onClick={onReview}>
+          <Button
+            type="button"
+            variant={step.set.side === "sell" ? "destructive" : "default"}
+            disabled={!canReview}
+            onClick={onReview}
+          >
             {t("reviewEstimate")}
           </Button>
         </CardFooter>

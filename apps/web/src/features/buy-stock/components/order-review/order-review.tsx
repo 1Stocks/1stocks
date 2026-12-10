@@ -149,7 +149,13 @@ export function OrderReview({
           )
         ) : null}
         <RequestError problem={requestError} />
-        <Button type="button" className="w-full" disabled={isRequesting} onClick={onConfirm}>
+        <Button
+          type="button"
+          className="w-full"
+          variant={isBuy ? "default" : "destructive"}
+          disabled={isRequesting}
+          onClick={onConfirm}
+        >
           {isRequesting ? t("refreshing") : isCurrent ? t("finishPreview") : t("refreshEstimate")}
         </Button>
       </CardContent>

@@ -175,7 +175,7 @@ export function TradePanel({
       >
         <ToggleGroupItem
           value="buy"
-          className="h-9 w-full rounded-lg text-[13.5px] leading-5 font-medium text-muted-foreground aria-pressed:bg-success aria-pressed:font-semibold aria-pressed:text-sidebar"
+          className="h-9 w-full rounded-lg text-[13.5px] leading-5 font-medium text-muted-foreground aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:text-primary-foreground"
         >
           {t("trade.buy")}
         </ToggleGroupItem>
