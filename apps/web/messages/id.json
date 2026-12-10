@@ -1073,14 +1073,20 @@
       "tokenAbout": {
         "underlying": "Aset dasar",
         "underlyingValue": "{name} ({exchange}: {ticker})",
+        "underlyingShort": "{ticker}",
         "collateral": "Jaminan cadangan",
         "collateralValue": "1:1 saham asli di kustodian",
+        "collateralShort": "1:1 di kustodian",
         "dividend": "Dividen",
         "dividendValue": "Mengikuti dokumen penerbit",
+        "dividendShort": "Sesuai penerbit",
         "session": "Jam perdagangan",
         "sessionValue": "24/7 (termasuk saat bursa AS tutup)",
+        "sessionShort": "24/7",
         "availability": "Ketersediaan",
-        "availabilityValue": "Hanya untuk non-US person"
+        "availabilityValue": "Hanya untuk non-US person",
+        "availabilityShort": "Non-AS saja",
+        "more": "Detail lengkap untuk {label}"
       },
       "issuerDocument": "Dokumen penerbit",
       "dataEmptyTitle": "Data belum tersedia",

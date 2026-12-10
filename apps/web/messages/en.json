@@ -1073,14 +1073,20 @@
       "tokenAbout": {
         "underlying": "Underlying asset",
         "underlyingValue": "{name} ({exchange}: {ticker})",
+        "underlyingShort": "{ticker}",
         "collateral": "Reserve",
         "collateralValue": "1:1 underlying shares in custody",
+        "collateralShort": "1:1 in custody",
         "dividend": "Dividend",
         "dividendValue": "Follows the issuer documents",
+        "dividendShort": "Per issuer",
         "session": "Trading hours",
         "sessionValue": "24/7 (including when the US market is closed)",
+        "sessionShort": "24/7",
         "availability": "Availability",
-        "availabilityValue": "Non-US persons only"
+        "availabilityValue": "Non-US persons only",
+        "availabilityShort": "Non-US only",
+        "more": "Full detail for {label}"
       },
       "issuerDocument": "Issuer document",
       "dataEmptyTitle": "Data is not available yet",

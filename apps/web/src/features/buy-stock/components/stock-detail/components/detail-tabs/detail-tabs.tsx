@@ -1,8 +1,11 @@
 "use client";
 
+import { Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ExternalLink } from "@/components/common/external-link";
+import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HistoryPanel, HoldingsPanel } from "../activity-tables";
 import { useActiveLocale } from "@/i18n/use-locale";
@@ -114,38 +117,89 @@ function Summary({ profile }: { profile: TradingProfile }) {
   );
 }
 
+function AboutDetail({
+  label,
+  shortValue,
+  fullValue,
+}: {
+  label: string;
+  shortValue: string;
+  fullValue: string;
+}) {
+  const t = useTranslations("buyStock");
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-auto gap-1 px-0 py-0 font-medium text-foreground hover:bg-transparent"
+            aria-label={t("trade.tokenAbout.more", { label })}
+          />
+        }
+      >
+        <span>{shortValue}</span>
+        <Info className="size-3.5 text-muted-foreground" aria-hidden />
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-64 text-left text-sm leading-5">
+        {fullValue}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function About({ profile }: { profile: TradingProfile }) {
   const t = useTranslations("buyStock");
   const exchange = profile.exchange ?? "—";
   const rows = [
     {
       label: t("trade.tokenAbout.underlying"),
-      value: t("trade.tokenAbout.underlyingValue", {
+      shortValue: t("trade.tokenAbout.underlyingShort", { ticker: profile.ticker }),
+      fullValue: t("trade.tokenAbout.underlyingValue", {
         name: profile.displayName,
         exchange,
         ticker: profile.ticker,
       }),
     },
-    { label: t("trade.tokenAbout.collateral"), value: t("trade.tokenAbout.collateralValue") },
-    { label: t("trade.tokenAbout.dividend"), value: t("trade.tokenAbout.dividendValue") },
-    { label: t("trade.tokenAbout.session"), value: t("trade.tokenAbout.sessionValue") },
-    { label: t("trade.tokenAbout.availability"), value: t("trade.tokenAbout.availabilityValue") },
+    {
+      label: t("trade.tokenAbout.collateral"),
+      shortValue: t("trade.tokenAbout.collateralShort"),
+      fullValue: t("trade.tokenAbout.collateralValue"),
+    },
+    {
+      label: t("trade.tokenAbout.dividend"),
+      shortValue: t("trade.tokenAbout.dividendShort"),
+      fullValue: t("trade.tokenAbout.dividendValue"),
+    },
+    {
+      label: t("trade.tokenAbout.session"),
+      shortValue: t("trade.tokenAbout.sessionShort"),
+      fullValue: t("trade.tokenAbout.sessionValue"),
+    },
+    {
+      label: t("trade.tokenAbout.availability"),
+      shortValue: t("trade.tokenAbout.availabilityShort"),
+      fullValue: t("trade.tokenAbout.availabilityValue"),
+    },
   ];
   return (
     <div className="grid gap-4 sm:gap-3">
       <p className="text-[15px] leading-[22.5px]">
         {t("trade.aboutBody", { name: profile.displayName })}
       </p>
-      <dl className="grid text-[13px] leading-4 max-sm:divide-y max-sm:divide-border sm:gap-3">
+      <dl className="grid gap-3 text-[13px] leading-4">
         {rows.map((row) => (
-          <div
-            key={row.label}
-            className="flex flex-col items-start gap-1 py-3 text-left first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 sm:py-0"
-          >
-            <dt className="text-xs text-muted-foreground sm:text-[13px] sm:leading-4">
-              {row.label}
-            </dt>
-            <dd className="font-normal sm:text-right sm:font-medium">{row.value}</dd>
+          <div key={row.label} className="flex items-baseline justify-between gap-3">
+            <dt className="text-muted-foreground">{row.label}</dt>
+            <dd className="text-right font-medium">
+              <AboutDetail
+                label={row.label}
+                shortValue={row.shortValue}
+                fullValue={row.fullValue}
+              />
+            </dd>
           </div>
         ))}
       </dl>
