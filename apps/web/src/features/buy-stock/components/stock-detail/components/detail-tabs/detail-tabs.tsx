@@ -33,7 +33,10 @@ export function DetailTabs({
       defaultValue="summary"
       className="min-w-0 rounded-xl border border-border-card bg-card p-5"
     >
-      <TabsList aria-label={t("trade.detailTabs")} className="max-w-full overflow-x-auto overflow-y-hidden">
+      <TabsList
+        aria-label={t("trade.detailTabs")}
+        className="max-w-full overflow-x-auto overflow-y-hidden"
+      >
         <TabsTrigger value="summary">{t("trade.tabs.summary")}</TabsTrigger>
         <TabsTrigger value="about">{t("trade.tabs.about")}</TabsTrigger>
         <TabsTrigger value="data">{t("trade.tabs.data")}</TabsTrigger>
