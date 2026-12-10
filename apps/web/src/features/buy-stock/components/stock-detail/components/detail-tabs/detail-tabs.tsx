@@ -132,25 +132,32 @@ function About({ profile }: { profile: TradingProfile }) {
     { label: t("trade.tokenAbout.availability"), value: t("trade.tokenAbout.availabilityValue") },
   ];
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-4 sm:gap-3">
       <p className="text-[15px] leading-[22.5px]">
         {t("trade.aboutBody", { name: profile.displayName })}
       </p>
-      <dl className="grid gap-3 text-[13px] leading-4">
+      <dl className="grid text-[13px] leading-4 max-sm:divide-y max-sm:divide-border sm:gap-3">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-baseline justify-between gap-4">
-            <dt className="text-muted-foreground">{row.label}</dt>
-            <dd className="text-right font-medium">{row.value}</dd>
+          <div
+            key={row.label}
+            className="flex flex-col items-start gap-1 py-3 text-left first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 sm:py-0"
+          >
+            <dt className="text-xs text-muted-foreground sm:text-[13px] sm:leading-4">
+              {row.label}
+            </dt>
+            <dd className="font-normal sm:text-right sm:font-medium">{row.value}</dd>
           </div>
         ))}
       </dl>
-      <ul className="grid gap-2 text-sm">
+      <ul className="grid text-sm sm:gap-2">
         {profile.issuers.map((issuer) => (
-          <li key={issuer.token} className="flex flex-wrap items-center gap-2">
+          <li key={issuer.token} className="flex items-center gap-2 py-2 sm:py-0">
             <span className="font-medium">{issuer.token}</span>
             <span className="text-muted-foreground">{issuer.name}</span>
             {issuer.documentUrl ? (
-              <ExternalLink href={issuer.documentUrl}>{t("trade.issuerDocument")}</ExternalLink>
+              <ExternalLink href={issuer.documentUrl} className="ml-auto shrink-0 sm:ml-0">
+                {t("trade.issuerDocument")}
+              </ExternalLink>
             ) : null}
           </li>
         ))}
