@@ -239,8 +239,8 @@ function DataGrid({ values }: { values: Fundamentals }) {
             row.label === t("trade.fields.industry") ||
             row.label === t("trade.fields.exchange") ||
             row.label === t("trade.fields.earnings")
-              ? "bg-background px-0 py-1"
-              : "bg-secondary px-0 py-1"
+              ? "bg-background px-3 py-2 sm:px-0 sm:py-1"
+              : "bg-secondary px-3 py-2 sm:px-0 sm:py-1"
           }
         >
           <dt className="text-[11px] leading-[16.5px] font-semibold tracking-[0.88px] text-muted-foreground uppercase">
