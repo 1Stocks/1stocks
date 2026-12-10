@@ -1,12 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ExternalLink } from "@/components/common/external-link";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { HistoryPanel, HoldingsPanel } from "../activity-tables";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatRupiah, formatUsd } from "@/lib/formatters";
@@ -127,26 +128,49 @@ function AboutDetail({
   fullValue: string;
 }) {
   const t = useTranslations("buyStock");
+  const [open, setOpen] = useState(false);
+
+  function onOpenChange(next: boolean, details: { reason: string }) {
+    switch (details.reason) {
+      case "trigger-press":
+        return;
+      case "trigger-hover":
+      case "trigger-focus":
+      case "outside-press":
+      case "escape-key":
+      case "focus-out":
+      case "disabled":
+      case "imperative-action":
+      case "none":
+        setOpen(next);
+        return;
+      default:
+        return;
+    }
+  }
+
   return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-auto gap-1 px-0 py-0 font-medium text-foreground hover:bg-transparent"
-            aria-label={t("trade.tokenAbout.more", { label })}
-          />
-        }
-      >
-        <span>{shortValue}</span>
-        <Info className="size-3.5 text-muted-foreground" aria-hidden />
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-64 text-left text-sm leading-5">
-        {fullValue}
-      </PopoverContent>
-    </Popover>
+    <TooltipProvider>
+      <Tooltip open={open} onOpenChange={onOpenChange}>
+        <TooltipTrigger
+          closeOnClick={false}
+          render={
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-auto gap-1 border-transparent px-0 py-0 font-medium text-foreground hover:bg-transparent focus:border-transparent focus:outline-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none data-[pressed]:border-transparent"
+              aria-label={t("trade.tokenAbout.more", { label })}
+              onClick={() => setOpen((current) => !current)}
+            />
+          }
+        >
+          <span>{shortValue}</span>
+          <Info className="size-3.5 text-muted-foreground" aria-hidden />
+        </TooltipTrigger>
+        <TooltipContent className="text-left whitespace-normal">{fullValue}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
 
