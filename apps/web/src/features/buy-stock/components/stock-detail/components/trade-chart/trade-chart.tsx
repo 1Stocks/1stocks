@@ -86,7 +86,7 @@ export function TradeChart({
               if (next === "area" || next === "candle") onStyle(next);
             }}
             spacing={0}
-            className="h-[42px] shrink-0 rounded-[10px] bg-background p-1"
+            className="shrink-0 bg-background"
             aria-label={t("trade.styleLabel")}
           >
             <StyleToggle value="area" label={t("trade.area")}>
@@ -143,7 +143,7 @@ function StyleToggle({
           <ToggleGroupItem
             value={value}
             aria-label={label}
-            className="h-[34px] rounded-[7px] px-2.5 aria-pressed:bg-secondary aria-pressed:text-foreground"
+            className="h-[34px] w-[50px] p-1 aria-pressed:bg-secondary aria-pressed:text-foreground"
           />
         }
       >

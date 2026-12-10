@@ -31,9 +31,9 @@ export function DetailTabs({
   return (
     <Tabs
       defaultValue="summary"
-      className="min-w-0 rounded-xl border border-border-card bg-card p-[19px]"
+      className="min-w-0 rounded-xl border border-border-card bg-card p-5"
     >
-      <TabsList variant="segmented" aria-label={t("trade.detailTabs")} className="no-scrollbar">
+      <TabsList aria-label={t("trade.detailTabs")} className="max-w-full overflow-x-auto overflow-y-hidden">
         <TabsTrigger value="summary">{t("trade.tabs.summary")}</TabsTrigger>
         <TabsTrigger value="about">{t("trade.tabs.about")}</TabsTrigger>
         <TabsTrigger value="data">{t("trade.tabs.data")}</TabsTrigger>
@@ -44,6 +44,7 @@ export function DetailTabs({
           {t("trade.holdings.title")} {profile.holdings.length}
         </TabsTrigger>
       </TabsList>
+
       <TabsContent value="summary">
         <Summary profile={profile} />
       </TabsContent>
@@ -204,7 +205,7 @@ function About({ profile }: { profile: TradingProfile }) {
     },
   ];
   return (
-    <div className="grid gap-4 sm:gap-3">
+    <div className="grid gap-4 sm:gap-6">
       <p className="text-[15px] leading-[22.5px]">
         {t("trade.aboutBody", { name: profile.displayName })}
       </p>
@@ -222,14 +223,15 @@ function About({ profile }: { profile: TradingProfile }) {
           </div>
         ))}
       </dl>
-      <ul className="grid text-sm sm:gap-2">
+
+      <ul className="grid text-sm sm:gap-4">
         {profile.issuers.map((issuer) => (
           <li key={issuer.token} className="flex items-center gap-2 py-2 sm:py-0">
-            <IssuerLogo issuer={issuer.name} />
+            <IssuerLogo size={16} issuer={issuer.name} />
             <span className="font-medium">{issuer.token}</span>
             <span className="text-muted-foreground">{issuer.name}</span>
             {issuer.documentUrl ? (
-              <ExternalLink href={issuer.documentUrl} className="ml-auto shrink-0 sm:ml-0">
+              <ExternalLink href={issuer.documentUrl} className="ml-auto shrink-0">
                 {t("trade.issuerDocument")}
               </ExternalLink>
             ) : null}
