@@ -1049,7 +1049,12 @@
         "week": "1 Week",
         "month": "1 Month",
         "quarter": "3 Months",
-        "year": "1 Year"
+        "year": "1 Year",
+        "dayShort": "1D",
+        "weekShort": "1W",
+        "monthShort": "1M",
+        "quarterShort": "3M",
+        "yearShort": "1Y"
       },
       "liveFeed": "Just bought",
       "live": "Live",

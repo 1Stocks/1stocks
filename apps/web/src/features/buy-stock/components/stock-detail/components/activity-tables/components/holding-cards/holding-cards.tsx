@@ -43,7 +43,7 @@ function HoldingCard({ profile, row }: { profile: TradingProfile; row: HoldingIt
       title={<span className="truncate font-semibold">{row.token}</span>}
       subtitle={<span className="truncate text-xs text-muted-foreground">{secondary}</span>}
       trailing={
-        <span className="grid shrink-0 text-right">
+        <span className="grid text-end">
           <span className="font-mono text-sm tabular-nums">
             {figures.valueIdr === null ? "—" : formatRupiah(figures.valueIdr, locale)}
           </span>
@@ -53,7 +53,7 @@ function HoldingCard({ profile, row }: { profile: TradingProfile; row: HoldingIt
         </span>
       }
       inline={
-        <span className="mt-3 hidden w-full grid-cols-3 gap-3 sm:grid">
+        <span className="hidden md:contents">
           <InlineStat
             label={t("trade.holdings.shares")}
             value={formatDecimalPoint(row.shares, locale)}

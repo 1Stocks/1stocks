@@ -102,13 +102,13 @@ function HistoryCardView({ row }: { row: HistoryCard }) {
       }
       subtitle={<span className="truncate text-xs text-muted-foreground">{when}</span>}
       trailing={
-        <span className="grid shrink-0 justify-items-end gap-1 text-right">
+        <span className="grid justify-items-end gap-1 text-end">
           <span className="font-mono text-sm tabular-nums">{total}</span>
           {row.status === "filled" ? null : <StatusChip status={row.status} />}
         </span>
       }
       inline={
-        <span className="mt-3 hidden w-full grid-cols-2 gap-3 md:grid">
+        <span className="hidden md:contents">
           <InlineStat label={t("trade.history.quantity")} value={quantity} />
           <InlineStat label={t("trade.history.price")} value={price} />
         </span>

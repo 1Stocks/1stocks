@@ -1049,7 +1049,12 @@
         "week": "1 Minggu",
         "month": "1 Bulan",
         "quarter": "3 Bulan",
-        "year": "1 Tahun"
+        "year": "1 Tahun",
+        "dayShort": "1D",
+        "weekShort": "1W",
+        "monthShort": "1M",
+        "quarterShort": "3M",
+        "yearShort": "1Y"
       },
       "liveFeed": "Baru saja dibeli",
       "live": "Live",
