@@ -23,8 +23,9 @@ import { IssuerTermsTable } from "./components/issuer-terms-table";
 import { MultichainQuotes } from "./components/multichain-quotes";
 import { QuoteComparisonTable } from "./components/quote-comparison-table";
 import { RequestError } from "../request-error";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, RefreshCcw } from "lucide-react";
 import { CardStack } from "@/components/common/card-stack";
+import { cn } from "@/lib/utils";
 
 export function CompareStep({
   symbol,
@@ -90,12 +91,17 @@ export function CompareStep({
                 : formatIdr(step.set.amount, locale)}
             </p>
 
-            <Button variant="secondary" type="button" disabled={isRequesting} onClick={onRefresh}>
+            <Button variant="secondary" type="button" className="hidden sm:inline-block" disabled={isRequesting} onClick={onRefresh}>
               {isRequesting ? t("refreshing") : t("refreshEstimate")}
+            </Button>
+
+            <Button variant="secondary" size="icon" type="button" className="flex sm:hidden" disabled={isRequesting} onClick={onRefresh}>
+              <RefreshCcw className={isRequesting ? 'animate-spin' : ''} />
             </Button>
           </div>
           
           {summary ? <DecisionCallout title={summary.title} detail={summary.detail} /> : null}
+
           <RequestError problem={requestError} />
 
           <QuoteComparisonTable
@@ -126,7 +132,7 @@ export function CompareStep({
       ) : null}
 
       <IssuerTermsTable set={step.set} />
-      
+
       {step.set.side === "buy" ? (
         <IssuerAnalysis key={analysisKey} amount={step.set.amount} symbol={symbol} />
       ) : null}
