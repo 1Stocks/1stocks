@@ -50,7 +50,7 @@ export function TradeChart({
       className="grid h-[465px] w-full max-w-full min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-xl border border-border-card bg-card px-0 pt-3 pb-4"
       aria-label={chartLabel}
     >
-      <div className="flex w-full min-w-0 items-center justify-between gap-2 px-4 sm:px-[19px]">
+      <div className="flex w-full min-w-0 items-center justify-between gap-2 px-4 pb-3 sm:px-[19px]">
         <ToggleGroup
           value={[range]}
           onValueChange={(group) => {

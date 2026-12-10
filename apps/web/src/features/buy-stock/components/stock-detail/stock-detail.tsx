@@ -42,9 +42,9 @@ export function StockDetail({
           <p className="text-[13px] leading-[20.25px]">{t("trade.complianceBody")}</p>
         </div>
       ) : null}
-      <PriceHeader profile={profile} />
       <div className="grid min-w-0 items-start gap-[18px] lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="grid min-w-0 gap-3">
+          <PriceHeader profile={profile} />
           <TradeChart
             tradingViewSymbol={profile.tradingViewSymbol}
             chartStyle={chartStyle}

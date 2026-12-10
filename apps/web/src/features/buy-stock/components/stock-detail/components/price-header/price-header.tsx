@@ -26,23 +26,26 @@ export function PriceHeader({ profile }: { profile: TradingProfile }) {
           : profile.ticker;
 
   return (
-    <header className="flex min-w-0 items-end justify-between gap-6 max-sm:flex-col max-sm:items-start max-sm:gap-2">
+    <header className="flex min-w-0 items-center justify-between gap-2 sm:items-end sm:gap-6">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
             <Button
               variant="ghost"
-              className="h-auto gap-3 px-0 py-0 hover:bg-transparent"
+              className="h-auto min-w-0 shrink gap-2 px-0 py-0 hover:bg-transparent sm:gap-3"
               aria-label={t("trade.switcher")}
             />
           }
         >
-          <StockLogo symbol={profile.ticker} className="size-10 bg-avatar text-foreground" />
-          <span className="grid text-left">
-            <h1 className="font-display text-[28px] leading-[42px] font-semibold tracking-[-0.28px] text-foreground">
+          <StockLogo
+            symbol={profile.ticker}
+            className="size-8 shrink-0 bg-avatar text-foreground sm:size-10"
+          />
+          <span className="grid min-w-0 text-left">
+            <h1 className="truncate font-display text-base leading-5 font-semibold text-foreground sm:text-[28px] sm:leading-[42px] sm:tracking-[-0.28px]">
               {profile.displayName}
             </h1>
-            <span className="text-[13.5px] leading-[20.25px] text-muted-foreground">
+            <span className="truncate text-xs leading-4 text-muted-foreground sm:text-[13.5px] sm:leading-[20.25px]">
               {issuerLine}
             </span>
           </span>
@@ -91,13 +94,13 @@ export function PriceHeader({ profile }: { profile: TradingProfile }) {
           </ul>
         </PopoverContent>
       </Popover>
-      <div className="grid justify-items-end">
-        <p className="font-display text-[34px] leading-[51px] font-semibold tracking-[-0.68px] text-foreground">
+      <div className="grid shrink-0 justify-items-end text-end">
+        <p className="font-mono text-lg leading-6 font-semibold whitespace-nowrap text-foreground tabular-nums sm:font-display sm:text-[34px] sm:leading-[51px] sm:tracking-[-0.68px]">
           {profile.referencePriceIdr === null
             ? t("trade.priceUnavailable")
             : formatRupiah(profile.referencePriceIdr, locale)}
         </p>
-        <p className="flex items-center gap-2 font-mono text-[13.5px] leading-[20.25px] tabular-nums">
+        <p className="flex items-center justify-end gap-1 font-mono text-[11px] leading-4 whitespace-nowrap tabular-nums sm:gap-2 sm:text-[13.5px] sm:leading-[20.25px]">
           <span className="text-muted-foreground">
             {profile.referencePriceUsd === null
               ? null
