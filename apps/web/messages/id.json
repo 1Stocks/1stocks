@@ -876,7 +876,7 @@
     "offerUnavailable": "Penawaran belum tersedia.",
     "offerFees": "Biaya penawaran {token}",
     "documents": "Dokumen",
-    "documentLink": "Dokumen {token} ↗",
+    "documentLink": "Dokumen {token}",
     "decisions": {
       "recommendedTitle": "Rekomendasi untuk nominal ini",
       "recommendedDetail": "Dipilih dari penawaran dengan kelayakan, eksposur, dan biaya dalam anggaran yang terverifikasi.",

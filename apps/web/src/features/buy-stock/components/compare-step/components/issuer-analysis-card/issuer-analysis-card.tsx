@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
@@ -116,13 +117,14 @@ export function IssuerAnalysis({ amount, symbol }: { amount: string; symbol: str
   return (
     <Card aria-label={t("analysis.label")}>
       <CardHeader>
-        <CardTitle>{t("analysis.title")}</CardTitle>
+        <CardTitle className="text-lg font-semibold">{t("analysis.title")}</CardTitle>
         <CardDescription>{t("analysis.intro")}</CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-3">
+
+      <CardContent className="grid gap-4">
         {typeof state === "object" ? (
           <>
-            <ul className="m-0 grid gap-3 pl-5 text-sm">
+            <ul className="m-0 grid gap-3 text-sm">
               {state.points.map((point, index) => (
                 <li key={`${point.text}-${index}`}>
                   {point.text}
@@ -178,19 +180,22 @@ export function IssuerAnalysis({ amount, symbol }: { amount: string; symbol: str
             <AlertDescription>{t("analysis.rateLimited")}</AlertDescription>
           </Alert>
         ) : null}
-      </CardContent>
-      <CardFooter>
-        {session.status !== "signed-in" ? (
-          <Alert variant="info" role="status" className="w-full">
-            <AlertDescription>{t("analysis.signIn")}</AlertDescription>
-          </Alert>
-        ) : (
-          <Button type="button" disabled={state === "loading"} onClick={() => void load()}>
+
+        {session.status !== "signed-in" ? null : (
+          <Button type="button" className="w-fit" disabled={state === "loading"} onClick={() => void load()}>
             {state === "loading" ? <Spinner /> : null}
             {actionLabel(state, t)}
           </Button>
         )}
-      </CardFooter>
+      </CardContent>
+
+      {session.status === "signed-in" ? null : (
+        <CardFooter>
+          <Alert variant="info" role="status" className="w-full">
+            <AlertDescription>{t("analysis.signIn")}</AlertDescription>
+          </Alert>
+        </CardFooter>
+      )}
     </Card>
   );
 }

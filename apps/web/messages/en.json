@@ -876,7 +876,7 @@
     "offerUnavailable": "Offer not available yet.",
     "offerFees": "{token} offer fees",
     "documents": "Documents",
-    "documentLink": "{token} document ↗",
+    "documentLink": "{token} document",
     "decisions": {
       "recommendedTitle": "Recommendation for this amount",
       "recommendedDetail": "Chosen from offers with verified eligibility, exposure, and in-budget cost.",

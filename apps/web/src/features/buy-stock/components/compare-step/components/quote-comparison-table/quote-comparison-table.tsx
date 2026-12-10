@@ -164,7 +164,7 @@ function QuoteTable({
                   </TableCell>
                 </>
               ) : (
-                <TableCell colSpan={4} className="whitespace-normal text-destructive">
+                <TableCell colSpan={4} className="text-end whitespace-normal text-destructive">
                   {row.exclusion ? offerText(row.exclusion, t, errors) : t("estimateUnavailable")}
                 </TableCell>
               )}
@@ -268,6 +268,7 @@ export function QuoteComparisonTable({
           onSelect={onSelect}
         />
       </div>
+
       <div className="md:hidden">
         <QuoteList
           rows={rows}
