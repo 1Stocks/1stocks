@@ -16,3 +16,13 @@ test("shows the same prices in dollars when that is the preference", () => {
   assert.equal(displayQuote("usd", "id", 351.8, 5_857_470, rate), "US$351,80");
   assert.equal(displayQuote("usd", "id", 348.62, null, rate), "US$348,62");
 });
+
+test("formats compact market cap in the preferred display currency", () => {
+  const options: Intl.NumberFormatOptions = { notation: "compact", maximumFractionDigits: 2 };
+  assert.equal(displayQuote("usd", "en", 5_240_000_000_000, null, rate, options), "$5.24T");
+  assert.equal(displayQuote("idr", "en", 5_240_000_000_000, null, rate, options), "Rp87,246T");
+  assert.equal(
+    displayQuote("idr", "id", 5_240_000_000_000, null, rate, options),
+    "Rp87.246\u00a0T",
+  );
+});

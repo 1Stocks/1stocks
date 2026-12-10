@@ -4,6 +4,8 @@ import { useTranslations } from "next-intl";
 import { ExternalLink } from "@/components/common/external-link";
 import { IssuerLogo } from "@/components/common/issuer-logo";
 import { useActiveLocale } from "@/i18n/use-locale";
+import { displayQuote } from "@/features/buy-stock/model/display-quote";
+import { useDisplayCurrency } from "@/features/settings/model/display-currency";
 import { formatDateTime, formatDecimalPoint, formatRupiah } from "@/lib/formatters";
 import type { TradeHistoryItem, TradeSide, TradingProfile } from "@/types/trading-profile.types";
 import { ActivityCard, ActivityDetail, InlineStat } from "../activity-card";
@@ -71,16 +73,21 @@ export function HistoryCards({
     <ul className="grid gap-3">
       {cards.map((row) => (
         <li key={row.id}>
-          <HistoryCardView row={row} />
+          <HistoryCardView row={row} rupiahPerUsd={profile.rupiahPerUsd} />
         </li>
       ))}
     </ul>
   );
 }
 
-function HistoryCardView({ row }: { row: HistoryCard }) {
+function HistoryCardView({ row, rupiahPerUsd }: { row: HistoryCard; rupiahPerUsd: number | null }) {
   const t = useTranslations("buyStock");
   const locale = useActiveLocale();
+  const currency = useDisplayCurrency();
+  const money = (idr: number | null) =>
+    idr === null
+      ? "—"
+      : (displayQuote(currency, locale, null, idr, rupiahPerUsd) ?? formatRupiah(idr, locale));
   const when = row.at
     ? formatDateTime(row.at, locale, {
         day: "2-digit",
@@ -89,9 +96,9 @@ function HistoryCardView({ row }: { row: HistoryCard }) {
         minute: "2-digit",
       })
     : "—";
-  const total = row.totalIdr === null ? "—" : formatRupiah(row.totalIdr, locale);
+  const total = money(row.totalIdr);
   const quantity = row.shares === null ? "—" : formatDecimalPoint(row.shares, locale);
-  const price = row.priceIdr === null ? "—" : formatRupiah(row.priceIdr, locale);
+  const price = money(row.priceIdr);
 
   return (
     <ActivityCard
@@ -143,7 +150,7 @@ function HistoryCardView({ row }: { row: HistoryCard }) {
         <ActivityDetail label={t("trade.history.price")} value={price} />
         <ActivityDetail label={t("trade.history.total")} value={total} />
         {row.feeIdr === null ? null : (
-          <ActivityDetail label={t("trade.history.fee")} value={formatRupiah(row.feeIdr, locale)} />
+          <ActivityDetail label={t("trade.history.fee")} value={money(row.feeIdr)} />
         )}
         <ActivityDetail label={t("trade.history.status")} value={statusLabel(row.status, t)} />
         <ActivityDetail label={t("trade.history.time")} value={when} />

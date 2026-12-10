@@ -9,17 +9,18 @@ export function displayQuote(
   usd: number | null,
   idr: number | null,
   rupiahPerUsd: number | null,
+  options?: Intl.NumberFormatOptions,
 ) {
   switch (currency) {
     case "idr":
-      if (idr !== null) return formatRupiah(idr, locale);
+      if (idr !== null) return formatRupiah(idr, locale, options);
       if (usd !== null && rupiahPerUsd !== null)
-        return formatRupiah(Math.round(usd * rupiahPerUsd), locale);
+        return formatRupiah(Math.round(usd * rupiahPerUsd), locale, options);
       return null;
     case "usd":
-      if (usd !== null) return formatUsd(usd, locale);
+      if (usd !== null) return formatUsd(usd, locale, options);
       if (idr !== null && rupiahPerUsd !== null && rupiahPerUsd > 0) {
-        return formatUsd(idr / rupiahPerUsd, locale);
+        return formatUsd(idr / rupiahPerUsd, locale, options);
       }
       return null;
     default: {

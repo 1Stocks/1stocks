@@ -41,7 +41,7 @@ export type HoldingItem = {
 };
 
 export type Fundamentals = {
-  marketCap: string;
+  marketCapUsd: number;
   openUsd: number;
   previousCloseUsd: number;
   dayLowUsd: number;

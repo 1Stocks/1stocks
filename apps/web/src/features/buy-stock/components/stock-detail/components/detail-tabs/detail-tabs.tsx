@@ -56,7 +56,7 @@ export function DetailTabs({
       </TabsContent>
       <TabsContent value="data" className="pt-4">
         {profile.fundamentals ? (
-          <DataGrid values={profile.fundamentals} />
+          <DataGrid values={profile.fundamentals} rupiahPerUsd={profile.rupiahPerUsd} />
         ) : (
           <Empty>
             <EmptyHeader>
@@ -287,20 +287,31 @@ function industryLabel(
   }
 }
 
-function DataGrid({ values }: { values: Fundamentals }) {
+function DataGrid({ values, rupiahPerUsd }: { values: Fundamentals; rupiahPerUsd: number | null }) {
   const t = useTranslations("buyStock");
   const locale = useActiveLocale();
+  const currency = useDisplayCurrency();
+  const money = (usd: number, options?: Intl.NumberFormatOptions) =>
+    displayQuote(currency, locale, usd, null, rupiahPerUsd, options) ?? t("trade.priceUnavailable");
+  const range = (lowUsd: number, highUsd: number) => {
+    const low = displayQuote(currency, locale, lowUsd, null, rupiahPerUsd);
+    const high = displayQuote(currency, locale, highUsd, null, rupiahPerUsd);
+    return low && high ? `${low} – ${high}` : t("trade.priceUnavailable");
+  };
   const rows: { label: string; value: ReactNode }[] = [
-    { label: t("trade.fields.marketCap"), value: values.marketCap },
-    { label: t("trade.fields.open"), value: formatUsd(values.openUsd, locale) },
-    { label: t("trade.fields.previousClose"), value: formatUsd(values.previousCloseUsd, locale) },
+    {
+      label: t("trade.fields.marketCap"),
+      value: money(values.marketCapUsd, { notation: "compact", maximumFractionDigits: 2 }),
+    },
+    { label: t("trade.fields.open"), value: money(values.openUsd) },
+    { label: t("trade.fields.previousClose"), value: money(values.previousCloseUsd) },
     {
       label: t("trade.fields.dayRange"),
-      value: `${formatUsd(values.dayLowUsd, locale)} – ${formatUsd(values.dayHighUsd, locale)}`,
+      value: range(values.dayLowUsd, values.dayHighUsd),
     },
     {
       label: t("trade.fields.week52"),
-      value: `${formatUsd(values.week52LowUsd, locale)} – ${formatUsd(values.week52HighUsd, locale)}`,
+      value: range(values.week52LowUsd, values.week52HighUsd),
     },
     { label: t("trade.fields.volume"), value: values.averageVolume },
     { label: t("trade.fields.pe"), value: values.pe },

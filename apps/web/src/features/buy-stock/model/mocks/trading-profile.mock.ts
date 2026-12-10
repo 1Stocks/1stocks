@@ -32,7 +32,7 @@ export const tradingOverlays: readonly TradingOverlay[] = [
     holdingsShares: "0.0562",
     accountRestricted: false,
     fundamentals: {
-      marketCap: "$5,24 T",
+      marketCapUsd: 5_240_000_000_000,
       openUsd: 349.04,
       previousCloseUsd: 348.62,
       dayLowUsd: 347.1,
