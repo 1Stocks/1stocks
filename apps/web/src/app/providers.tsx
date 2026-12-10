@@ -2,11 +2,15 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { PrivySessionProvider } from "@/features/account/session-provider";
+import { hydrateDisplayCurrency } from "@/features/settings/model/display-currency";
 
 export function Providers({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    hydrateDisplayCurrency();
+  }, []);
   const [queryClient] = useState(
     () =>
       new QueryClient({

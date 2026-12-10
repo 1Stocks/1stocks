@@ -10,6 +10,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { HistoryPanel, HoldingsPanel } from "../activity-tables";
 import { useActiveLocale } from "@/i18n/use-locale";
+import { displayQuote } from "@/features/buy-stock/model/display-quote";
+import { useDisplayCurrency } from "@/features/settings/model/display-currency";
 import { formatRupiah, formatUsd } from "@/lib/formatters";
 import type { Fundamentals, TradingProfile } from "@/types/trading-profile.types";
 
@@ -70,24 +72,17 @@ export function DetailTabs({
 function Summary({ profile }: { profile: TradingProfile }) {
   const t = useTranslations("buyStock");
   const locale = useActiveLocale();
+  const currency = useDisplayCurrency();
+  const money = (usd: number | null, idr: number | null) =>
+    displayQuote(currency, locale, usd, idr, profile.rupiahPerUsd) ?? t("trade.priceUnavailable");
   const rows = [
     {
       label: t("trade.summary.reference"),
-      value:
-        profile.referencePriceUsd === null
-          ? t("trade.priceUnavailable")
-          : `${formatUsd(profile.referencePriceUsd, locale)}${
-              profile.referencePriceIdr === null
-                ? ""
-                : ` · ${formatRupiah(profile.referencePriceIdr, locale)}`
-            }`,
+      value: money(profile.referencePriceUsd, profile.referencePriceIdr),
     },
     {
       label: t("trade.summary.previousClose"),
-      value:
-        profile.previousCloseUsd === null
-          ? t("trade.priceUnavailable")
-          : formatUsd(profile.previousCloseUsd, locale),
+      value: money(profile.previousCloseUsd, null),
     },
     {
       label: t("trade.summary.marketStatus"),

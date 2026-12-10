@@ -1,4 +1,5 @@
 import { supportedStockPath } from "./constants";
+import { setFixtureSession, waitForFixture } from "./fixtures/session";
 import { tradingProfileFixture } from "./fixtures/trading-profile";
 import { expect, test } from "./fixtures/test";
 
@@ -99,5 +100,27 @@ test.describe("stock detail", () => {
   test("shows the not-found screen for an unknown symbol", async ({ page }) => {
     await page.goto("/stocks/zzzz");
     await expect(page.getByText("This page could not be found")).toBeVisible();
+  });
+
+  test("shows summary prices in the selected display currency", async ({ page }) => {
+    await setFixtureSession(page.context(), "signed-in");
+    await page.goto(supportedStockPath);
+    await waitForFixture(page, "signed-in");
+    const summary = page.getByRole("tabpanel", { name: "Ringkasan" });
+    await expect(summary).toContainText("Rp5.857.470");
+    await expect(summary).toContainText("Rp5.804.523");
+    await expect(summary.getByText("US$351,80")).toHaveCount(0);
+    await expect(summary).toContainText("Rp16.650 / USD");
+
+    await page.goto("/settings/appearance");
+    await waitForFixture(page, "signed-in");
+    await page.getByRole("radio", { name: "USD" }).click({ force: true });
+    await page.goto(supportedStockPath);
+    await waitForFixture(page, "signed-in");
+    const dollars = page.getByRole("tabpanel", { name: "Ringkasan" });
+    await expect(dollars).toContainText("US$351,80");
+    await expect(dollars).toContainText("US$348,62");
+    await expect(dollars.getByText("Rp5.857.470")).toHaveCount(0);
+    await expect(dollars).toContainText("Rp16.650 / USD");
   });
 });
