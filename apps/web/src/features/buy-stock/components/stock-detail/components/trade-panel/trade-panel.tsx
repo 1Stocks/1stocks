@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/input-group";
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { sellToggleItemClass } from "../../sell-action";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatDecimalPoint, formatRupiah } from "@/lib/formatters";
 import type { TradingProfile } from "@/types/trading-profile.types";
@@ -171,16 +170,19 @@ export function TradePanel({
           setRawAmount("");
         }}
         spacing={0}
-        className="grid h-11 w-full min-w-0 grid-cols-2 gap-[3px] rounded-[10px] bg-sidebar p-1"
+        className="grid w-full min-w-0 grid-cols-2 gap-[3px] rounded-[10px] bg-sidebar p-1"
         aria-label={t("trade.sideLabel")}
       >
         <ToggleGroupItem
           value="buy"
-          className="h-9 w-full rounded-lg text-[13.5px] leading-5 font-medium text-muted-foreground aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:text-primary-foreground"
+          className="h-12 w-full rounded-lg text-lg leading-5 font-medium text-muted-foreground aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:text-primary-foreground"
         >
           {t("trade.buy")}
         </ToggleGroupItem>
-        <ToggleGroupItem value="sell" className={sellToggleItemClass}>
+        <ToggleGroupItem 
+          value="sell" 
+          className="h-12 w-full rounded-lg text-lg leading-5 font-medium text-muted-foreground aria-pressed:bg-destructive aria-pressed:font-semibold aria-pressed:text-primary-foreground"
+        >
           {t("trade.sell")}
         </ToggleGroupItem>
       </ToggleGroup>

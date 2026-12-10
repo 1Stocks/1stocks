@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatDecimalPoint, formatNumber, formatRupiah } from "@/lib/formatters";
 import type { HoldingItem, TradingProfile } from "@/types/trading-profile.types";
-import { sellActionClass } from "../../../../sell-action";
 import { holdingFigures, type HoldingFigures } from "../../../../../../model/holding-value";
 import { ActivityCard, ActivityDetail, InlineStat } from "../activity-card";
 
@@ -127,7 +126,6 @@ function HoldingCard({ profile, row }: { profile: TradingProfile; row: HoldingIt
       </dl>
       <Button
         variant="destructive"
-        className={`mt-4 w-full ${sellActionClass}`}
         nativeButton={false}
         render={<Link href={`/stocks/${row.ticker.toLowerCase()}?side=sell`} />}
       >
