@@ -1,8 +1,10 @@
 import "server-only";
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
 import { explainIssuers, readIdrxAmount } from "@1stocks/core";
-import { stockQuoteService } from "@/server/stock-quotes";
 import { createPrivySessionVerifier } from "@/server/privy-session";
+import { mockDevnetEnabled } from "@/server/mock-trading/devnet-config";
+import { mockTradingEnabled } from "@/server/mock-trading/session";
+import { readAnalysisBody, readAnalysisQuotes } from "@/server/quote-analysis-proof";
 
 export const runtime = "nodejs";
 const headers = { "Cache-Control": "no-store" };
@@ -17,8 +19,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sym
   const amount = readIdrxAmount(new URL(request.url).searchParams.get("amountIdrx"));
   if (!amount) return Response.json({ status: "INVALID_AMOUNT" }, { status: 400, headers });
   const key = process.env.OPENAI_API_KEY || undefined;
-  const service = stockQuoteService(stock.symbol);
-  if (!key || !service || !verifySession)
+  if (!key || !verifySession || mockDevnetEnabled() || mockTradingEnabled())
     return Response.json({ status: "NOT_CONFIGURED" }, { status: 503, headers });
   if (request.headers.get("sec-fetch-site") !== "same-origin") {
     return Response.json({ status: "FORBIDDEN" }, { status: 403, headers });
@@ -30,6 +31,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ sym
       { status: session === "UNAUTHORIZED" ? 401 : 503, headers },
     );
   }
+  const body = await readAnalysisBody(request).catch(() => null);
+  const snapshot = readAnalysisQuotes(stock.symbol, body, amount, key);
+  if (!snapshot)
+    return Response.json({ status: "INVALID_QUOTE_EVIDENCE" }, { status: 400, headers });
 
   const now = Date.now();
   if (now - budget.started >= 60_000) budget = { started: now, used: 0 };
@@ -37,9 +42,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ sym
   budget.used++;
   // TODO: The active locale is not yet passed into the model prompt.
   const result = await explainIssuers(
-    await service.getStockQuotes(amount),
+    snapshot,
     key,
     process.env.OPENAI_ISSUER_MODEL || "gpt-4.1-mini",
   );
-  return Response.json(result, { headers });
+  const status = result.status === "OK" ? 200 : result.status === "RATE_LIMITED" ? 429 : 503;
+  return Response.json(result, { status, headers });
 }

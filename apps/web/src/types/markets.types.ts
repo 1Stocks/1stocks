@@ -1,4 +1,15 @@
-export type MarketCategory = "all" | "tech" | "communication" | "consumer" | "finance";
+export const MARKET_CATEGORIES = [
+  "all",
+  "tech",
+  "communication",
+  "consumer",
+  "finance",
+  "health",
+  "energy",
+  "industry",
+  "other",
+] as const;
+export type MarketCategory = (typeof MARKET_CATEGORIES)[number];
 
 export type MarketExchange = "all" | "NASDAQ" | "NYSE";
 
@@ -14,6 +25,7 @@ export type MarketStockItem = {
   exchange: "NASDAQ" | "NYSE";
   category: Exclude<MarketCategory, "all">;
   available: boolean;
+  demo: boolean;
   href: string;
   priceIdr: number | null;
   priceUsd: number | null;

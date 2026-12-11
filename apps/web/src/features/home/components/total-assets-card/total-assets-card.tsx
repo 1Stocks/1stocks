@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { MascotStatus } from "@/components/common/mascot-status";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,6 +33,8 @@ export function TotalAssetsCard({
   customTo,
   onSelectPreset,
   onApplyCustom,
+  walletSnapshot = false,
+  guidance,
 }: {
   data: HomeDashboardData;
   range: DateRangePreset;
@@ -39,9 +42,16 @@ export function TotalAssetsCard({
   customTo: string;
   onSelectPreset: (preset: Exclude<DateRangePreset, "custom">) => void;
   onApplyCustom: (from: string, to: string) => void;
+  walletSnapshot?: boolean;
+  guidance?: ReactNode;
 }) {
   const t = useTranslations("home");
   const locale = useActiveLocale();
+  const product = useTranslations("product");
+  const shown = (amount: number) =>
+    walletSnapshot
+      ? `${formatNumber(amount, locale, { maximumFractionDigits: 2 })} IDRX`
+      : formatRupiah(amount, locale);
   const [dateDialogOpen, setDateDialogOpen] = useState(false);
   const cashOnly = data.sharesHeld === 0;
   const totalIdr = cashOnly ? data.rupiahBalanceIdr : data.totalAssetsIdr;
@@ -66,7 +76,10 @@ export function TotalAssetsCard({
 
   return (
     <>
-      <section className="grid gap-2" aria-labelledby="total-aset">
+      <section
+        className="grid min-w-0 content-start gap-4 rounded-xl border border-border bg-card bg-(image:--product-glow) p-5"
+        aria-labelledby="total-aset"
+      >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="grid gap-1">
             <h2
@@ -75,12 +88,106 @@ export function TotalAssetsCard({
             >
               {t("totalAssets")}
             </h2>
-            <p className="text-[40px] leading-none font-semibold tracking-tight text-foreground tabular-nums">
-              {formatRupiah(totalIdr, locale)}
-            </p>
+            <p className="text-big-num text-foreground tabular-nums">{shown(totalIdr)}</p>
           </div>
-          <div className="flex flex-wrap gap-2 pt-6">
+          {!walletSnapshot && !cashOnly && (
+            <DropdownMenu>
+              <DropdownMenuTrigger className="inline-flex h-[29px] items-center gap-2 rounded-lg border border-white/10 bg-secondary px-3 text-[13px] text-foreground data-popup-open:border-primary">
+                <span>{menuLabel}</span>
+                <ChevronDown className="size-3" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-[168px]">
+                {PRESET_OPTIONS.map((preset) => {
+                  const selected = range === preset;
+                  return (
+                    <DropdownMenuItem
+                      key={preset}
+                      onClick={() => onSelectPreset(preset)}
+                      className={cn(selected && "bg-secondary font-semibold text-primary")}
+                    >
+                      {t(`dateRange.presets.${preset}`)}
+                      {selected ? <Check className="text-primary" /> : null}
+                    </DropdownMenuItem>
+                  );
+                })}
+                <DropdownMenuItem
+                  onClick={() => setDateDialogOpen(true)}
+                  className={cn(range === "custom" && "bg-secondary font-semibold text-primary")}
+                >
+                  {t("dateRange.customOption")}
+                  {range === "custom" ? <Check className="text-primary" /> : null}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
+
+        {cashOnly || walletSnapshot ? null : (
+          <div className="flex flex-wrap items-center gap-2">
+            <p
+              className={cn("text-sm tabular-nums", isProfit ? "text-success" : "text-destructive")}
+            >
+              {sign}
+              {pnl} ({sign}
+              {pct}%)
+            </p>
+            <span className="text-sm text-muted-foreground">
+              · {range === "custom" ? rangeLabel : t("rangeTrailing", { range: rangeLabel })}
+            </span>
+            {range === "custom" && (
+              <Button
+                type="button"
+                variant="link"
+                className="h-auto px-0 text-sm"
+                onClick={() => setDateDialogOpen(true)}
+              >
+                {t("dateRange.change")}
+              </Button>
+            )}
+          </div>
+        )}
+
+        {guidance}
+        {walletSnapshot && !guidance && (
+          <p className="text-sm text-muted-foreground">{product("walletSnapshot")}</p>
+        )}
+
+        {!walletSnapshot && !guidance && (
+          <AssetAreaChart
+            data={
+              cashOnly
+                ? [
+                    {
+                      time: "2026-01-01T00:00:00.000Z",
+                      valueIdr: data.rupiahBalanceIdr,
+                      valueUsd: 0,
+                    },
+                    {
+                      time: "2026-01-02T00:00:00.000Z",
+                      valueIdr: data.rupiahBalanceIdr,
+                      valueUsd: 0,
+                    },
+                  ]
+                : data.history
+            }
+            currency="IDR"
+            isProfit={isProfit}
+            height={208}
+          />
+        )}
+
+        <div className="grid grid-cols-3 gap-3 border-t border-border pt-4">
+          <Stat label={t("rupiahBalance")} value={shown(data.rupiahBalanceIdr)} />
+          <Stat label={t("stockValue")} value={shown(stockIdr)} />
+          <Stat
+            label={t("stockHeld", { name: data.featuredStock.name })}
+            value={`${shares} ${t("sharesUnit")}`}
+          />
+        </div>
+        {!guidance && (
+          <div className="flex flex-wrap gap-2">
             <Button variant="secondary" nativeButton={false} render={<Link href="/deposit" />}>
+              <MascotStatus variant="loading-hd" className="size-6" />
               {t("deposit")}
             </Button>
             <Button
@@ -94,94 +201,7 @@ export function TotalAssetsCard({
               {t("withdraw")}
             </Button>
           </div>
-        </div>
-
-        {cashOnly ? null : (
-          <div className="flex flex-wrap items-center gap-2">
-            <p
-              className={cn("text-sm tabular-nums", isProfit ? "text-success" : "text-destructive")}
-            >
-              {sign}
-              {pnl} ({sign}
-              {pct}%)
-            </p>
-            <span className="text-sm text-muted-foreground">
-              · {range === "custom" ? rangeLabel : t("rangeTrailing", { range: rangeLabel })}
-            </span>
-            {range === "custom" ? (
-              <Button
-                type="button"
-                variant="link"
-                className="h-auto px-0 text-sm font-semibold"
-                onClick={() => setDateDialogOpen(true)}
-              >
-                {t("dateRange.change")}
-              </Button>
-            ) : null}
-          </div>
         )}
-
-        <div className="flex">
-          <DropdownMenu>
-            <DropdownMenuTrigger className="inline-flex h-[29px] items-center gap-2 rounded-lg border border-white/10 bg-secondary px-3 text-[13px] text-foreground data-popup-open:border-primary">
-              <span>{menuLabel}</span>
-              <ChevronDown className="size-3" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-[168px]">
-              {PRESET_OPTIONS.map((preset) => {
-                const selected = range === preset;
-                return (
-                  <DropdownMenuItem
-                    key={preset}
-                    onClick={() => onSelectPreset(preset)}
-                    className={cn(selected && "bg-secondary font-semibold text-primary")}
-                  >
-                    {t(`dateRange.presets.${preset}`)}
-                    {selected ? <Check className="text-primary" /> : null}
-                  </DropdownMenuItem>
-                );
-              })}
-              <DropdownMenuItem
-                onClick={() => setDateDialogOpen(true)}
-                className={cn(range === "custom" && "bg-secondary font-semibold text-primary")}
-              >
-                {t("dateRange.customOption")}
-                {range === "custom" ? <Check className="text-primary" /> : null}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-
-        <AssetAreaChart
-          data={
-            cashOnly
-              ? [
-                  {
-                    time: "2026-01-01T00:00:00.000Z",
-                    valueIdr: data.rupiahBalanceIdr,
-                    valueUsd: 0,
-                  },
-                  {
-                    time: "2026-01-02T00:00:00.000Z",
-                    valueIdr: data.rupiahBalanceIdr,
-                    valueUsd: 0,
-                  },
-                ]
-              : data.history
-          }
-          currency="IDR"
-          isProfit={isProfit}
-          height={196}
-        />
-
-        <div className="mt-20 grid gap-3 pt-2 sm:grid-cols-3">
-          <Stat label={t("rupiahBalance")} value={formatRupiah(data.rupiahBalanceIdr, locale)} />
-          <Stat label={t("stockValue")} value={formatRupiah(stockIdr, locale)} />
-          <Stat
-            label={t("stockHeld", { name: data.featuredStock.name })}
-            value={`${shares} ${t("sharesUnit")}`}
-          />
-        </div>
       </section>
       <DateRangePicker
         open={dateDialogOpen}
@@ -218,10 +238,10 @@ function formatIsoDate(iso: string, formatted: Intl.DateTimeFormat) {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="grid gap-1">
-      <p className="text-[11px] font-medium tracking-[0.12em] text-muted-foreground uppercase">
+      <p className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
         {label}
       </p>
-      <p className="text-sm font-semibold text-foreground tabular-nums">{value}</p>
+      <p className="text-sm text-foreground tabular-nums">{value}</p>
     </div>
   );
 }

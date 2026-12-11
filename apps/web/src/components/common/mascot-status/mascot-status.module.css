@@ -1,0 +1,15 @@
+@media (prefers-reduced-motion: no-preference) {
+  .bob {
+    animation: mascot-bob 1.65s ease-in-out infinite;
+  }
+}
+
+@keyframes mascot-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(2deg);
+  }
+}

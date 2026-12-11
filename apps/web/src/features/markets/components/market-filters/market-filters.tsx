@@ -1,6 +1,17 @@
 "use client";
 
-import { Building2, Cpu, Globe, LayoutGrid, MessageSquare, ShoppingBag } from "lucide-react";
+import { ExchangeLogo } from "@/components/common/exchange-logo";
+import {
+  Building2,
+  Cpu,
+  Factory,
+  Globe,
+  HeartPulse,
+  LayoutGrid,
+  MessageSquare,
+  ShoppingBag,
+  Zap,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -15,6 +26,10 @@ const CATEGORIES: readonly {
   { id: "communication", icon: MessageSquare },
   { id: "consumer", icon: ShoppingBag },
   { id: "finance", icon: Building2 },
+  { id: "health", icon: HeartPulse },
+  { id: "energy", icon: Zap },
+  { id: "industry", icon: Factory },
+  { id: "other", icon: LayoutGrid },
 ];
 
 const EXCHANGES: readonly MarketExchange[] = ["all", "NASDAQ", "NYSE"];
@@ -37,11 +52,13 @@ export function MarketFilters({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div
-        className="flex flex-wrap items-center gap-2"
+        className="flex flex-wrap items-center gap-2 lg:gap-1.5"
         role="tablist"
         aria-label={t("categoriesLabel")}
       >
-        {CATEGORIES.map(({ id, icon: Icon }) => {
+        {CATEGORIES.filter(
+          ({ id }) => id !== "other" || countsByCategory.other > 0 || category === "other",
+        ).map(({ id, icon: Icon }) => {
           const active = category === id;
           return (
             <Button
@@ -54,7 +71,7 @@ export function MarketFilters({
               aria-selected={active}
               onClick={() => onCategoryChange(id)}
               className={cn(
-                "h-auto gap-1.5 px-3 py-1.5 text-xs font-medium",
+                "h-auto gap-1.5 px-3 py-1.5 text-xs font-medium lg:px-2.5",
                 active
                   ? "border-primary/70 bg-primary/10 text-foreground"
                   : "border-border bg-card/70 text-muted-foreground hover:text-foreground",
@@ -81,6 +98,8 @@ export function MarketFilters({
             <Button
               key={ex}
               type="button"
+              aria-label={ex === "all" ? t("exchanges.all") : ex}
+              aria-pressed={active}
               variant="ghost"
               size="sm"
               shape="pill"
@@ -92,8 +111,17 @@ export function MarketFilters({
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              {ex === "all" ? <Globe className="size-3.5" /> : null}
-              <span>{ex === "all" ? t("exchanges.all") : ex}</span>
+              {ex === "all" ? (
+                <>
+                  <Globe data-icon="inline-start" />
+                  <span>{t("exchanges.all")}</span>
+                </>
+              ) : (
+                <>
+                  <ExchangeLogo code={ex} size={16} />
+                  {ex === "NASDAQ" && <span>Nasdaq</span>}
+                </>
+              )}
             </Button>
           );
         })}

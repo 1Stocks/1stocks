@@ -5,7 +5,7 @@ import type { DemoBuyConfig } from "@/types/devnet-buy";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { canPreviewStock } from "@/features/account/model/session-policy";
-import { useWalletSession } from "@/features/account/model/use-wallet-session";
+import { useWalletSession, walletSolanaAddress } from "@/features/account/model/use-wallet-session";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requestTradingProfile } from "@/services/trading-profile.service";
@@ -20,14 +20,16 @@ type Props = {
   symbol: string;
   initialSide: TradeSide;
   demos: Record<BuyToken, DemoBuyConfig | null> | null;
+  mockDevnet?: boolean;
 };
 
-export function BuyStockPage({ symbol, initialSide, demos }: Props) {
+export function BuyStockPage({ symbol, initialSide, demos, mockDevnet }: Props) {
   const session = useWalletSession();
+  const owner = mockDevnet ? walletSolanaAddress(session) : undefined;
   const sessionKey = session.status === "signed-in" ? session.userId : session.status;
   const profile = useQuery({
-    queryKey: ["trading-profile", symbol],
-    queryFn: () => requestTradingProfile(symbol),
+    queryKey: mockDevnet ? ["trading-profile", symbol, owner] : ["trading-profile", symbol],
+    queryFn: () => requestTradingProfile(symbol, owner),
   });
   const t = useTranslations("buyStock");
 
@@ -50,12 +52,13 @@ export function BuyStockPage({ symbol, initialSide, demos }: Props) {
 
   return (
     <BuyStockFlow
-      key={`${sessionKey}:${symbol}:${initialSide}`}
+      key={`${sessionKey}:${symbol}:${initialSide}:${owner ?? ""}`}
       symbol={symbol}
       demos={demos}
       initialSide={initialSide}
       profile={profile.data}
-      canQuote={canPreviewStock(session.status)}
+      canQuote={mockDevnet ? Boolean(owner) : canPreviewStock(session.status)}
+      owner={owner}
     />
   );
 }
@@ -66,11 +69,13 @@ function BuyStockFlow({
   demos,
   profile,
   canQuote,
+  owner,
 }: Props & {
   profile: NonNullable<Awaited<ReturnType<typeof requestTradingProfile>>>;
   canQuote: boolean;
+  owner?: string;
 }) {
-  const flow = useBuyStock(symbol);
+  const flow = useBuyStock(symbol, owner);
   const step = flow.step;
   switch (step.name) {
     case "detail":
@@ -97,7 +102,9 @@ function BuyStockFlow({
     case "review":
       return (
         <OrderReview
-          demo={demos?.[step.review.quote.token] ?? null}
+          demo={
+            step.review.quote.token === "AAPLB" ? null : (demos?.[step.review.quote.token] ?? null)
+          }
           name={profile.shortName}
           review={step.review}
           isCurrent={flow.isReviewCurrent}
@@ -105,12 +112,16 @@ function BuyStockFlow({
           requestError={flow.requestError}
           headingRef={flow.headingRef}
           onBack={flow.backToCompare}
+          onRefresh={() => flow.reloadQuotes("review")}
           onConfirm={flow.confirm}
         />
       );
     case "result":
       return (
         <PurchaseSuccess
+          devnetSignature={
+            step.review.set.data.cluster === "solana-devnet" ? flow.devnetSignature : undefined
+          }
           name={profile.shortName}
           review={step.review}
           headingRef={flow.headingRef}

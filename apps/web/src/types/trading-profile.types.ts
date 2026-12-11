@@ -36,7 +36,7 @@ export type HoldingItem = {
   ticker: string;
   token: string;
   shares: string;
-  averagePriceIdr: number;
+  averagePriceIdr: number | null;
   valueIdr: number;
 };
 
@@ -85,6 +85,7 @@ export type StockPeer = {
 };
 
 export type TradingProfile = {
+  mockDevnet?: true;
   ticker: string;
   name: string;
   shortName: string;

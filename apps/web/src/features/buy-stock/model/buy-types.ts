@@ -1,4 +1,4 @@
-import type { StockQuotesResponse } from "@1stocks/shared";
+import type { TradingQuotes } from "@/types/quote.types";
 import type { QuotedToken } from "./quote-display";
 
 export type BuyStockOfferKey =
@@ -35,12 +35,19 @@ export type BuyStockOfferKey =
   | "gaps.priceImpact";
 
 export type ErrorOfferKey =
+  | "devnetOrderPending"
+  | "devnetOrderAlreadySettled"
+  | "devnetSignatureRequired"
+  | "devnetOrderFailed"
   | "quote.noRoute"
   | "quote.timeout"
   | "quote.rateLimited"
   | "quote.upstream"
   | "quote.busy"
   | "quoteNotConfigured"
+  | "mockSideNotSupported"
+  | "selectedQuoteUnavailable"
+  | "mockBalanceInsufficient"
   | "invalidAmount"
   | "quoteLoadFailed";
 
@@ -57,9 +64,9 @@ export type OfferSummary = {
 export type QuoteSet = {
   amount: string;
   side: "buy" | "sell";
-  data: StockQuotesResponse;
+  data: TradingQuotes;
 };
-export type Review = { set: QuoteSet; quote: QuotedToken };
+export type Review = { set: QuoteSet; quote: QuotedToken; refreshed?: true };
 
 export type Step =
   | { name: "detail"; offer?: QuoteSet }
@@ -69,4 +76,4 @@ export type Step =
 
 export type { QuoteProblem } from "@/types/quote.types";
 
-export type QuoteDestination = "detail" | "compare";
+export type QuoteDestination = "detail" | "compare" | "review";

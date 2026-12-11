@@ -29,6 +29,13 @@ test.describe("buy flow", () => {
         .getByText("Penerbit membatasi akses AAPLB untuk pengguna Indonesia.")
         .filter({ visible: true }),
     ).toBeVisible();
+    await expect(page.getByText("Prospektus AAPLB", { exact: true })).toHaveAttribute(
+      "href",
+      "https://www.adgm.com/globalassets/market-disclosure/content/prospectus/btech-holdings-prospectus---28-july---apple-bstocks_07_28_2026_11-44-18.pdf",
+    );
+    await expect(page.getByText(/Sertifikat atas saham Apple di BNB Chain/)).toBeVisible();
+    await expect(page.getByText(/BTech menginvestasikan kembali dividen bersih/)).toBeVisible();
+    await expect(page.getByText(/Penawaran perdana hanya di ADGM/)).toBeVisible();
   });
 
   test("shows an expired estimate from a fixture quote", async ({ page }) => {
@@ -77,7 +84,6 @@ test.describe("buy flow", () => {
       page.getByText("Pembelian devnet belum dikonfigurasi.", { exact: false }),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Setujui pembelian token uji" })).toHaveCount(0);
-    await page.getByRole("button", { name: "Detail biaya" }).click();
     await expect(page.getByText("Biaya LI.FI")).toBeVisible();
     await expect(page.getByText("AAPLx", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Selesaikan pratinjau" }).click();

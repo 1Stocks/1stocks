@@ -1,0 +1,86 @@
+.connector {
+  position: relative;
+  background: var(--border);
+}
+
+.connector::after {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--primary);
+  content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal > * {
+    animation: dashboard-enter 440ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+
+  .reveal > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+
+  .reveal > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  .connector::after {
+    animation: next-step 1.8s ease-in-out infinite;
+  }
+
+  .sparkline {
+    animation: draw-price 720ms 150ms ease-out both;
+  }
+
+  .marketRows > li {
+    animation: dashboard-enter 350ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+
+  .marketRows > li:nth-child(2) {
+    animation-delay: 45ms;
+  }
+
+  .marketRows > li:nth-child(3) {
+    animation-delay: 90ms;
+  }
+
+  .marketRows > li:nth-child(4) {
+    animation-delay: 135ms;
+  }
+}
+
+@keyframes dashboard-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes next-step {
+  0%,
+  10% {
+    left: 0;
+    opacity: 0.2;
+  }
+  65%,
+  100% {
+    left: calc(100% - 5px);
+    opacity: 1;
+  }
+}
+
+@keyframes draw-price {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}

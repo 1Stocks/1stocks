@@ -6,6 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { AssetMenuSummary } from "@/components/layout/asset-menu-summary";
+import { MobileAppMenu } from "@/components/layout/mobile-app-nav";
 import { NotificationMenu } from "@/components/layout/notification-menu";
 import { Button } from "@/components/ui/button";
 import {
@@ -87,11 +89,13 @@ function NavDropdown({
   active,
   items,
   asset = false,
+  summary,
 }: {
   label: string;
   active: boolean;
   items: readonly MenuItem[];
   asset?: boolean;
+  summary?: ReactNode;
 }) {
   return (
     <DropdownMenu>
@@ -110,13 +114,16 @@ function NavDropdown({
         ) : null}
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        align="start"
+        align={asset ? "end" : "start"}
         sideOffset={10}
         className={cn(
           menuCardClass,
-          asset ? "w-[320px] rounded-[14px] border border-white/8 p-[11px]" : "w-[300px]",
+          asset
+            ? "w-[min(320px,calc(100vw-1.5rem))] rounded-[14px] border border-white/8 p-[11px]"
+            : "w-[300px]",
         )}
       >
+        {summary}
         {items.map((item) => (
           <MenuCardItem key={item.href + item.title} item={item} />
         ))}
@@ -165,7 +172,7 @@ function AccountLanguage() {
   );
 }
 
-function AvatarMenu() {
+function AvatarMenu({ mockDevnet, ledger }: { mockDevnet: boolean; ledger: boolean }) {
   const t = useTranslations("navigation");
   const account = useTranslations("account");
   const locale = useActiveLocale();
@@ -190,6 +197,7 @@ function AvatarMenu() {
   const afterLanguage: MenuItem[] = [
     { href: "/help", title: t("help") },
     { href: "/disclaimer", title: t("disclaimer") },
+    { href: "/home?state=0", title: t("simulation") },
   ];
 
   function signOut() {
@@ -217,7 +225,12 @@ function AvatarMenu() {
         </div>
         {signedIn ? (
           <div className="grid gap-2 px-3 py-2">
-            <WalletDetails wallet={session.wallet} showBalance={open} size="sm" />
+            <WalletDetails
+              wallet={session.wallet}
+              showBalance={open && !ledger}
+              mockDevnet={mockDevnet}
+              size="sm"
+            />
           </div>
         ) : null}
         {beforeLanguage.map((item) => (
@@ -260,7 +273,7 @@ function AvatarMenu() {
   );
 }
 
-export function AppHeader() {
+export function AppHeader({ mockDevnet, ledger }: { mockDevnet: boolean; ledger: boolean }) {
   const t = useTranslations("navigation");
   const pathname = usePathname() ?? "";
   const orderActive = pathname.startsWith("/history");
@@ -269,9 +282,16 @@ export function AppHeader() {
   );
 
   return (
-    <header className="sticky top-0 z-40 flex h-[66px] w-full min-w-0 items-center gap-6 border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6">
+    <header className="sticky top-0 z-40 flex h-[60px] w-full min-w-0 items-center gap-1.5 border-b border-border bg-background/90 px-3 backdrop-blur-md sm:px-6 lg:gap-4">
+      <MobileAppMenu />
       <Link href="/home" aria-label={t("homeLink")} className="shrink-0">
-        <Image src="/brand/logo-dark.svg" alt="" width={99} height={28} className="h-7 w-auto" />
+        <Image
+          src="/brand/logo-dark.svg"
+          alt=""
+          width={99}
+          height={28}
+          className="h-7 w-auto max-[360px]:w-7 max-[360px]:object-cover max-[360px]:object-left"
+        />
       </Link>
 
       <nav aria-label={t("app")} className="hidden items-center md:flex">
@@ -289,19 +309,24 @@ export function AppHeader() {
         </NavLink>
         <NavLink href="/earn" active={currentFor(pathname, "/earn") !== undefined}>
           {t("earn")}
-          <span className="rounded-full bg-success/15 px-1.5 py-0.5 text-[10px] font-medium text-success">
-            {t("earnApy")}
-          </span>
         </NavLink>
         <NavDropdown
           label={t("orders")}
           active={orderActive}
           items={[
-            { href: "/history", title: t("tradeHistory"), description: t("tradeHistoryHint") },
-            { href: "/history", title: t("allActivity"), description: t("allActivityHint") },
-            { href: "/deposit", title: t("depositHistory"), description: t("depositHistoryHint") },
             {
-              href: "/withdraw",
+              href: "/history?jenis=beli",
+              title: t("tradeHistory"),
+              description: t("tradeHistoryHint"),
+            },
+            { href: "/history", title: t("allActivity"), description: t("allActivityHint") },
+            {
+              href: "/history?jenis=deposit",
+              title: t("depositHistory"),
+              description: t("depositHistoryHint"),
+            },
+            {
+              href: "/history?jenis=withdraw",
               title: t("withdrawHistory"),
               description: t("withdrawHistoryHint"),
             },
@@ -311,10 +336,10 @@ export function AppHeader() {
 
       <MarketSearch id="pencarian-global" className="hidden w-full min-w-0 flex-1 lg:block" />
 
-      <div className="flex shrink-0 items-center gap-2 lg:ml-0">
+      <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-2 lg:ml-0">
         <Button
           size="sm"
-          className="bg-primary text-primary-foreground hover:bg-primary-hover"
+          className="bg-foreground px-2 text-background hover:bg-foreground/90 sm:px-3"
           nativeButton={false}
           render={<Link href="/deposit" />}
         >
@@ -322,6 +347,7 @@ export function AppHeader() {
         </Button>
         <NavDropdown
           asset
+          summary={<AssetMenuSummary mockDevnet={mockDevnet} ledger={ledger} />}
           label={t("assets")}
           active={assetsActive}
           items={[
@@ -331,7 +357,7 @@ export function AppHeader() {
           ]}
         />
         <NotificationMenu />
-        <AvatarMenu />
+        <AvatarMenu mockDevnet={mockDevnet} ledger={ledger} />
       </div>
     </header>
   );

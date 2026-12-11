@@ -9,11 +9,12 @@ export type HoldingFigures = {
 
 export function holdingFigures(input: {
   shares: string;
-  averagePriceIdr: number;
+  averagePriceIdr: number | null;
   listedValueIdr: number;
   currentPriceIdr: number | null;
 }): HoldingFigures {
-  const costIdr = sharesToIdr(input.shares, input.averagePriceIdr);
+  const costIdr =
+    input.averagePriceIdr === null ? null : sharesToIdr(input.shares, input.averagePriceIdr);
   const marked =
     input.currentPriceIdr === null ? null : sharesToIdr(input.shares, input.currentPriceIdr);
   const listed = Number.isSafeInteger(input.listedValueIdr) ? input.listedValueIdr : null;

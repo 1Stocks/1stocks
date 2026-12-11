@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { issuerJurisdictionPolicy } from "@1stocks/asset-catalog/issuer-policies";
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
@@ -9,21 +10,20 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Spinner } from "@/components/ui/spinner";
-import { useWalletSession } from "@/features/account/model/use-wallet-session";
+import { MascotStatus } from "@/components/common/mascot-status";
 import {
   useIssuerAnalysis,
   type IssuerAnalysisState,
 } from "@/features/buy-stock/model/use-issuer-analysis";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatDateTime } from "@/lib/formatters";
+import type { QuoteSet } from "../../../../model/buy-types";
 
 const documents: Record<string, string> = {
   "profile-AAPLx": issuerProfiles.AAPLx.documentUrl,
@@ -86,20 +86,14 @@ function actionLabel(
   }
 }
 
-export function IssuerAnalysis({ amount, symbol }: { amount: string; symbol: string }) {
+export function IssuerAnalysis({ set, symbol }: { set: QuoteSet; symbol: string }) {
   const t = useTranslations("buyStock");
   const locale = useActiveLocale();
-  const session = useWalletSession();
-  const analysis = useIssuerAnalysis(symbol);
-  const state = analysis.state;
+  const [snapshot, setSnapshot] = useState(set);
+  const { state, refresh, signedIn } = useIssuerAnalysis(symbol, snapshot);
+  const quoteChanged = snapshot.data.analysisProof !== set.data.analysisProof;
   const clock = { timeStyle: "medium" } as const;
   const catalogId = findSupportedStock(symbol)?.catalogId;
-
-  async function load() {
-    if (session.status !== "signed-in") return;
-    const token = await session.getAccessToken();
-    await analysis.request(amount, token);
-  }
 
   const freshness =
     typeof state === "object"
@@ -163,6 +157,11 @@ export function IssuerAnalysis({ amount, symbol }: { amount: string; symbol: str
             <p className="text-xs text-muted-foreground">
               {t("analysis.freshnessNote", { model: state.model, items: freshness })}
             </p>
+            {quoteChanged && (
+              <p className="text-xs text-muted-foreground">
+                {t("issuerComparison.currentSnapshot")}
+              </p>
+            )}
           </>
         ) : null}
         {state === "error" ? (
@@ -181,20 +180,27 @@ export function IssuerAnalysis({ amount, symbol }: { amount: string; symbol: str
           </Alert>
         ) : null}
 
-        {session.status !== "signed-in" ? null : (
+        {state === "loading" && (
+          <div role="status" className="flex items-center gap-3 text-sm">
+            <MascotStatus />
+            {t("analysis.loading")}
+          </div>
+        )}
+        {signedIn && state !== "loading" && (
           <Button
             type="button"
             className="w-fit"
-            disabled={state === "loading"}
-            onClick={() => void load()}
+            onClick={() => {
+              if (quoteChanged) setSnapshot(set);
+              else void refresh();
+            }}
           >
-            {state === "loading" ? <Spinner /> : null}
             {actionLabel(state, t)}
           </Button>
         )}
       </CardContent>
 
-      {session.status === "signed-in" ? null : (
+      {!signedIn && (
         <CardFooter>
           <Alert variant="info" role="status" className="w-full">
             <AlertDescription>{t("analysis.signIn")}</AlertDescription>

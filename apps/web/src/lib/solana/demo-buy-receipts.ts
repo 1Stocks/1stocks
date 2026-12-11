@@ -3,35 +3,44 @@ import { z } from "zod";
 
 const rpc = createSolanaRpc("https://api.devnet.solana.com");
 const shape = z.object({
-  quoteId: z.string().min(1).max(256),
+  quoteId: z.string().min(1).max(2_000),
   signature: z.string().refine(isSignature),
   lastHeight: z.string().regex(/^\d+$/),
   amount: z.string().regex(/^\d{1,12}$/),
   output: z.string().regex(/^\d{1,20}$/),
-  token: z.enum(["AAPLx", "AAPLon"]),
+  token: z.enum(["AAPLx", "AAPLon", "AAPLB"]),
   timestamp: z.number().int(),
   status: z.enum(["pending", "confirmed", "failed"]),
+  source: z.literal("mock-devnet").optional(),
 });
 export type DemoBuyReceipt = z.infer<typeof shape>;
 const prefix = (buyer: string) => `1stocks:devnet-buy:v1:${buyer}:`;
 
 export function buyReceipts(buyer: string) {
   const records: DemoBuyReceipt[] = [];
-  for (const key of Object.keys(localStorage)) {
-    if (!key.startsWith(prefix(buyer))) continue;
-    try {
-      const record = shape.safeParse(JSON.parse(localStorage.getItem(key) ?? "null"));
-      if (record.success && key === prefix(buyer) + record.data.signature)
-        records.push(record.data);
-    } catch {
-      /* Ignore damaged local display records. */
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (!key.startsWith(prefix(buyer))) continue;
+      try {
+        const record = shape.safeParse(JSON.parse(localStorage.getItem(key) ?? "null"));
+        if (record.success && key === prefix(buyer) + record.data.signature)
+          records.push(record.data);
+      } catch {
+        // A damaged display record must not hide other receipts.
+      }
     }
+  } catch {
+    // Some browsers disable storage.
   }
   return records.sort((a, b) => b.timestamp - a.timestamp);
 }
 
 export function saveBuyReceipt(buyer: string, receipt: DemoBuyReceipt) {
-  localStorage.setItem(prefix(buyer) + receipt.signature, JSON.stringify(receipt));
+  try {
+    localStorage.setItem(prefix(buyer) + receipt.signature, JSON.stringify(receipt));
+  } catch {
+    // Settlement still succeeds when the browser can't persist its display record.
+  }
 }
 
 export async function reconcileBuy(buyer: string, receipt: DemoBuyReceipt) {

@@ -1,17 +1,23 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MarketFilters } from "./components/market-filters";
+import { MarketSearch } from "./components/market-search";
 import { MarketTable } from "./components/market-table";
 import { useMarkets } from "./use-markets";
 
 export function MarketsPage({ initialQuery = "" }: { initialQuery?: string }) {
   const t = useTranslations("markets");
   const common = useTranslations("common");
+  const product = useTranslations("product");
+  const nav = useTranslations("navigation");
   const {
+    query,
+    setQuery,
     items,
     total,
     countsByCategory,
@@ -37,10 +43,21 @@ export function MarketsPage({ initialQuery = "" }: { initialQuery?: string }) {
     communication: 0,
     consumer: 0,
     finance: 0,
+    health: 0,
+    energy: 0,
+    industry: 0,
+    other: 0,
   };
 
   return (
     <div className="grid gap-4.5">
+      <PageHeader title={nav("markets")} />
+      <MarketSearch
+        id="pencarian-pasar"
+        query={query}
+        onValueChange={setQuery}
+        className="lg:hidden"
+      />
       <MarketFilters
         category={category}
         onCategoryChange={selectCategory}
@@ -71,7 +88,6 @@ export function MarketsPage({ initialQuery = "" }: { initialQuery?: string }) {
           <MarketTable
             items={items}
             total={total}
-            category={category}
             sort={sort}
             dir={dir}
             hasNextPage={hasNextPage}
@@ -83,7 +99,7 @@ export function MarketsPage({ initialQuery = "" }: { initialQuery?: string }) {
         )}
       </section>
 
-      <p className="text-xs text-muted-foreground">{t("footnote")}</p>
+      <p className="text-xs text-muted-foreground">{product("marketReference")}</p>
     </div>
   );
 }

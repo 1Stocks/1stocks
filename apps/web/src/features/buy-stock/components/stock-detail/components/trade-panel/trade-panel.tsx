@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MascotStatus } from "@/components/common/mascot-status";
 import { useTranslations } from "next-intl";
 import { SignInButton } from "@/features/account/components/sign-in-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -362,6 +363,15 @@ export function TradePanel({
             onAcceptPrice={onAcceptPrice}
           />
 
+          {isRequesting && !sell && (
+            <div role="status" className="flex items-center gap-3 rounded-xl bg-secondary p-3">
+              <MascotStatus />
+              <div>
+                <p className="font-medium">{t("analysis.checkingQuotes")}</p>
+                <p className="text-xs text-muted-foreground">{t("analysis.checkingQuotesBody")}</p>
+              </div>
+            </div>
+          )}
           {canQuote || !profile.tradable ? (
             <>
               <Button

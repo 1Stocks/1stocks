@@ -13,10 +13,17 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Locale } from "@/i18n/config";
 import { useActiveLocale } from "@/i18n/use-locale";
+import { formatNumber } from "@/lib/formatters";
 import { formatAtomic, isCurrentQuote, type QuotedToken } from "../../../../model/quote-display";
 import { explainExclusion, findQuote } from "../../../../model/offer-logic";
 import { offerText } from "../../../../model/offer-text";
-import { formatMinimum, formatQuantity, formatQuoteTime } from "../../../../model/quote-format";
+import {
+  formatMinimum,
+  formatQuantity,
+  formatQuoteTime,
+  quoteRate,
+  quoteReceiveGap,
+} from "../../../../model/quote-format";
 import type { OfferMessage, QuoteSet } from "../../../../model/buy-types";
 
 type ComparisonRow = {
@@ -27,7 +34,7 @@ type ComparisonRow = {
   selected: boolean;
   buffer?: string;
   exclusion?: OfferMessage;
-  missing: boolean;
+  price?: string | null;
 };
 
 function comparisonRows(set: QuoteSet, selected: QuotedToken | null, now: number, locale: Locale) {
@@ -40,12 +47,11 @@ function comparisonRows(set: QuoteSet, selected: QuotedToken | null, now: number
         current: false,
         selected: false,
         exclusion: explainExclusion(candidate.reason),
-        missing: false,
       };
     }
     const quote = findQuote(set, candidate.quoteId, candidate.token);
     if (!quote) {
-      return { token: candidate.token, issuer, current: false, selected: false, missing: true };
+      return { token: candidate.token, issuer, current: false, selected: false };
     }
     return {
       token: candidate.token,
@@ -54,7 +60,7 @@ function comparisonRows(set: QuoteSet, selected: QuotedToken | null, now: number
       current: isCurrentQuote(quote, now),
       selected: selected?.token === quote.token,
       buffer: formatAtomic(String(candidate.receiveBufferBps), 2, locale),
-      missing: false,
+      price: quoteRate(quote, set.amount, set.side, locale),
     };
   });
 }
@@ -182,6 +188,16 @@ function IssuerCard({ row, isRequesting }: { row: ComparisonRow; isRequesting: b
     );
   }
 
+  const quote = row.quote;
+  const costs = [...quote.feeCosts, ...quote.gasCosts];
+  const slippage = quote.estimatedSlippageBps;
+  const measured = typeof slippage === "number" && Number.isFinite(slippage);
+  const gap = measured ? slippage / 10_000 : quoteReceiveGap(quote);
+  const impact =
+    gap !== null
+      ? formatNumber(gap, locale, { style: "percent", maximumFractionDigits: 4 })
+      : t("issuerComparison.unavailable");
+
   return (
     <Item
       variant="outline"
@@ -226,6 +242,26 @@ function IssuerCard({ row, isRequesting }: { row: ComparisonRow; isRequesting: b
           <Availability row={row} />
         </div>
       </ItemContent>
+      <dl className="grid w-full gap-1 border-t border-border pt-2 text-xs sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] sm:gap-3">
+        <div>
+          <dt className="text-muted-foreground">{t("issuerComparison.unitPrice")}</dt>
+          <dd className="tabular-nums">{row.price ?? t("issuerComparison.unavailable")}</dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground">{t("issuerComparison.fees")}</dt>
+          <dd className="tabular-nums">
+            {costs.length
+              ? costs.map(({ amount }) => formatQuantity(amount, locale)).join(" · ")
+              : t("feesNotItemized")}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground">
+            {t(measured ? "issuerComparison.slippage" : "issuerComparison.receiveGap")}
+          </dt>
+          <dd className="tabular-nums">{impact}</dd>
+        </div>
+      </dl>
     </Item>
   );
 }

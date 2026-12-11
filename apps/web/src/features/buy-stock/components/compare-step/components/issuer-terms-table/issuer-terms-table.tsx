@@ -22,18 +22,20 @@ import { offerText } from "../../../../model/offer-text";
 import { formatCostPerShare } from "../../../../model/quote-format";
 import { FeeBreakdown } from "../../../fee-breakdown";
 
-const fields = ["instrument", "dividendTreatment", "restriction"] as const;
+const fields = ["instrument", "dividendTreatment", "restriction", "reviewRisk"] as const;
+const appleBStocksProspectus =
+  "https://www.adgm.com/globalassets/market-disclosure/content/prospectus/btech-holdings-prospectus---28-july---apple-bstocks_07_28_2026_11-44-18.pdf";
 
 export function IssuerTermsTable({ set }: { set: QuoteSet }) {
   const t = useTranslations("buyStock");
   const errors = useTranslations("errors");
   const locale = useActiveLocale();
-  const columns = quotedStock.buyTokens.map((token) => {
+  const columns = quotedStock.issuerTokens.map((token) => {
     const candidate = set.data.selection.candidates.find((entry) => entry.token === token);
     const quotable = candidate?.status === "quotable" ? candidate : undefined;
     return {
       token,
-      profile: issuerProfiles[token],
+      documentUrl: token === "AAPLB" ? appleBStocksProspectus : issuerProfiles[token].documentUrl,
       evaluation: quotable,
       quote: quotable ? findQuote(set, quotable.quoteId, token) : undefined,
     };
@@ -42,6 +44,7 @@ export function IssuerTermsTable({ set }: { set: QuoteSet }) {
     instrument: t("instrument"),
     dividendTreatment: t("dividend"),
     restriction: t("terms"),
+    reviewRisk: t("riskTitle"),
   } as const;
 
   return (
@@ -132,10 +135,10 @@ export function IssuerTermsTable({ set }: { set: QuoteSet }) {
               <TableCell className="px-4 whitespace-normal text-muted-foreground">
                 {t("documents")}
               </TableCell>
-              {columns.map(({ token, profile }) => (
+              {columns.map(({ token, documentUrl }) => (
                 <TableCell key={token} className="px-4 py-4 whitespace-normal">
-                  <ExternalLink href={profile.documentUrl}>
-                    {t("documentLink", { token })}
+                  <ExternalLink href={documentUrl}>
+                    {t(token === "AAPLB" ? "prospectusLink" : "documentLink", { token })}
                   </ExternalLink>
                 </TableCell>
               ))}

@@ -1,9 +1,5 @@
-import type {
-  IssuerComparisonGap,
-  IssuerEvaluation,
-  IssuerSelection,
-  QuoteErrorCode,
-} from "@1stocks/shared";
+import type { IssuerComparisonGap, QuoteErrorCode } from "@1stocks/shared";
+import type { TradingIssuerEvaluation, TradingSelection } from "@/types/quote.types";
 import type {
   BuyStockOfferKey,
   ErrorOfferKey,
@@ -52,8 +48,22 @@ export function quoteErrorMessage(code: QuoteErrorCode): OfferMessage {
 
 export function requestErrorMessage(problem: QuoteProblem): OfferMessage {
   switch (problem) {
+    case "ORDER_PENDING":
+      return errorMessage("devnetOrderPending");
+    case "ORDER_ALREADY_SETTLED":
+      return errorMessage("devnetOrderAlreadySettled");
+    case "DEVNET_SIGNATURE_REQUIRED":
+      return errorMessage("devnetSignatureRequired");
+    case "DEVNET_ORDER_FAILED":
+      return errorMessage("devnetOrderFailed");
     case "QUOTE_NOT_CONFIGURED":
       return errorMessage("quoteNotConfigured");
+    case "SIDE_NOT_SUPPORTED":
+      return errorMessage("mockSideNotSupported");
+    case "SELECTED_QUOTE_UNAVAILABLE":
+      return errorMessage("selectedQuoteUnavailable");
+    case "INSUFFICIENT_BALANCE":
+      return errorMessage("mockBalanceInsufficient");
     case "INVALID_AMOUNT":
       return errorMessage("invalidAmount");
     case "RATE_LIMITED":
@@ -104,7 +114,7 @@ export function gapMessage(gap: IssuerComparisonGap): OfferMessage {
 }
 
 function unavailableDecision(
-  reason: Extract<IssuerSelection["decision"], { status: "unavailable" }>["reason"],
+  reason: Extract<TradingSelection["decision"], { status: "unavailable" }>["reason"],
 ): Pick<OfferSummary, "title" | "detail"> {
   switch (reason) {
     case "NO_FRESH_ROUTES":
@@ -131,7 +141,7 @@ function unavailableDecision(
 }
 
 export function describeDecision(
-  decision: IssuerSelection["decision"],
+  decision: TradingSelection["decision"],
 ): Pick<OfferSummary, "title" | "detail"> {
   switch (decision.status) {
     case "recommended":
@@ -151,7 +161,7 @@ export function describeDecision(
 }
 
 export function explainExclusion(
-  reason: Extract<IssuerEvaluation, { status: "excluded" }>["reason"],
+  reason: Extract<TradingIssuerEvaluation, { status: "excluded" }>["reason"],
 ): OfferMessage {
   switch (reason) {
     case "UNSUPPORTED_SOLANA":
@@ -182,9 +192,16 @@ export function findQuote(set: QuoteSet, quoteId: string, token: QuotedToken["to
   );
 }
 
+export function findCurrentOffer(set: QuoteSet, token: QuotedToken["token"], now: number) {
+  const candidate = set.data.selection.candidates.find((entry) => entry.token === token);
+  if (candidate?.status !== "quotable") return undefined;
+  const quote = findQuote(set, candidate.quoteId, token);
+  return quote && isCurrentQuote(quote, now) ? quote : undefined;
+}
+
 export function isCurrentCandidate(
   set: QuoteSet,
-  candidate: Extract<IssuerEvaluation, { status: "quotable" }>,
+  candidate: Extract<TradingIssuerEvaluation, { status: "quotable" }>,
   now: number,
 ) {
   const quote = findQuote(set, candidate.quoteId, candidate.token);

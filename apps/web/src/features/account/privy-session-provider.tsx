@@ -26,6 +26,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { brandColors } from "@/lib/brand-colors";
+import { destinationAfterLogin } from "./model/onboarding-entry";
 import { type Wallet, type WalletSession, WalletSessionContext } from "./model/use-wallet-session";
 import {
   embeddedSolanaAddress,
@@ -110,8 +111,9 @@ function SessionBridge({ children }: { children: ReactNode }) {
   const { isOpen } = useModalStatus();
   const [loginFailed, setLoginFailed] = useState(false);
   const { login: openLogin } = useLogin({
-    onComplete: () => {
-      if (window.location.pathname === "/") router.replace("/home");
+    onComplete: ({ user, isNewUser }) => {
+      const destination = destinationAfterLogin(window.location.pathname, user.id, isNewUser);
+      if (destination) router.replace(destination);
     },
     onError: (error) => {
       setLoginFailed(error !== "exited_auth_flow");

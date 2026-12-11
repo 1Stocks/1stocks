@@ -1,6 +1,14 @@
 import { createRemoteJWKSet, errors, jwtVerify, type JWTVerifyGetKey } from "jose";
 
 export function createPrivySessionVerifier(appId: string, signingKeys?: JWTVerifyGetKey) {
+  const identify = createPrivyIdentityVerifier(appId, signingKeys);
+  return async (authorization: string | null) => {
+    const identity = await identify(authorization);
+    return typeof identity === "string" ? identity : ("OK" as const);
+  };
+}
+
+export function createPrivyIdentityVerifier(appId: string, signingKeys?: JWTVerifyGetKey) {
   const keys =
     signingKeys ??
     createRemoteJWKSet(new URL(`https://auth.privy.io/api/v1/apps/${appId}/jwks.json`), {
@@ -26,7 +34,7 @@ export function createPrivySessionVerifier(appId: string, signingKeys?: JWTVerif
         payload.sid.length > 0 &&
         typeof payload.sub === "string" &&
         /^did:privy:[A-Za-z0-9_-]+$/.test(payload.sub)
-        ? ("OK" as const)
+        ? { userId: payload.sub }
         : ("UNAUTHORIZED" as const);
     } catch (error) {
       if (

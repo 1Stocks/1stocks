@@ -126,6 +126,26 @@ export function transferStatus(
     : "pending";
 }
 
+export async function readTransferStatus(
+  signature: Signature,
+  lastValidBlockHeight: bigint,
+  signal: AbortSignal,
+): Promise<"pending" | "confirmed" | "failed"> {
+  const options = { abortSignal: AbortSignal.any([signal, AbortSignal.timeout(8_000)]) };
+  const read = async () =>
+    (await rpc.getSignatureStatuses([signature], { searchTransactionHistory: true }).send(options))
+      .value[0];
+  const current = await read();
+  if (
+    !current &&
+    (await rpc.getBlockHeight({ commitment: "finalized" }).send(options)) > lastValidBlockHeight
+  ) {
+    const latest = await read();
+    return latest ? transferStatus(latest) : "failed";
+  }
+  return transferStatus(current);
+}
+
 export async function checkTransfer(signature: Signature) {
   for (let attempt = 0; attempt < 12; attempt++) {
     const result = await rpc

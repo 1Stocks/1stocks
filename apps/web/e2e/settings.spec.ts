@@ -72,6 +72,12 @@ test.describe("settings", () => {
     await waitForFixture(page, "signed-in");
     await expect(page.getByText("Fixture Account")).toBeVisible();
     await expect(page.getByText("fixture@example.com")).toBeVisible();
+    await expect(page.getByText("Belum diverifikasi", { exact: true })).toBeVisible();
+    await expect(page.getByText("Terverifikasi · WNI dari KTP")).toHaveCount(0);
+
+    await page.goto("/settings?kyc=verified");
+    await waitForFixture(page, "signed-in");
+    await expect(page.getByText("Simulasi pemeriksaan US person.")).toBeVisible();
     await expect(page.getByText("4/4")).toBeVisible();
     await expect(page.getByText("Terverifikasi · WNI dari KTP")).toBeVisible();
 
@@ -235,7 +241,9 @@ test.describe("settings", () => {
 
     await nav.getByRole("button", { name: "Keluar" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Keluar" }).click();
-    await expect(page.getByRole("button", { name: "Masuk dengan Google" })).toBeVisible();
+    await expect(
+      page.getByRole("main").getByRole("button", { name: "Masuk", exact: true }),
+    ).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Bagian pengaturan" })).toHaveCount(0);
   });
 });

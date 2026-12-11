@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode, type RefObject } from "react";
 import dynamic from "next/dynamic";
-import { ArrowLeft, ArrowRight, Info } from "lucide-react";
+import { ArrowLeft, Info } from "lucide-react";
 import { issuerProfiles, tokenRegistry, type QuoteFee } from "@1stocks/shared";
 import { useTranslations } from "next-intl";
 import { formatCountdown } from "@/components/common/countdown";
@@ -15,17 +15,21 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Locale } from "@/i18n/config";
 import { useActiveLocale } from "@/i18n/use-locale";
-import { formatDecimalPoint, formatRupiah } from "@/lib/formatters";
+import { formatDecimalPoint } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
+import type { MockDevnetSigner } from "@/types/mock-devnet.types";
 import type { DemoBuyConfig } from "@/types/devnet-buy";
 import type { QuoteProblem, Review } from "../../model/buy-types";
 import { issuerField, reviewRisk } from "../../model/issuer-copy";
 import { feeName } from "../../model/offer-logic";
 import { offerText } from "../../model/offer-text";
-import type { QuotedToken } from "../../model/quote-display";
-import { formatIdr, formatMinimum, formatQuantity } from "../../model/quote-format";
+import { formatIdr, formatMinimum, formatQuantity, quoteRate } from "../../model/quote-format";
 import { RequestError } from "../request-error";
 import { CardStack } from "@/components/common/card-stack";
+
+const MockDevnetConfirm = dynamic(() =>
+  import("./components/mock-devnet-confirm").then((m) => m.MockDevnetConfirm),
+);
 
 const DevnetBuy = dynamic(() => import("../devnet-buy/devnet-buy").then((m) => m.DevnetBuy));
 
@@ -38,6 +42,7 @@ export function OrderReview({
   requestError,
   headingRef,
   onBack,
+  onRefresh,
   onConfirm,
 }: {
   demo: DemoBuyConfig | null;
@@ -48,7 +53,8 @@ export function OrderReview({
   requestError: QuoteProblem | null;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onBack: () => void;
-  onConfirm: () => void;
+  onRefresh: () => void;
+  onConfirm: (sign?: MockDevnetSigner) => void;
 }) {
   const t = useTranslations("buyStock");
   const errors = useTranslations("errors");
@@ -57,12 +63,14 @@ export function OrderReview({
   const [buying, setBuying] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const quote = review.quote;
+  const devnet = review.set.data.cluster === "solana-devnet";
+  const ledger = review.set.data.cluster === "mock-ledger";
   const isBuy = review.set.side === "buy";
   const fees = [...quote.feeCosts, ...quote.gasCosts];
   const route = quote.router ? t("routeVia", { router: quote.router }) : t("routeDirect");
   const countdown = formatCountdown(new Date(quote.expiresAt).getTime(), now);
   const expired = !isCurrent || countdown === "00:00";
-  const rate = tokenRate(quote, review.set.amount, review.set.side, locale);
+  const rate = quoteRate(quote, review.set.amount, review.set.side, locale);
   const separateSymbols = [
     ...new Set(fees.flatMap((fee) => (fee.included === false ? [fee.amount.symbol] : []))),
   ];
@@ -72,7 +80,7 @@ export function OrderReview({
     return () => window.clearInterval(id);
   }, []);
 
-  if (isBuy && buying && demo) {
+  if (isBuy && !devnet && !ledger && buying && demo) {
     return (
       <Card className="mx-auto w-full max-w-md">
         <CardContent>
@@ -108,7 +116,17 @@ export function OrderReview({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg font-semibold">{t("reviewTitle", { name })}</CardTitle>
+          <CardTitle className="text-lg font-semibold">
+            <h1 ref={headingRef} tabIndex={-1} className="outline-none">
+              {t("reviewTitle", { name })}
+            </h1>
+          </CardTitle>
+          {devnet && <p className="text-sm text-muted-foreground">{d("mockReviewIntro")}</p>}
+          {review.refreshed && !expired && (
+            <p className="text-sm text-muted-foreground" role="status">
+              {t("issuerComparison.requote")}
+            </p>
+          )}
         </CardHeader>
 
         <CardContent className="grid gap-5">
@@ -124,7 +142,7 @@ export function OrderReview({
                 size="sm"
                 className="w-fit"
                 disabled={isRequesting}
-                onClick={onConfirm}
+                onClick={onRefresh}
               >
                 {t("refreshEstimate")}
               </Button>
@@ -136,6 +154,7 @@ export function OrderReview({
           </div>
 
           <dl>
+            <ReviewRow label={t("estimatedReceived")} value={received} mono />
             <ReviewRow
               label={
                 <span className="inline-flex items-center gap-1">
@@ -163,7 +182,10 @@ export function OrderReview({
                 </span>
               }
             />
-            <ReviewRow label={t("instrument")} value={issuerField(quote.token, "instrument", t)} />
+            <ReviewRow
+              label={t("instrument")}
+              value={devnet ? d("mockAsset") : issuerField(quote.token, "instrument", t)}
+            />
           </dl>
         </CardContent>
       </Card>
@@ -204,13 +226,17 @@ export function OrderReview({
             )}
           </div>
 
-          <div className="rounded-lg bg-secondary px-3 py-2.5 text-sm">
-            <p className="font-medium">{t("riskTitle")}</p>
-            <p className="mt-1 text-muted-foreground">{reviewRisk(quote.token, t)}</p>
-            <ExternalLink href={issuerProfiles[quote.token].documentUrl} className="mt-2">
-              {t("issuerDocument")}
-            </ExternalLink>
-          </div>
+          {devnet ? (
+            <p className="text-sm text-muted-foreground">{d("sponsored")}</p>
+          ) : quote.token !== "AAPLB" ? (
+            <div className="rounded-lg bg-secondary px-3 py-2.5 text-sm">
+              <p className="font-medium">{t("riskTitle")}</p>
+              <p className="mt-1 text-muted-foreground">{reviewRisk(quote.token, t)}</p>
+              <ExternalLink href={issuerProfiles[quote.token].documentUrl} className="mt-2">
+                {t("issuerDocument")}
+              </ExternalLink>
+            </div>
+          ) : null}
           <Collapsible>
             <CollapsibleTrigger className="text-sm text-muted-foreground">
               {t("sourceDetails")}
@@ -224,13 +250,13 @@ export function OrderReview({
               </p>
             </CollapsibleContent>
           </Collapsible>
-          <p className="text-sm text-muted-foreground">{t("orderNote")}</p>
+          {!devnet && !ledger && <p className="text-sm text-muted-foreground">{t("orderNote")}</p>}
           {!isCurrent ? (
             <p className="text-sm text-destructive" role="alert">
               {t("expiredContinue")}
             </p>
           ) : null}
-          {isBuy ? (
+          {isBuy && !devnet && !ledger ? (
             demo && BigInt(review.set.amount) <= 5_000_000n ? (
               <Button disabled={!isCurrent || isRequesting} onClick={() => setBuying(true)}>
                 {d("title")}
@@ -243,16 +269,28 @@ export function OrderReview({
         </CardContent>
       </Card>
       <div className="sticky bottom-0 z-10 -mx-4 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pt-0 sm:pb-0">
-        <Button
-          type="button"
-          size={"xl"}
-          className="w-full"
-          variant={isBuy ? "default" : "destructive"}
-          disabled={isRequesting}
-          onClick={onConfirm}
-        >
-          {isRequesting ? t("refreshing") : isCurrent ? t("finishPreview") : t("refreshEstimate")}
-        </Button>
+        {devnet && !expired ? (
+          <MockDevnetConfirm disabled={isRequesting} confirm={onConfirm}>
+            {isRequesting ? d("preparing") : d("mockAuthorize", { name })}
+          </MockDevnetConfirm>
+        ) : (
+          <Button
+            type="button"
+            size={"xl"}
+            className="w-full"
+            variant={isBuy ? "default" : "destructive"}
+            disabled={isRequesting}
+            onClick={expired ? onRefresh : () => onConfirm()}
+          >
+            {isRequesting
+              ? t("refreshing")
+              : expired
+                ? t("refreshEstimate")
+                : ledger
+                  ? t("issuerComparison.mockReview")
+                  : t("finishPreview")}
+          </Button>
+        )}
       </div>
     </CardStack>
   );
@@ -359,34 +397,4 @@ function includedTotal(fees: QuoteFee[], locale: Locale) {
   }
   const sum = included.reduce((total, fee) => total + BigInt(fee.amount.amountAtomic), 0n);
   return formatQuantity({ symbol, mint: "", amountAtomic: sum.toString(), decimals }, locale);
-}
-
-function tokenRate(quote: QuotedToken, amount: string, side: "buy" | "sell", locale: Locale) {
-  const direct = positiveRupiah(quote.idrxPerToken);
-  if (direct !== null) return formatRupiah(direct, locale);
-  const output = units(quote.output.amountAtomic, quote.output.decimals);
-  if (output <= 0) return null;
-  if (side === "buy") {
-    const paid = Number(amount);
-    if (paid > 0) return formatRupiah(Math.round(paid / output), locale);
-  }
-  if (quote.output.symbol === "IDRX" && quote.spent) {
-    const spent = units(quote.spent.amountAtomic, quote.spent.decimals);
-    const received = units(quote.output.amountAtomic, quote.output.decimals);
-    if (spent > 0) return formatRupiah(Math.round(received / spent), locale);
-  }
-  return null;
-}
-
-function positiveRupiah(value: string) {
-  if (!/^\d+(?:\.\d{1,2})?$/.test(value)) return null;
-  const [whole, fraction = ""] = value.split(".");
-  const hundredths = BigInt(whole) * 100n + BigInt((fraction + "00").slice(0, 2));
-  if (hundredths <= 0n) return null;
-  return hundredths / 100n;
-}
-
-function units(atomic: string, decimals: number) {
-  const value = Number(atomic) / 10 ** decimals;
-  return Number.isFinite(value) ? value : 0;
 }

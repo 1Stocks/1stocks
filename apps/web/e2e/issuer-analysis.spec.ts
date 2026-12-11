@@ -66,6 +66,10 @@ test.describe("issuer analysis", () => {
     await setFixtureSession(page.context(), "signed-in");
     await page.route("**/api/analysis/**", async (route) => {
       expect(route.request().headers().authorization).toBe("Bearer e2e-fixture-token");
+      expect(route.request().postDataJSON()).toMatchObject({
+        input: { amountAtomic: "10000000" },
+        quotes: expect.arrayContaining([expect.objectContaining({ quoteId: "fixture-primary" })]),
+      });
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -73,7 +77,6 @@ test.describe("issuer analysis", () => {
       });
     });
     await openSignedInComparison(page);
-    await page.getByRole("button", { name: "Minta analisis AI" }).click();
     await expect(
       page.getByText("Fixture explanation compares the two quoted products."),
     ).toBeVisible();
@@ -105,7 +108,9 @@ test.describe("issuer analysis", () => {
 
     await openSignedInComparison(page);
     for (const response of responses) {
-      await page.getByRole("button", { name: /Minta analisis AI|Perbarui analisis/ }).click();
+      if (response !== responses[0]) {
+        await page.getByRole("button", { name: /Minta analisis AI|Perbarui analisis/ }).click();
+      }
       await expect(page.getByText(response.text)).toBeVisible();
     }
   });

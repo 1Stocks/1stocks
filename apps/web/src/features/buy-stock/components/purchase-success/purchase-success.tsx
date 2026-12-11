@@ -6,6 +6,7 @@ import { ArrowLeft, CircleCheck } from "lucide-react";
 import { tokenRegistry } from "@1stocks/shared";
 import { useTranslations } from "next-intl";
 import { CardStack } from "@/components/common/card-stack";
+import { ExternalLink } from "@/components/common/external-link";
 import { IssuerLogo } from "@/components/common/issuer-logo";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,20 +31,24 @@ import {
 import { FeeBreakdown } from "../fee-breakdown";
 
 export function PurchaseSuccess({
+  devnetSignature,
   name,
   review,
   headingRef,
   onBack,
 }: {
+  devnetSignature?: string;
   name: string;
   review: Review;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onBack: () => void;
 }) {
   const t = useTranslations("buyStock");
+  const demo = useTranslations("demoBuy");
   const locale = useActiveLocale();
   const quote = review.quote;
   const issuer = tokenRegistry[quote.token].issuer;
+  const ledger = review.set.data.cluster === "mock-ledger";
 
   return (
     <CardStack className="mx-auto w-full max-w-md">
@@ -63,12 +68,22 @@ export function PurchaseSuccess({
               ref={headingRef}
               className="text-xl font-semibold tracking-tight outline-none sm:text-2xl"
             >
-              {review.set.side === "sell"
-                ? t("trade.justSoldTitle", { name })
-                : t("trade.justBoughtTitle", { name })}
+              {devnetSignature
+                ? demo("mockBought", { name })
+                : ledger
+                  ? t("issuerComparison.mockBought")
+                  : review.set.side === "sell"
+                    ? t("trade.justSoldTitle", { name })
+                    : t("trade.justBoughtTitle", { name })}
             </h1>
           </CardTitle>
-          <CardDescription className="max-w-sm text-balance">{t("previewSummary")}</CardDescription>
+          <CardDescription className="max-w-sm text-balance">
+            {devnetSignature
+              ? demo("confirmed")
+              : ledger
+                ? t("issuerComparison.mockSummary")
+                : t("previewSummary")}
+          </CardDescription>
         </CardHeader>
 
         <CardContent className="grid gap-5">
@@ -124,14 +139,28 @@ export function PurchaseSuccess({
               {t("backToStock")}
             </Button>
           </div>
-          <Button
-            variant="link"
-            nativeButton={false}
-            render={<Link href="/demo-devnet" />}
-            className="w-full"
-          >
-            {t("tryDevnet")}
-          </Button>
+          {devnetSignature ? (
+            <ExternalLink href={`https://explorer.solana.com/tx/${devnetSignature}?cluster=devnet`}>
+              {demo("explorer")}
+            </ExternalLink>
+          ) : ledger ? (
+            <Button
+              variant="link"
+              nativeButton={false}
+              render={<Link href="/history?jenis=beli" />}
+            >
+              {t("issuerComparison.history")}
+            </Button>
+          ) : (
+            <Button
+              variant="link"
+              nativeButton={false}
+              render={<Link href="/demo-devnet" />}
+              className="w-full"
+            >
+              {t("tryDevnet")}
+            </Button>
+          )}
         </CardFooter>
       </Card>
     </CardStack>

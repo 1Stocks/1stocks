@@ -49,7 +49,8 @@ export function useDevnetBuy(
   }, []);
   const { quote, set } = review;
   async function buy() {
-    if (running.current || !wallet || receipt) return;
+    const token = quote.token;
+    if (running.current || !wallet || receipt || token === "AAPLB") return;
     running.current = true;
     setBusy(true);
     setProblem(null);
@@ -87,7 +88,7 @@ export function useDevnetBuy(
             {
               buyer,
               amount: set.amount,
-              token: quote.token,
+              token,
               quoteId: quote.quoteId,
               output: quote.output.amountAtomic,
             },

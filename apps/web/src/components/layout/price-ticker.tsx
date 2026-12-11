@@ -4,38 +4,23 @@ import Link from "next/link";
 import type { WheelEvent } from "react";
 import { useTranslations } from "next-intl";
 import { StockLogo } from "@/components/common/stock-logo";
-import { xstocksTokenLogo } from "@/features/buy-stock/model/stock-logo-url";
+import { useActiveLocale } from "@/i18n/use-locale";
+import { formatNumber, formatUsd } from "@/lib/formatters";
+import { featuredApple } from "@/mocks/home.mock";
+import snapshot from "@/mocks/luthfi-market-snapshot.json";
 import { cn } from "@/lib/utils";
 
-const TICKER_ITEMS = [
-  {
-    symbol: "AAPL",
-    logo: xstocksTokenLogo("AAPLx"),
-    priceUsd: "$351.80",
-    change: "+0,91%",
-    available: true,
-    href: "/stocks/aapl",
-  },
-  { symbol: "TSLA", logo: xstocksTokenLogo("TSLAx"), available: false, href: "/markets?q=TSLA" },
-  { symbol: "NVDA", logo: xstocksTokenLogo("NVDAx"), available: false, href: "/markets?q=NVDA" },
-  { symbol: "MSFT", logo: xstocksTokenLogo("MSFTx"), available: false, href: "/markets?q=MSFT" },
-  {
-    symbol: "GOOGL",
-    logo: xstocksTokenLogo("GOOGLx"),
-    available: false,
-    href: "/markets?q=GOOGL",
-  },
-  { symbol: "AMZN", logo: xstocksTokenLogo("AMZNx"), available: false, href: "/markets?q=AMZN" },
-  { symbol: "META", logo: xstocksTokenLogo("METAx"), available: false, href: "/markets?q=META" },
-] as const;
+const symbols = new Set(["AAPL", "TSLA", "NVDA", "MSFT", "GOOGL", "AMZN", "META"]);
+const items = snapshot
+  .filter(({ symbol }) => symbols.has(symbol))
+  .map(({ symbol, usd, previous }) =>
+    symbol === featuredApple.symbol
+      ? { symbol, price: featuredApple.priceUsd, change: featuredApple.change24hPct }
+      : { symbol, price: usd, change: (usd / previous - 1) * 100 },
+  );
 
-function TickerTrack({
-  comingSoonLabel,
-  duplicate = false,
-}: {
-  comingSoonLabel: string;
-  duplicate?: boolean;
-}) {
+function TickerTrack({ duplicate = false }: { duplicate?: boolean }) {
+  const locale = useActiveLocale();
   return (
     <div
       aria-hidden={duplicate || undefined}
@@ -44,27 +29,25 @@ function TickerTrack({
         duplicate && "motion-reduce:hidden",
       )}
     >
-      {TICKER_ITEMS.map((item) => (
+      {items.map(({ symbol, price, change }) => (
         <Link
-          key={item.symbol}
-          href={item.href}
+          key={symbol}
+          href={`/stocks/${symbol.toLowerCase()}`}
           tabIndex={duplicate ? -1 : undefined}
           className="inline-flex shrink-0 items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
         >
-          <StockLogo
-            symbol={item.symbol}
-            src={item.logo}
-            className="size-5 bg-white [&_img]:object-contain [&_img]:p-0.5"
-          />
-          <span className="font-semibold text-foreground">{item.symbol}</span>
-          {item.available ? (
-            <>
-              <span className="text-foreground tabular-nums">{item.priceUsd}</span>
-              <span className="font-medium text-primary tabular-nums">{item.change}</span>
-            </>
-          ) : (
-            <span className="text-muted-foreground/80">{comingSoonLabel}</span>
-          )}
+          <StockLogo symbol={symbol} className="size-5" />
+          <span className="font-semibold text-foreground">{symbol}</span>
+          <span className="font-mono text-foreground tabular-nums">{formatUsd(price, locale)}</span>
+          <span
+            className={cn(
+              "font-mono font-medium tabular-nums",
+              change >= 0 ? "text-primary" : "text-destructive",
+            )}
+          >
+            {change >= 0 ? "+" : ""}
+            {formatNumber(change, locale, { maximumFractionDigits: 2 })}%
+          </span>
           <span aria-hidden className="ml-2 h-3.5 w-px bg-white/12" />
         </Link>
       ))}
@@ -74,7 +57,6 @@ function TickerTrack({
 
 export function PriceTicker() {
   const t = useTranslations("navigation");
-  const comingSoonLabel = t("comingSoon");
 
   function handleWheel(event: WheelEvent<HTMLDivElement>) {
     if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
@@ -91,8 +73,8 @@ export function PriceTicker() {
       className="ticker-marquee-group relative no-scrollbar flex min-h-10 w-full min-w-0 items-center overflow-x-auto border-b border-border bg-background/60 px-3 py-1.5 text-xs sm:px-5"
     >
       <div className="animate-ticker-marquee flex w-max shrink-0 items-center">
-        <TickerTrack comingSoonLabel={comingSoonLabel} />
-        <TickerTrack comingSoonLabel={comingSoonLabel} duplicate />
+        <TickerTrack />
+        <TickerTrack duplicate />
       </div>
     </div>
   );

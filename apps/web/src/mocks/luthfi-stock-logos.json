@@ -1,0 +1,395 @@
+{
+  "AAPL": {
+    "src": "/landing/goldify/brands/apple.svg",
+    "background": "#e9efe7"
+  },
+  "TSLA": {
+    "src": "/stock-logos/luthfi/tsla.svg"
+  },
+  "NVDA": {
+    "src": "/stock-logos/luthfi/nvda.svg"
+  },
+  "MSFT": {
+    "src": "/stock-logos/microsoft.svg"
+  },
+  "GOOGL": {
+    "src": "/stock-logos/luthfi/googl.svg"
+  },
+  "AMZN": {
+    "src": "/stock-logos/luthfi/amzn.svg"
+  },
+  "META": {
+    "src": "/stock-logos/luthfi/meta.svg"
+  },
+  "NFLX": {
+    "src": "/stock-logos/luthfi/nflx.svg",
+    "background": "#000000"
+  },
+  "AMD": {
+    "src": "/stock-logos/luthfi/amd.svg",
+    "background": "#000000"
+  },
+  "INTC": {
+    "src": "/stock-logos/luthfi/intc.svg"
+  },
+  "COIN": {
+    "src": "/stock-logos/luthfi/coin.svg",
+    "full": true
+  },
+  "V": {
+    "src": "/stock-logos/luthfi/v.svg"
+  },
+  "MA": {
+    "src": "/stock-logos/luthfi/ma.svg"
+  },
+  "PYPL": {
+    "src": "/stock-logos/luthfi/pypl.svg"
+  },
+  "UBER": {
+    "src": "/stock-logos/luthfi/uber.svg",
+    "background": "#000000"
+  },
+  "ABNB": {
+    "src": "/stock-logos/luthfi/abnb.svg"
+  },
+  "SHOP": {
+    "src": "/stock-logos/luthfi/shop.svg"
+  },
+  "NKE": {
+    "src": "/stock-logos/luthfi/nke.svg"
+  },
+  "SBUX": {
+    "src": "/stock-logos/luthfi/sbux.svg"
+  },
+  "MCD": {
+    "src": "/stock-logos/luthfi/mcd.svg",
+    "background": "#DA291C"
+  },
+  "SPOT": {
+    "src": "/stock-logos/luthfi/spot.svg",
+    "background": "#1DB954"
+  },
+  "TSM": {
+    "src": "/stock-logos/luthfi/tsm.webp",
+    "full": true
+  },
+  "AVGO": {
+    "src": "/stock-logos/luthfi/avgo.svg"
+  },
+  "LLY": {
+    "src": "/stock-logos/luthfi/lly.webp",
+    "full": true
+  },
+  "WMT": {
+    "src": "/stock-logos/luthfi/wmt.svg"
+  },
+  "SKHY": {
+    "src": "/stock-logos/luthfi/skhy.webp",
+    "full": true
+  },
+  "JPM": {
+    "src": "/stock-logos/luthfi/jpm.webp",
+    "full": true
+  },
+  "MU": {
+    "src": "/stock-logos/luthfi/mu.webp",
+    "full": true
+  },
+  "XOM": {
+    "src": "/stock-logos/luthfi/xom.webp",
+    "full": true
+  },
+  "JNJ": {
+    "src": "/stock-logos/luthfi/jnj.webp",
+    "full": true
+  },
+  "ABBV": {
+    "src": "/stock-logos/luthfi/abbv.svg"
+  },
+  "ASML": {
+    "src": "/stock-logos/luthfi/asml.webp",
+    "full": true
+  },
+  "CSCO": {
+    "src": "/stock-logos/luthfi/csco.svg"
+  },
+  "CVX": {
+    "src": "/stock-logos/luthfi/cvx.webp",
+    "full": true
+  },
+  "KO": {
+    "src": "/stock-logos/luthfi/ko.svg"
+  },
+  "PLTR": {
+    "src": "/stock-logos/luthfi/pltr.svg"
+  },
+  "PG": {
+    "src": "/stock-logos/luthfi/pg.webp",
+    "full": true
+  },
+  "PANW": {
+    "src": "/stock-logos/luthfi/panw.svg"
+  },
+  "MRK": {
+    "src": "/stock-logos/luthfi/mrk.svg"
+  },
+  "HD": {
+    "src": "/stock-logos/luthfi/hd.webp",
+    "full": true
+  },
+  "UNH": {
+    "src": "/stock-logos/luthfi/unh.webp",
+    "full": true
+  },
+  "BAC": {
+    "src": "/stock-logos/luthfi/bac.svg"
+  },
+  "ORCL": {
+    "src": "/stock-logos/luthfi/orcl.svg"
+  },
+  "CRWD": {
+    "src": "/stock-logos/luthfi/crwd.webp",
+    "full": true
+  },
+  "TMO": {
+    "src": "/stock-logos/luthfi/tmo.webp",
+    "full": true
+  },
+  "IBM": {
+    "src": "/stock-logos/luthfi/ibm.svg"
+  },
+  "AMAT": {
+    "src": "/stock-logos/luthfi/amat.webp",
+    "full": true
+  },
+  "LIN": {
+    "src": "/stock-logos/luthfi/lin.webp",
+    "full": true
+  },
+  "GS": {
+    "src": "/stock-logos/luthfi/gs.svg"
+  },
+  "GEV": {
+    "src": "/stock-logos/luthfi/gev.webp",
+    "full": true
+  },
+  "PEP": {
+    "src": "/stock-logos/luthfi/pep.svg"
+  },
+  "ABT": {
+    "src": "/stock-logos/luthfi/abt.svg"
+  },
+  "QCOM": {
+    "src": "/stock-logos/luthfi/qcom.svg"
+  },
+  "ARM": {
+    "src": "/stock-logos/luthfi/arm.svg"
+  },
+  "PFE": {
+    "src": "/stock-logos/luthfi/pfe.webp",
+    "full": true
+  },
+  "ACN": {
+    "src": "/stock-logos/luthfi/acn.svg"
+  },
+  "CRM": {
+    "src": "/stock-logos/luthfi/crm.svg"
+  },
+  "NVO": {
+    "src": "/stock-logos/luthfi/nvo.webp",
+    "full": true
+  },
+  "MRVL": {
+    "src": "/stock-logos/luthfi/mrvl.webp",
+    "full": true
+  },
+  "STX": {
+    "src": "/stock-logos/luthfi/stx.svg"
+  },
+  "PDD": {
+    "src": "/stock-logos/luthfi/pdd.webp",
+    "full": true
+  },
+  "WDC": {
+    "src": "/stock-logos/luthfi/wdc.svg"
+  },
+  "APP": {
+    "src": "/stock-logos/luthfi/app.webp",
+    "full": true
+  },
+  "SNDK": {
+    "src": "/stock-logos/luthfi/sndk.svg"
+  },
+  "DELL": {
+    "src": "/stock-logos/luthfi/dell.svg"
+  },
+  "MRNA": {
+    "src": "/stock-logos/luthfi/mrna.webp",
+    "full": true
+  },
+  "GLW": {
+    "src": "/stock-logos/luthfi/glw.webp",
+    "full": true
+  },
+  "CEG": {
+    "src": "/stock-logos/luthfi/ceg.webp",
+    "full": true
+  },
+  "ADBE": {
+    "src": "/stock-logos/luthfi/adbe.svg"
+  },
+  "MELI": {
+    "src": "/stock-logos/luthfi/meli.webp",
+    "full": true
+  },
+  "BE": {
+    "src": "/stock-logos/luthfi/be.webp",
+    "full": true
+  },
+  "HPE": {
+    "src": "/stock-logos/luthfi/hpe.webp",
+    "full": true
+  },
+  "HOOD": {
+    "src": "/stock-logos/luthfi/hood.svg"
+  },
+  "LITE": {
+    "src": "/stock-logos/luthfi/lite.webp",
+    "full": true
+  },
+  "COHR": {
+    "src": "/stock-logos/luthfi/cohr.webp",
+    "full": true
+  },
+  "NOK": {
+    "src": "/stock-logos/luthfi/nok.svg"
+  },
+  "VST": {
+    "src": "/stock-logos/luthfi/vst.webp",
+    "full": true
+  },
+  "TTWO": {
+    "src": "/stock-logos/luthfi/ttwo.svg"
+  },
+  "RKLB": {
+    "src": "/stock-logos/luthfi/rklb.webp",
+    "full": true
+  },
+  "ALAB": {
+    "src": "/stock-logos/luthfi/alab.webp",
+    "full": true
+  },
+  "NBIS": {
+    "src": "/stock-logos/luthfi/nbis.webp",
+    "full": true
+  },
+  "MSTR": {
+    "src": "/stock-logos/luthfi/mstr.svg"
+  },
+  "CRWV": {
+    "src": "/stock-logos/luthfi/crwv.webp",
+    "full": true
+  },
+  "CRDO": {
+    "src": "/stock-logos/luthfi/crdo.webp",
+    "full": true
+  },
+  "CBRS": {
+    "src": "/stock-logos/luthfi/cbrs.webp",
+    "full": true
+  },
+  "SMCI": {
+    "src": "/stock-logos/luthfi/smci.svg"
+  },
+  "RDDT": {
+    "src": "/stock-logos/luthfi/rddt.svg"
+  },
+  "GME": {
+    "src": "/stock-logos/luthfi/gme.webp",
+    "full": true
+  },
+  "CRCL": {
+    "src": "/stock-logos/luthfi/crcl.webp",
+    "full": true
+  },
+  "ASTS": {
+    "src": "/stock-logos/luthfi/asts.webp",
+    "full": true
+  },
+  "BMNR": {
+    "src": "/stock-logos/luthfi/bmnr.webp",
+    "full": true
+  },
+  "RIOT": {
+    "src": "/stock-logos/luthfi/riot.webp",
+    "full": true
+  },
+  "IREN": {
+    "src": "/stock-logos/luthfi/iren.webp",
+    "full": true
+  },
+  "WULF": {
+    "src": "/stock-logos/luthfi/wulf.webp",
+    "full": true
+  },
+  "OKLO": {
+    "src": "/stock-logos/luthfi/oklo.webp",
+    "full": true
+  },
+  "AAOI": {
+    "src": "/stock-logos/luthfi/aaoi.webp",
+    "full": true
+  },
+  "HIMS": {
+    "src": "/stock-logos/luthfi/hims.webp",
+    "full": true
+  },
+  "AMC": {
+    "src": "/stock-logos/luthfi/amc.webp",
+    "full": true
+  },
+  "USAR": {
+    "src": "/stock-logos/luthfi/usar.webp",
+    "full": true
+  },
+  "PENG": {
+    "src": "/stock-logos/luthfi/peng.webp",
+    "full": true
+  },
+  "AXTI": {
+    "src": "/stock-logos/luthfi/axti.webp",
+    "full": true
+  },
+  "GLXY": {
+    "src": "/stock-logos/luthfi/glxy.webp",
+    "full": true
+  },
+  "MARA": {
+    "src": "/stock-logos/luthfi/mara.webp",
+    "full": true
+  },
+  "WEN": {
+    "src": "/stock-logos/luthfi/wen.webp",
+    "full": true
+  },
+  "OPEN": {
+    "src": "/stock-logos/luthfi/open.webp",
+    "full": true
+  },
+  "SBET": {
+    "src": "/stock-logos/luthfi/sbet.webp",
+    "full": true
+  },
+  "FLNC": {
+    "src": "/stock-logos/luthfi/flnc.webp",
+    "full": true
+  },
+  "BOT": {
+    "src": "/stock-logos/luthfi/bot.webp",
+    "full": true
+  },
+  "BTGO": {
+    "src": "/stock-logos/luthfi/btgo.webp",
+    "full": true
+  }
+}

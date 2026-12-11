@@ -1,7 +1,26 @@
-import { xstocksTokenLogo } from "@/features/buy-stock/model/stock-logo-url";
-import type { AssetHistoryPoint, DateRangePreset, HomeDashboardData } from "@/types/home.types";
+import type {
+  AssetHistoryPoint,
+  DateRangePreset,
+  FeaturedStock,
+  HomeDashboardData,
+} from "@/types/home.types";
 
 const USD_TO_IDR = 16650;
+
+export const featuredApple: FeaturedStock = {
+  symbol: "AAPL",
+  name: "Apple",
+  subtitle: "AAPL · token saham",
+  priceIdr: 5_857_470,
+  priceUsd: 351.8,
+  change24hPct: 0.91,
+  sparkline: [
+    345.2, 346.1, 344.8, 347.0, 346.5, 348.2, 347.9, 349.1, 348.6, 350.4, 349.8, 351.1, 350.5,
+    351.8,
+  ],
+  href: "/stocks/aapl",
+  logoUrl: "/landing/goldify/brands/apple.svg",
+};
 
 const BASE_SERIES_OFFSETS = [
   -5600, -9200, -7800, -2100, 1400, -1800, -4500, -6100, -8300, -4200, -1100, 900, -2400, 600, 2100,
@@ -60,6 +79,7 @@ export function getEmptyHomeDashboard(): HomeDashboardData {
     rupiahBalanceIdr: 0,
     stockValueIdr: 0,
     sharesHeld: 0,
+    earnApyPct: 0,
     history: [],
     recentActivity: [],
     isEmptyAccount: true,
@@ -86,20 +106,7 @@ export function getMockHomeDashboard(params?: {
     stockValueIdr: 329_170,
     sharesHeld: 0.0562,
     sharesTicker: "AAPL",
-    featuredStock: {
-      symbol: "AAPL",
-      name: "Apple",
-      subtitle: "AAPL · token saham",
-      priceIdr: 5_857_470,
-      priceUsd: 351.8,
-      change24hPct: 0.91,
-      sparkline: [
-        345.2, 346.1, 344.8, 347.0, 346.5, 348.2, 347.9, 349.1, 348.6, 350.4, 349.8, 351.1, 350.5,
-        351.8,
-      ],
-      href: "/stocks/aapl",
-      logoUrl: xstocksTokenLogo("AAPLx"),
-    },
+    featuredStock: featuredApple,
     earnApyPct: 2.29,
     history,
     recentActivity: [
