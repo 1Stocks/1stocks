@@ -19,6 +19,26 @@ function signQuote(order: LedgerCommand, ledger: Ledger, secret: string) {
   return `mock.${signMockValue<Ticket>({ owner: ledger.id, order }, secret, "quote")}`;
 }
 
+function signBuyOffer(
+  offer: ReturnType<typeof priceBuy>[number],
+  amountAtomic: number,
+  expiresAt: number,
+  ledger: Ledger,
+  secret: string,
+) {
+  const order = {
+    id: randomUUID(),
+    type: "buy",
+    token: offer.token,
+    tokenAtomic: offer.tokenAtomic,
+    amountAtomic,
+    feeAtomic: offer.feeAtomic,
+    shares: offer.shares,
+    expiresAt,
+  } as const;
+  return { ...offer, quoteId: signQuote(order, ledger, secret) };
+}
+
 export function mockBuyQuotes(
   amountAtomic: string,
   ledger: Ledger,
@@ -30,23 +50,7 @@ export function mockBuyQuotes(
   const priced = priceBuy(market, amount);
   const scoring = assessIssuers(priced);
   const expiresAt = now + QUOTE_TTL_MS;
-  const offers = priced.map((offer) => ({
-    ...offer,
-    quoteId: signQuote(
-      {
-        id: randomUUID(),
-        type: "buy",
-        token: offer.token,
-        tokenAtomic: offer.tokenAtomic,
-        amountAtomic: amount,
-        feeAtomic: offer.feeAtomic,
-        shares: offer.shares,
-        expiresAt,
-      },
-      ledger,
-      secret,
-    ),
-  }));
+  const offers = priced.map((offer) => signBuyOffer(offer, amount, expiresAt, ledger, secret));
   return { offers, scoring, fetchedAt: now, expiresAt };
 }
 
@@ -78,10 +82,16 @@ export function executeMockQuote(
       ({ token }) => token === order.token,
     );
     if (updated && updated.tokenAtomic !== order.tokenAtomic) {
+      const expiresAt = now + QUOTE_TTL_MS;
       return {
         ok: false,
         code: "QUOTE_CHANGED",
         requotePct: (order.shares / updated.shares - 1) * 100,
+        quote: {
+          ...signBuyOffer(updated, order.amountAtomic, expiresAt, ledger, secret),
+          fetchedAt: now,
+          expiresAt,
+        },
       } as const;
     }
   }

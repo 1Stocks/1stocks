@@ -97,7 +97,9 @@ test("a change in the market session reports the price delta without booking the
   const result = executeMockQuote(seed, secret, offers[0].quoteId, "buy", closing);
   assert.ok(!result.ok && result.code === "QUOTE_CHANGED");
   assert.ok(result.requotePct !== 0);
+  assert.equal(result.quote.token, offers[0].token);
   assert.equal(seed.history.length, 0);
+  assert.equal(executeMockQuote(seed, secret, result.quote.quoteId, "buy", closing).ok, true);
 });
 
 test("AAPLB executes via the mock API contract and sales consume the best bids across holdings", () => {

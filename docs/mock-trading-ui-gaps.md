@@ -1,0 +1,25 @@
+# Daftar Gap UI untuk Roogry
+
+Basis kerja `main` di `cca00942ee9945050da9711b91bb56c176a48537`. PR #58 masih terbuka di `98d102c7e0122f626ea47012828513980141930c`. Kedua perubahan menyentuh `use-buy-stock.ts` dan `.env.example` di bagian yang berbeda. PR juga mengubah compare, review, holdings, history, dan pembentuk profil trading. Integrasi ledger memakai rute profil sebagai adaptor. [PR #58](https://github.com/1Stocks/1stocks/pull/58)
+
+| Elemen | File dan fungsi | Perilaku saat ini | Usulan dan dampak ke flow |
+| --- | --- | --- | --- |
+| AAPLB bisa dipilih | `buy-stock-page.tsx` · `BuyStockFlow`, `order-review.tsx` · `OrderReview`, `issuer-copy.ts` · `issuerField` dan `reviewRisk` | Review memakai dokumen, deskripsi risiko, dan tipe pembelian untuk AAPLon dan AAPLx. AAPLB tampil sebagai baris tidak tersedia di flow. API mock sudah bisa mengutip dan mencatat AAPLB. | Tambahkan kontrak khusus penerbit mock dan metadata review AAPLB. Compare bisa memilih ketiga penerbit, dan review tetap meneruskan pilihan pengguna. |
+| Estimasi saham dan kolom compare | `trade-panel.tsx` · `TradePanel` dan `estimateRow`, `quote-comparison-table.tsx` · `comparisonRows` dan `QuoteComparisonTable`, `order-review.tsx` · `OrderReview` | Panel memperkirakan saham memakai harga referensi. Compare dan review menampilkan jumlah token dan minimum. API sudah menghitung harga semua biaya, saham setara, syarat wajib, slippage, dan kualitas. | Gunakan estimasi kuotasi untuk saham setara di detail dan review. Tampilkan kolom sesuai artefak beserta penanda Dipilih di compare. Urutan dan pilihan penerbit tetap sama. |
+| Requote dan konfirmasi ulang | `use-buy-stock.ts` · `loadQuotes` dan `confirm`, `order-review.tsx` · `OrderReview` | Basis punya konfirmasi perubahan harga sebelum compare dan penanganan TTL. Saat harga berubah di review, API mengembalikan `QUOTE_CHANGED` dan `requotePct`, lalu layar memakai error yang sudah ada. | Tambahkan status requote di review, hitung ulang untuk penerbit yang sama dan minta konfirmasi ulang. Ini mencegah perubahan harga atau penerbit tanpa persetujuan. |
+| Riwayat dan bahasa status | `activity-tables.tsx` · `ActivityTables` dan `historyStatus`, `history-cards.tsx` dari PR #58 · `HistoryCards` | Tabel basis menampilkan pasangan saham dan label Diproses lalu Berhasil. API profil sudah menyertakan token dan biaya. Kartu PR #58 sudah membaca kedua field tersebut. | Setelah PR #58 tercakup, verifikasi token dan biaya muncul. Selaraskan label Diproses dengan artefak bila disepakati. Dampaknya hanya pada tampilan riwayat setelah order. |
+| Label pratinjau dan LI.FI | `order-review.tsx` · `OrderReview`, `purchase-success.tsx` · `PurchaseSuccess`, `compare-step.tsx` · `CompareStep` | Teks lama masih menyebut pratinjau dan LI.FI. Toast mock menyebut pengiriman dan keberhasilan order simulasi. | Tambahkan teks khusus simulasi bila disepakati. Layar review dan sukses tetap di posisi yang sama. |
+| Demo saat bursa tutup | `trade-panel.tsx` · `TradePanel` dan `trade-amount.ts` · `assessTrade` | Basis memblokir CTA jika bursa AS tutup. PR #58 sudah menghapus kondisi blokir itu dari penilaian jumlah. Tes browser menyimulasikan kondisi buka dan memakai ledger sebenarnya. | Verifikasi CTA di luar jam bursa saat basis sudah mencakup PR #58. Ini menentukan apakah demo dapat masuk ke compare di luar sesi AS. |
+| Portofolio, riwayat global, dan jual gabungan | `portfolio-page.tsx` · `PortfolioPage`, `history-page.tsx` · `HistoryPage`, `use-buy-stock.ts` · `submitTrade` | Halaman global membaca data wallet atau devnet. API `/api/mock/portfolio` menyediakan saldo, posisi, biaya perolehan, dan status. API jual mock bisa mengambil saham dari beberapa penerbit, sedangkan compare dan review yang ada mengasumsikan satu penerbit. | Hubungkan halaman global ke data mock dan tentukan cara menampilkan lot jual gabungan sebelum menghubungkan flow jual. Tab holdings dan riwayat di detail Apple sudah membaca ledger. |
+
+Toggle Rupiah/saham, slider nominal, dan tombol Deposit saat saldo kurang sudah tersedia melalui `TradePanel`. Transaksi deposit dan withdraw UI tetap menjadi pekerjaan terpisah.
+
+## Menjalankan demo
+
+Aktifkan `MOCK_TRADING=true` dan `NEXT_PUBLIC_MOCK_TRADING=true` pada aplikasi lalu jalankan server. Saldo awal Rp5.889.000 memakai angka profil statis. Posisi dan riwayat dimulai kosong. Reset tersedia di `POST /api/mock/reset` saat server berjalan dalam mode pengembangan. Penilaian penerbit, harga, dan jam perdagangan token memakai data simulasi.
+
+Penyimpanan lokal bertahan selama proses server berjalan. Di Vercel, isi `MOCK_LEDGER_SECRET` untuk memakai cookie bertanda tangan lintas request. Aplikasi browser menserialkan penulisan dengan Web Locks bila tersedia. Klien API langsung perlu menserialkan penulisan dan meneruskan cookie terbaru. Cookie lama yang disalin tetap dapat merepresentasikan snapshot lama. ID order disimpan untuk 10 transaksi terakhir, dan operasi baru ditolak sementara jika akan menggusur ID yang masih berlaku.
+
+```sh
+npm run test:e2e -w apps/web -- --config playwright.mock-trading.config.ts --project chromium
+```
