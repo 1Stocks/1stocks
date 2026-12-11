@@ -9,7 +9,9 @@ export interface LedgerStore {
   save(ledger: Ledger): string;
 }
 
-export function signMockValue<T>(value: T, secret: string, purpose: "ledger" | "quote") {
+type Purpose = "ledger" | "quote" | "devnet-order";
+
+export function signMockValue<T>(value: T, secret: string, purpose: Purpose) {
   const body = Buffer.from(JSON.stringify(value)).toString("base64url");
   const mac = createHmac("sha256", secret)
     .update(purpose)
@@ -19,7 +21,7 @@ export function signMockValue<T>(value: T, secret: string, purpose: "ledger" | "
   return `${body}.${mac}`;
 }
 
-export function readMockValue<T>(value: string, secret: string, purpose: "ledger" | "quote") {
+export function readMockValue<T>(value: string, secret: string, purpose: Purpose) {
   if (value.length > COOKIE_LIMIT || !/^[\w-]+\.[\w-]{43}$/.test(value)) return undefined;
   const [body, signature] = value.split(".");
   const mac = createHmac("sha256", secret).update(purpose).update(".").update(body).digest();

@@ -2,11 +2,14 @@ import "server-only";
 import type { NextRequest } from "next/server";
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
 import { readIdrxAmount, readShareAmount } from "@1stocks/core";
+import { isAddress } from "@solana/kit";
 
 import { stockQuoteService } from "@/server/stock-quotes";
 import { MIN_BUY_ATOMIC } from "@/server/mock-trading/ledger";
 import { mockStockQuotes } from "@/server/mock-trading/quote-adapter";
 import { mockLedgerSession, mockResponse, mockTradingEnabled } from "@/server/mock-trading/session";
+import { mockDevnetEnabled } from "@/server/mock-trading/devnet-config";
+import { getMockDevnetQuotes } from "@/server/mock-trading/devnet-orders";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,6 +30,16 @@ export async function GET(
   const amount = selling ? null : readIdrxAmount(url.searchParams.get("amountIdrx"));
   if (selling ? !shares : !amount) {
     return Response.json({ code: "INVALID_AMOUNT" }, { status: 400, headers });
+  }
+
+  if (stock.symbol === "AAPL" && mockDevnetEnabled()) {
+    const owner = url.searchParams.get("owner") ?? "";
+    if (!amount || !isAddress(owner)) return mockResponse({ code: "QUOTE_NOT_CONFIGURED" }, 503);
+    try {
+      return await getMockDevnetQuotes(amount, owner);
+    } catch {
+      return mockResponse({ code: "RPC_UNAVAILABLE" }, 503);
+    }
   }
 
   if (stock.symbol === "AAPL" && amount && mockTradingEnabled()) {

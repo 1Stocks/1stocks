@@ -4,17 +4,20 @@ import type {
   BuyToken,
   IssuerEvaluation,
   IssuerSelection,
+  StockQuoteResult,
   StockQuotesResponse,
 } from "@1stocks/shared";
 import { buyFlowReducer } from "../src/features/buy-stock/model/buy-flow-reducer";
 import type { QuoteSet, Step } from "../src/features/buy-stock/model/buy-types";
-import type { QuotedToken } from "../src/features/buy-stock/model/quote-display";
 
 const future = "2026-06-01T00:00:10.000Z";
 const past = "2026-06-01T00:00:00.000Z";
 const now = Date.parse("2026-06-01T00:00:05.000Z");
 
-function quoted(token: BuyToken, expiresAt = future): QuotedToken {
+function quoted(
+  token: BuyToken,
+  expiresAt = future,
+): Extract<StockQuoteResult, { status: "quoted" }> {
   return {
     status: "quoted",
     token,

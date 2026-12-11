@@ -30,3 +30,13 @@ export const WalletSessionContext = createContext<WalletSession>({ status: "unco
 export function useWalletSession() {
   return useContext(WalletSessionContext);
 }
+
+export function walletSolanaAddress(session: WalletSession) {
+  if (
+    session.status === "signed-in" &&
+    session.wallet.status === "ready" &&
+    session.wallet.chain === "solana"
+  ) {
+    return session.wallet.address;
+  }
+}

@@ -17,6 +17,8 @@ import { isCurrentQuote } from "./model/quote-display";
 import { presets, summarizeOffer } from "./model/offer-logic";
 import { isQuoteAbort, QuoteRequestError, requestQuotes } from "@/services/quote.service";
 import { useQuoteClock } from "./model/use-quote-clock";
+import type { MockDevnetSigner } from "@/types/mock-devnet.types";
+import { confirmDevnetOrder } from "./model/confirm-devnet-order";
 
 const initialStep: Step = { name: "detail" };
 
@@ -26,12 +28,13 @@ export type TradeOrder =
 
 export type PriceChange = { set: QuoteSet; quotedPerShare: string };
 
-export function useBuyStock(symbol: string) {
+export function useBuyStock(symbol: string, owner?: string) {
   const queryClient = useQueryClient();
   const locale = useActiveLocale();
   const [step, dispatch] = useReducer(buyFlowReducer, initialStep);
   const [isRequesting, setIsRequesting] = useState(false);
   const [requestError, setRequestError] = useState<QuoteProblem | null>(null);
+  const [devnetSignature, setDevnetSignature] = useState<string>();
   const [priceChange, setPriceChange] = useState<PriceChange | null>(null);
   const request = useRef<AbortController | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -50,6 +53,7 @@ export function useBuyStock(symbol: string) {
     mutationFn: (input: TradeOrder & { signal: AbortSignal }) =>
       requestQuotes({
         symbol,
+        owner,
         side: input.side,
         amountIdrx: input.side === "buy" ? input.amountIdrx : undefined,
         amountShares: input.side === "sell" ? input.amountShares : undefined,
@@ -175,7 +179,7 @@ export function useBuyStock(symbol: string) {
     dispatch({ type: "openReview", now: clickedAt });
   }
 
-  async function confirm() {
+  async function confirm(sign?: MockDevnetSigner) {
     if (step.name !== "review") return;
     const clickedAt = Date.now();
     if (!isCurrentQuote(step.review.quote, now)) {
@@ -198,6 +202,31 @@ export function useBuyStock(symbol: string) {
     }
     markNow(clickedAt);
     if (request.current || !isCurrentQuote(step.review.quote, clickedAt)) return;
+    if (step.review.set.data.cluster === "solana-devnet") {
+      if (!sign || !owner) return;
+      const controller = new AbortController();
+      request.current = controller;
+      setRequestError(null);
+      setIsRequesting(true);
+      try {
+        const signature = await confirmDevnetOrder(owner, step.review, sign, controller.signal);
+        if (request.current !== controller) return;
+        setDevnetSignature(signature);
+        dispatch({ type: "confirm", now: clickedAt });
+      } catch (error) {
+        if (request.current !== controller) return;
+        const code = error instanceof HttpError ? error.code : undefined;
+        setRequestError(code === "ORDER_PENDING" ? "ORDER_PENDING" : "DEVNET_ORDER_FAILED");
+      } finally {
+        void queryClient.invalidateQueries({ queryKey: ["trading-profile", symbol, owner] });
+        void queryClient.invalidateQueries({ queryKey: ["mock-devnet-wallet", owner] });
+        if (request.current === controller) {
+          request.current = null;
+          setIsRequesting(false);
+        }
+      }
+      return;
+    }
     if (
       process.env.NEXT_PUBLIC_MOCK_TRADING === "true" &&
       step.review.set.side === "buy" &&
@@ -268,6 +297,7 @@ export function useBuyStock(symbol: string) {
     presets,
     isRequesting,
     requestError,
+    devnetSignature,
     priceChange,
     offerSummary: offer ? summarizeOffer(offer, now) : null,
     comparison,

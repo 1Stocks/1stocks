@@ -4,6 +4,7 @@ import type {
   BuyToken,
   IssuerEvaluation,
   IssuerSelection,
+  StockQuoteResult,
   StockQuotesResponse,
 } from "@1stocks/shared";
 import type { QuoteSet } from "../src/features/buy-stock/model/buy-types";
@@ -12,7 +13,7 @@ import {
   isCurrentCandidate,
   summarizeOffer,
 } from "../src/features/buy-stock/model/offer-logic";
-import type { QuotedToken } from "../src/features/buy-stock/model/quote-display";
+type QuotedToken = Extract<StockQuoteResult, { status: "quoted" }>;
 
 const future = "2026-06-01T00:00:10.000Z";
 const past = "2026-06-01T00:00:00.000Z";

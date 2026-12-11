@@ -4,7 +4,7 @@ import { isAddress } from "@solana/kit";
 import type { BuyToken } from "@1stocks/shared";
 
 export function demoBuyConfig(token: BuyToken) {
-  if (process.env.MOCK_TRADING === "true") return null;
+  if (process.env.MOCK_TRADING === "true" || process.env.SOLANA_MOCK_DEVNET === "true") return null;
   const inventory = process.env.SOLANA_DEMO_INVENTORY_ADDRESS;
   const buyer = process.env.SOLANA_DEMO_BUYER_ADDRESS;
   if (!inventory || !buyer || !isAddress(inventory) || !isAddress(buyer)) return null;

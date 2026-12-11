@@ -7,6 +7,7 @@ import { WalletAddress } from "@/components/common/wallet-address";
 import { Button } from "@/components/ui/button";
 import { type Wallet } from "@/features/account/model/use-wallet-session";
 import { WalletBalance } from "./components/wallet-balance";
+import { MockIdrxBalance } from "./components/mock-idrx-balance";
 
 type AccountButtonProps = Pick<
   ComponentProps<typeof Button>,
@@ -16,6 +17,7 @@ type AccountButtonProps = Pick<
 export function WalletDetails({
   wallet,
   showBalance = false,
+  mockDevnet = false,
   variant = "secondary",
   size = "default",
   shape,
@@ -23,6 +25,7 @@ export function WalletDetails({
 }: {
   wallet: Wallet;
   showBalance?: boolean;
+  mockDevnet?: boolean;
 } & AccountButtonProps) {
   const t = useTranslations("account");
   const common = useTranslations("common");
@@ -58,9 +61,13 @@ export function WalletDetails({
           <DetailList>
             <DetailRow label={label} value={<WalletAddress address={wallet.address} />} />
           </DetailList>
-          {showBalance && wallet.chain === "solana" ? (
-            <WalletBalance address={wallet.address} />
-          ) : null}
+          {showBalance &&
+            wallet.chain === "solana" &&
+            (mockDevnet ? (
+              <MockIdrxBalance owner={wallet.address} />
+            ) : (
+              <WalletBalance address={wallet.address} />
+            ))}
         </>
       );
     }

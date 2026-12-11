@@ -3,12 +3,12 @@ import { z } from "zod";
 
 const rpc = createSolanaRpc("https://api.devnet.solana.com");
 const shape = z.object({
-  quoteId: z.string().min(1).max(256),
+  quoteId: z.string().min(1).max(2_000),
   signature: z.string().refine(isSignature),
   lastHeight: z.string().regex(/^\d+$/),
   amount: z.string().regex(/^\d{1,12}$/),
   output: z.string().regex(/^\d{1,20}$/),
-  token: z.enum(["AAPLx", "AAPLon"]),
+  token: z.enum(["AAPLx", "AAPLon", "AAPLB"]),
   timestamp: z.number().int(),
   status: z.enum(["pending", "confirmed", "failed"]),
 });

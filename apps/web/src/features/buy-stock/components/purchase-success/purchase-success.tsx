@@ -7,6 +7,7 @@ import { tokenRegistry } from "@1stocks/shared";
 import { useTranslations } from "next-intl";
 import { DetailList, DetailRow } from "@/components/common/detail-list";
 import { Button } from "@/components/ui/button";
+import { ExternalLink } from "@/components/common/external-link";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   Empty,
@@ -32,13 +33,16 @@ export function PurchaseSuccess({
   review,
   headingRef,
   onBack,
+  devnetSignature,
 }: {
   name: string;
   review: Review;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onBack: () => void;
+  devnetSignature?: string;
 }) {
   const t = useTranslations("buyStock");
+  const demo = useTranslations("demoBuy");
   const locale = useActiveLocale();
   const quote = review.quote;
   return (
@@ -54,12 +58,16 @@ export function PurchaseSuccess({
               ref={headingRef}
               className="text-2xl font-semibold tracking-tight outline-none"
             >
-              {review.set.side === "sell"
-                ? t("trade.justSoldTitle", { name })
-                : t("trade.justBoughtTitle", { name })}
+              {devnetSignature
+                ? demo("mockBought", { name })
+                : review.set.side === "sell"
+                  ? t("trade.justSoldTitle", { name })
+                  : t("trade.justBoughtTitle", { name })}
             </h1>
           </EmptyTitle>
-          <EmptyDescription>{t("previewSummary")}</EmptyDescription>
+          <EmptyDescription>
+            {devnetSignature ? demo("confirmed") : t("previewSummary")}
+          </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <DetailList className="text-left">
@@ -100,9 +108,17 @@ export function PurchaseSuccess({
             <Button variant="secondary" type="button" onClick={onBack}>
               {t("backToStock")}
             </Button>
-            <Button variant="link" nativeButton={false} render={<Link href="/demo-devnet" />}>
-              {t("tryDevnet")}
-            </Button>
+            {devnetSignature ? (
+              <ExternalLink
+                href={`https://explorer.solana.com/tx/${devnetSignature}?cluster=devnet`}
+              >
+                {demo("explorer")}
+              </ExternalLink>
+            ) : (
+              <Button variant="link" nativeButton={false} render={<Link href="/demo-devnet" />}>
+                {t("tryDevnet")}
+              </Button>
+            )}
           </div>
         </EmptyContent>
       </Empty>

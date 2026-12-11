@@ -136,7 +136,9 @@ export function ActivityTables({ profile }: { profile: TradingProfile }) {
                     {formatDecimalPoint(row.shares, locale)}
                   </TableCell>
                   <TableCell className="font-mono tabular-nums">
-                    {formatRupiah(row.averagePriceIdr, locale)}
+                    {row.averagePriceIdr === null
+                      ? t("trade.priceUnavailable")
+                      : formatRupiah(row.averagePriceIdr, locale)}
                   </TableCell>
                   <TableCell className="font-mono tabular-nums">
                     {formatRupiah(row.valueIdr, locale)}

@@ -1,8 +1,8 @@
-import type { StockQuoteResult } from "@1stocks/shared";
+import type { TradingQuote } from "@/types/quote.types";
 import type { Locale } from "@/i18n/config";
 import { formatNumber } from "@/lib/formatters";
 
-export type QuotedToken = Extract<StockQuoteResult, { status: "quoted" }>;
+export type QuotedToken = Extract<TradingQuote, { status: "quoted" }>;
 
 const grouped = {
   id: /^(?:\d+|\d{1,3}(?:\.\d{3})+)$/,

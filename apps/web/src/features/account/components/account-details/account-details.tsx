@@ -57,11 +57,18 @@ export function AccountProfile({ security = false }: { security?: boolean }) {
   );
 }
 
-export function PortfolioWallet() {
+export function PortfolioWallet({ mockDevnet }: { mockDevnet?: boolean }) {
   const t = useTranslations("account");
   const session = useWalletSession();
   if (session.status === "signed-in") {
-    return <WalletDetails wallet={session.wallet} variant="secondary" showBalance />;
+    return (
+      <WalletDetails
+        wallet={session.wallet}
+        variant="secondary"
+        showBalance
+        mockDevnet={mockDevnet}
+      />
+    );
   }
   if (session.status === "unconfigured") {
     return <p className="text-sm text-muted-foreground">{t("guestWallet")}</p>;

@@ -21,7 +21,12 @@
     "explorer": "View on Solana Explorer",
     "check": "Check status",
     "history": "View purchase history",
-    "historyTitle": "Solana Devnet purchases in this browser"
+    "historyTitle": "Solana Devnet purchases in this browser",
+    "idrxBalance": "Balance: {amount} IDRX",
+    "mockAsset": "Solana Devnet test token",
+    "mockBought": "{name} devnet purchase complete",
+    "noMockHoldings": "This wallet has no test stock holdings yet.",
+    "sponsored": "The demo operator pays devnet SOL fees and token account rent. Test IDRX payment and test stock delivery happen in one transaction."
   },
   "common": {
     "skipToContent": "Skip to main content",
@@ -1476,6 +1481,8 @@
     "quoteNotConfigured": "The LI.FI estimate service is not connected.",
     "invalidAmount": "Check the rupiah amount.",
     "quoteLoadFailed": "The estimate could not be loaded. Request it again.",
+    "devnetOrderPending": "The devnet order is awaiting confirmation. Check your history before trying again.",
+    "devnetOrderFailed": "The devnet purchase is unconfirmed. Check your IDRX balance, quote and wallet approval.",
     "balanceNotConfigured": "Devnet balance is not configured.",
     "balanceUnavailable": "Devnet balance could not be loaded."
   }

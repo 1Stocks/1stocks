@@ -1,4 +1,4 @@
-import type { StockQuotesResponse } from "@1stocks/shared";
+import type { TradingQuotes } from "@/types/quote.types";
 import type { QuotedToken } from "./quote-display";
 
 export type BuyStockOfferKey =
@@ -35,6 +35,8 @@ export type BuyStockOfferKey =
   | "gaps.priceImpact";
 
 export type ErrorOfferKey =
+  | "devnetOrderPending"
+  | "devnetOrderFailed"
   | "quote.noRoute"
   | "quote.timeout"
   | "quote.rateLimited"
@@ -57,7 +59,7 @@ export type OfferSummary = {
 export type QuoteSet = {
   amount: string;
   side: "buy" | "sell";
-  data: StockQuotesResponse;
+  data: TradingQuotes;
 };
 export type Review = { set: QuoteSet; quote: QuotedToken };
 

@@ -15,7 +15,7 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useActiveLocale } from "@/i18n/use-locale";
-import { formatDecimalPoint, formatRupiah } from "@/lib/formatters";
+import { formatDecimalPoint, formatNumber, formatRupiah } from "@/lib/formatters";
 import type { TradingProfile } from "@/types/trading-profile.types";
 import type { QuoteProblem } from "../../../../model/buy-types";
 import { requestErrorMessage } from "../../../../model/offer-logic";
@@ -67,7 +67,7 @@ export function TradePanel({
     rawAmount,
     locale,
     tradable: profile.tradable,
-    marketOpen: profile.marketOpen,
+    marketOpen: profile.marketOpen || profile.mockDevnet === true,
     accountRestricted: profile.accountRestricted,
     minOrderIdr: profile.minOrderIdr,
     balanceIdr: profile.balanceIdr,
@@ -138,6 +138,7 @@ export function TradePanel({
         </ToggleGroupItem>
         <ToggleGroupItem
           value="sell"
+          disabled={profile.mockDevnet}
           className="aria-pressed:bg-destructive aria-pressed:text-destructive-foreground"
         >
           {t("trade.sell")}
@@ -206,12 +207,16 @@ export function TradePanel({
               ? unit === "idr"
                 ? t("trade.holdingValue")
                 : t("trade.owned")
-              : t("trade.balance")}
+              : profile.mockDevnet
+                ? "IDRX"
+                : t("trade.balance")}
           </dt>
           <dd className="font-mono tabular-nums">
             {sell && unit === "shares"
               ? t("trade.sharesUnit", { amount: formatShares(profile.holdingsShares, locale) })
-              : formatRupiah(sell ? (holdingValue ?? 0) : profile.balanceIdr, locale)}
+              : profile.mockDevnet
+                ? formatNumber(profile.balanceIdr, locale, { maximumFractionDigits: 2 })
+                : formatRupiah(sell ? (holdingValue ?? 0) : profile.balanceIdr, locale)}
           </dd>
         </div>
         {estimate ? (

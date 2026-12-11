@@ -11,6 +11,7 @@ const serverEnv = {
   OPENAI_API_KEY: "",
   NEWSLETTER_SIGNUP_URL: "",
   SOLANA_DEVNET_RPC_URL: "",
+  SOLANA_MOCK_DEVNET: "false",
   MULTICHAIN_QUOTE_PREVIEW: "",
   SOLANA_DEMO_TOKEN_REGISTRY: "",
   // Public placeholder so the demo page can show the signed-out gate.

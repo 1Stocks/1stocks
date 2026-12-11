@@ -5,6 +5,7 @@ import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
 import { demoBuyConfig } from "@/server/devnet-buy-config";
 import { BuyStockPage } from "@/features/buy-stock";
 import { findCatalogInstrument } from "@/server/trading-profile";
+import { mockDevnetEnabled } from "@/server/mock-trading/devnet-config";
 
 export const dynamic = "force-dynamic";
 
@@ -33,8 +34,16 @@ export default async function StockRoute({
   const instrument = findCatalogInstrument(symbol);
   if (!instrument) notFound();
   const side = (await searchParams).side === "sell" ? "sell" : "buy";
+  const mockDevnet = mockDevnetEnabled();
   const demos = findSupportedStock(instrument.ticker)
     ? { AAPLx: demoBuyConfig("AAPLx"), AAPLon: demoBuyConfig("AAPLon") }
     : null;
-  return <BuyStockPage symbol={instrument.ticker} initialSide={side} demos={demos} />;
+  return (
+    <BuyStockPage
+      symbol={instrument.ticker}
+      initialSide={mockDevnet ? "buy" : side}
+      demos={demos}
+      mockDevnet={mockDevnet}
+    />
+  );
 }

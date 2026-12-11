@@ -21,7 +21,12 @@
     "explorer": "Lihat di Solana Explorer",
     "check": "Cek status",
     "history": "Lihat riwayat beli",
-    "historyTitle": "Pembelian Solana Devnet di browser ini"
+    "historyTitle": "Pembelian Solana Devnet di browser ini",
+    "idrxBalance": "Saldo {amount} IDRX",
+    "mockAsset": "Token uji Solana Devnet",
+    "mockBought": "Beli {name} di devnet berhasil",
+    "noMockHoldings": "Belum ada saham uji di wallet ini.",
+    "sponsored": "Operator demo membayar biaya SOL devnet dan sewa akun token. Pembayaran IDRX uji dan penerimaan saham uji terjadi dalam satu transaksi."
   },
   "common": {
     "skipToContent": "Ke konten utama",
@@ -1476,6 +1481,8 @@
     "quoteNotConfigured": "Layanan estimasi LI.FI belum terhubung.",
     "invalidAmount": "Periksa kembali nominal rupiah.",
     "quoteLoadFailed": "Estimasi belum bisa dimuat. Coba minta estimasi lagi.",
+    "devnetOrderPending": "Order devnet masih menunggu konfirmasi. Cek riwayat sebelum mencoba lagi.",
+    "devnetOrderFailed": "Pembelian devnet belum terkonfirmasi. Periksa saldo IDRX, kuotasi, dan persetujuan wallet.",
     "balanceNotConfigured": "Saldo devnet belum dikonfigurasi.",
     "balanceUnavailable": "Saldo devnet belum bisa dimuat."
   }

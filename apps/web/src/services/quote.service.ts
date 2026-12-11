@@ -1,6 +1,5 @@
-import type { StockQuotesResponse } from "@1stocks/shared";
 import { fetchJson, HttpError } from "@/lib/http-client";
-import type { QuoteProblem } from "@/types/quote.types";
+import type { QuoteProblem, TradingQuotes } from "@/types/quote.types";
 import endpoint from "./endpoint.constant";
 
 const QUOTE_TIMEOUT_MS = 12_000;
@@ -38,12 +37,14 @@ export async function requestQuotes({
   side = "buy",
   amountIdrx,
   amountShares,
+  owner,
   signal,
 }: {
   symbol: string;
   side?: "buy" | "sell";
   amountIdrx?: string;
   amountShares?: string;
+  owner?: string;
   signal?: AbortSignal;
 }) {
   const query = new URLSearchParams(
@@ -51,8 +52,9 @@ export async function requestQuotes({
       ? { side: "sell", amountShares: amountShares ?? "" }
       : { amountIdrx: amountIdrx ?? "" },
   );
+  if (owner) query.set("owner", owner);
   try {
-    return await fetchJson<StockQuotesResponse>(`${endpoint.QUOTES}/${symbol}?${query}`, {
+    return await fetchJson<TradingQuotes>(`${endpoint.QUOTES}/${symbol}?${query}`, {
       signal,
       cache: "no-store",
       timeoutMs: QUOTE_TIMEOUT_MS,

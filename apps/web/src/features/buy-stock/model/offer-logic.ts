@@ -1,9 +1,5 @@
-import type {
-  IssuerComparisonGap,
-  IssuerEvaluation,
-  IssuerSelection,
-  QuoteErrorCode,
-} from "@1stocks/shared";
+import type { IssuerComparisonGap, QuoteErrorCode } from "@1stocks/shared";
+import type { TradingIssuerEvaluation, TradingSelection } from "@/types/quote.types";
 import type {
   BuyStockOfferKey,
   ErrorOfferKey,
@@ -52,6 +48,10 @@ export function quoteErrorMessage(code: QuoteErrorCode): OfferMessage {
 
 export function requestErrorMessage(problem: QuoteProblem): OfferMessage {
   switch (problem) {
+    case "ORDER_PENDING":
+      return errorMessage("devnetOrderPending");
+    case "DEVNET_ORDER_FAILED":
+      return errorMessage("devnetOrderFailed");
     case "QUOTE_NOT_CONFIGURED":
       return errorMessage("quoteNotConfigured");
     case "INVALID_AMOUNT":
@@ -104,7 +104,7 @@ export function gapMessage(gap: IssuerComparisonGap): OfferMessage {
 }
 
 function unavailableDecision(
-  reason: Extract<IssuerSelection["decision"], { status: "unavailable" }>["reason"],
+  reason: Extract<TradingSelection["decision"], { status: "unavailable" }>["reason"],
 ): Pick<OfferSummary, "title" | "detail"> {
   switch (reason) {
     case "NO_FRESH_ROUTES":
@@ -131,7 +131,7 @@ function unavailableDecision(
 }
 
 export function describeDecision(
-  decision: IssuerSelection["decision"],
+  decision: TradingSelection["decision"],
 ): Pick<OfferSummary, "title" | "detail"> {
   switch (decision.status) {
     case "recommended":
@@ -151,7 +151,7 @@ export function describeDecision(
 }
 
 export function explainExclusion(
-  reason: Extract<IssuerEvaluation, { status: "excluded" }>["reason"],
+  reason: Extract<TradingIssuerEvaluation, { status: "excluded" }>["reason"],
 ): OfferMessage {
   switch (reason) {
     case "UNSUPPORTED_SOLANA":
@@ -184,7 +184,7 @@ export function findQuote(set: QuoteSet, quoteId: string, token: QuotedToken["to
 
 export function isCurrentCandidate(
   set: QuoteSet,
-  candidate: Extract<IssuerEvaluation, { status: "quotable" }>,
+  candidate: Extract<TradingIssuerEvaluation, { status: "quotable" }>,
   now: number,
 ) {
   const quote = findQuote(set, candidate.quoteId, candidate.token);

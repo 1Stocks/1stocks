@@ -1,52 +1,53 @@
-import type {
-  BuyToken,
-  IssuerSelection,
-  PurchaseRoute,
-  StockQuoteResult,
-  StockQuotesResponse,
-} from "@1stocks/shared";
+import type { PurchaseRoute } from "@1stocks/shared";
 import type { MockAssessment } from "@/types/mock-trading.types";
+import type { TradingQuote, TradingQuotes, TradingSelection } from "@/types/quote.types";
 import { mockBuyQuotes } from "./aggregator";
 import { assessIssuers } from "./assessment";
 import { TOKEN_SCALE, type Ledger } from "./ledger";
+import type { mockDevnetAssets } from "./devnet-config";
+
+export function stockOutputAtomic(units: number, decimals: number) {
+  return (BigInt(units) * 10n ** BigInt(decimals - 8)).toString();
+}
 
 export function mockStockQuotes(
   amountAtomic: string,
   ledger: Ledger,
   secret: string,
   now?: number,
-): StockQuotesResponse & { mock: true; scoring: MockAssessment } {
-  const { offers, scoring, fetchedAt, expiresAt } = mockBuyQuotes(
-    amountAtomic,
-    ledger,
-    secret,
-    now,
-  );
+): TradingQuotes & { mock: true; scoring: MockAssessment } {
+  return adaptMockQuotes(amountAtomic, mockBuyQuotes(amountAtomic, ledger, secret, now));
+}
+
+export function adaptMockQuotes(
+  amountAtomic: string,
+  { offers, scoring, fetchedAt, expiresAt }: ReturnType<typeof mockBuyQuotes>,
+  assets?: NonNullable<ReturnType<typeof mockDevnetAssets>>,
+): TradingQuotes & { mock: true; scoring: MockAssessment } {
   const input = {
     symbol: "IDRX",
-    mint: "DEMO-IDRX-1STOCKS",
+    mint: assets?.idrx ?? "DEMO-IDRX-1STOCKS",
     decimals: 2,
     amountAtomic,
   } as const;
-  // The current review reads issuer documents and risk copy for these two tokens only.
-  const supported = offers.filter(
-    (offer): offer is typeof offer & { token: BuyToken } => offer.token !== "AAPLB",
-  );
-  const selection: IssuerSelection = {
+  const supported = assets ? offers : offers.filter(({ token }) => token !== "AAPLB");
+  const selection: TradingSelection = {
     candidates: [],
     decision: { status: "unavailable", reason: "NO_FRESH_ROUTES" },
   };
-  const best = assessIssuers(supported).winner;
-  const quotes: StockQuoteResult[] = supported.map((offer) => {
+  const best = assets ? scoring.winner : assessIssuers(supported).winner;
+  const quotes: TradingQuote[] = supported.map((offer) => {
+    const asset = assets?.stocks[offer.token];
+    const decimals = asset?.decimals ?? 8;
     const output = {
       symbol: offer.token,
-      mint: `DEMO-${offer.token}-1STOCKS`,
-      decimals: 8,
-      amountAtomic: String(offer.tokenAtomic),
+      mint: asset?.mint ?? `DEMO-${offer.token}-1STOCKS`,
+      decimals,
+      amountAtomic: stockOutputAtomic(offer.tokenAtomic, decimals),
     };
     const route: PurchaseRoute = {
       id: `mock-${offer.token}`,
-      issuer: offer.token === "AAPLon" ? "ondo" : "xstocks",
+      issuer: offer.token === "AAPLB" ? "bstocks" : offer.token === "AAPLon" ? "ondo" : "xstocks",
       funding: { chainId: "mock", address: input.mint },
       deployment: { chainId: "mock", address: output.mint },
       provider: "Mock",
@@ -93,10 +94,12 @@ export function mockStockQuotes(
       costData: "reported",
     };
   });
-  selection.candidates.push({ token: "AAPLB", status: "excluded", reason: "UNSUPPORTED_SOLANA" });
+  if (!assets) {
+    selection.candidates.push({ token: "AAPLB", status: "excluded", reason: "UNSUPPORTED_SOLANA" });
+  }
   return {
-    source: "LI.FI",
-    cluster: "solana-mainnet",
+    source: assets ? "mock" : "LI.FI",
+    cluster: assets ? "solana-devnet" : "solana-mainnet",
     mode: "quote-only",
     mock: true,
     side: "buy",

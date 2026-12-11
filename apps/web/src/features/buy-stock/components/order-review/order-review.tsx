@@ -24,7 +24,11 @@ import { RequestError } from "../request-error";
 
 import dynamic from "next/dynamic";
 import type { DemoBuyConfig } from "@/types/devnet-buy";
+import type { MockDevnetSigner } from "@/types/mock-devnet.types";
 const DevnetBuy = dynamic(() => import("../devnet-buy/devnet-buy").then((m) => m.DevnetBuy));
+const MockDevnetConfirm = dynamic(() =>
+  import("./components/mock-devnet-confirm").then((m) => m.MockDevnetConfirm),
+);
 
 export function OrderReview({
   demo,
@@ -45,7 +49,7 @@ export function OrderReview({
   requestError: QuoteProblem | null;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onBack: () => void;
-  onConfirm: () => void;
+  onConfirm: (sign?: MockDevnetSigner) => void;
 }) {
   const t = useTranslations("buyStock");
   const [buying, setBuying] = useState(false);
@@ -53,6 +57,7 @@ export function OrderReview({
   const locale = useActiveLocale();
   const quote = review.quote;
   const isBuy = review.set.side === "buy";
+  const devnet = review.set.data.cluster === "solana-devnet";
   const route = quote.router ? t("routeVia", { router: quote.router }) : t("routeDirect");
   if (isBuy && buying && demo)
     return (
@@ -93,7 +98,14 @@ export function OrderReview({
           />
           <DetailRow label={t("token")} value={quote.token} />
           <DetailRow label={t("issuer")} value={tokenRegistry[quote.token].issuer} />
-          <DetailRow label={t("instrument")} value={issuerField(quote.token, "instrument", t)} />
+          <DetailRow
+            label={t("instrument")}
+            value={
+              devnet || quote.token === "AAPLB"
+                ? d("mockAsset")
+                : issuerField(quote.token, "instrument", t)
+            }
+          />
           <DetailRow
             label={t("estimatedReceived")}
             value={<strong>{formatQuantity(quote.output, locale)}</strong>}
@@ -115,10 +127,16 @@ export function OrderReview({
         <FeeBreakdown title={t("networkFees")} costs={quote.gasCosts} />
         <div className="grid gap-2 border-t pt-3">
           <h3 className="text-sm font-medium">{t("riskTitle")}</h3>
-          <p className="text-sm text-muted-foreground">{reviewRisk(quote.token, t)}</p>
-          <ExternalLink href={issuerProfiles[quote.token].documentUrl}>
-            {t("issuerDocument")}
-          </ExternalLink>
+          {devnet || quote.token === "AAPLB" ? (
+            <p className="text-sm text-muted-foreground">{d("sponsored")}</p>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground">{reviewRisk(quote.token, t)}</p>
+              <ExternalLink href={issuerProfiles[quote.token].documentUrl}>
+                {t("issuerDocument")}
+              </ExternalLink>
+            </>
+          )}
         </div>
         <Collapsible>
           <CollapsibleTrigger className="text-sm text-muted-foreground">
@@ -133,13 +151,13 @@ export function OrderReview({
             </p>
           </CollapsibleContent>
         </Collapsible>
-        <p className="text-sm text-muted-foreground">{t("orderNote")}</p>
+        {!devnet && <p className="text-sm text-muted-foreground">{t("orderNote")}</p>}
         {!isCurrent ? (
           <p className="text-sm text-destructive" role="alert">
             {t("expiredContinue")}
           </p>
         ) : null}
-        {isBuy ? (
+        {isBuy && !devnet ? (
           demo && BigInt(review.set.amount) <= 5000000n ? (
             <Button disabled={!isCurrent || isRequesting} onClick={() => setBuying(true)}>
               {d("title")}
@@ -149,9 +167,20 @@ export function OrderReview({
           )
         ) : null}
         <RequestError problem={requestError} />
-        <Button type="button" className="w-full" disabled={isRequesting} onClick={onConfirm}>
-          {isRequesting ? t("refreshing") : isCurrent ? t("finishPreview") : t("refreshEstimate")}
-        </Button>
+        {devnet && isCurrent ? (
+          <MockDevnetConfirm disabled={isRequesting} confirm={onConfirm}>
+            {isRequesting ? d("preparing") : d("authorize")}
+          </MockDevnetConfirm>
+        ) : (
+          <Button
+            type="button"
+            className="w-full"
+            disabled={isRequesting}
+            onClick={() => onConfirm()}
+          >
+            {isRequesting ? t("refreshing") : isCurrent ? t("finishPreview") : t("refreshEstimate")}
+          </Button>
+        )}
       </CardContent>
     </Card>
   );
