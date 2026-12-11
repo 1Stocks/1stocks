@@ -179,8 +179,8 @@ export function TradePanel({
         >
           {t("trade.buy")}
         </ToggleGroupItem>
-        <ToggleGroupItem 
-          value="sell" 
+        <ToggleGroupItem
+          value="sell"
           className="h-12 w-full rounded-lg text-lg leading-5 font-medium text-muted-foreground aria-pressed:bg-destructive aria-pressed:font-semibold aria-pressed:text-primary-foreground"
         >
           {t("trade.sell")}

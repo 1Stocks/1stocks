@@ -182,7 +182,12 @@ export function IssuerAnalysis({ amount, symbol }: { amount: string; symbol: str
         ) : null}
 
         {session.status !== "signed-in" ? null : (
-          <Button type="button" className="w-fit" disabled={state === "loading"} onClick={() => void load()}>
+          <Button
+            type="button"
+            className="w-fit"
+            disabled={state === "loading"}
+            onClick={() => void load()}
+          >
             {state === "loading" ? <Spinner /> : null}
             {actionLabel(state, t)}
           </Button>

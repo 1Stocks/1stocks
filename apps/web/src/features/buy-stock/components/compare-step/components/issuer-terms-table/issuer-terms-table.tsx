@@ -47,7 +47,9 @@ export function IssuerTermsTable({ set }: { set: QuoteSet }) {
   return (
     <Card aria-labelledby="issuer-terms" className="pb-0">
       <CardHeader>
-        <CardTitle id="issuer-terms" className="text-lg font-semibold">{t("termsTitle")}</CardTitle>
+        <CardTitle id="issuer-terms" className="text-lg font-semibold">
+          {t("termsTitle")}
+        </CardTitle>
       </CardHeader>
       <CardContent className="grid gap-4 px-0">
         <Table>
@@ -79,7 +81,7 @@ export function IssuerTermsTable({ set }: { set: QuoteSet }) {
                   {labels[field]}
                 </TableCell>
                 {columns.map(({ token }) => (
-                  <TableCell key={token} className="px-4 whitespace-normal py-4">
+                  <TableCell key={token} className="px-4 py-4 whitespace-normal">
                     {issuerField(token, field, t)}
                   </TableCell>
                 ))}
@@ -91,7 +93,7 @@ export function IssuerTermsTable({ set }: { set: QuoteSet }) {
                 {t("costBasis")}
               </TableCell>
               {columns.map(({ token, evaluation, quote }) => (
-                <TableCell key={token} className="px-4 whitespace-normal py-4">
+                <TableCell key={token} className="px-4 py-4 whitespace-normal">
                   {evaluation?.costPerShare ? (
                     <p>
                       {t("costPerShare", {

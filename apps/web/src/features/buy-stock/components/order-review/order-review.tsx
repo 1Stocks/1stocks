@@ -105,14 +105,14 @@ export function OrderReview({
         <ArrowLeft />
         {t("backToTokens")}
       </Button>
-      
+
       <Card>
         <CardHeader>
           <CardTitle className="text-lg font-semibold">{t("reviewTitle", { name })}</CardTitle>
         </CardHeader>
 
         <CardContent className="grid gap-5">
-          <div className="flex flex-col gap-3 items-center rounded-xl bg-secondary px-4 pt-4 pb-3">
+          <div className="flex flex-col items-center gap-3 rounded-xl bg-secondary px-4 pt-4 pb-3">
             <p className="font-mono text-2xl leading-tight font-semibold break-words tabular-nums sm:text-3xl">
               {paid}
             </p>
@@ -207,10 +207,7 @@ export function OrderReview({
           <div className="rounded-lg bg-secondary px-3 py-2.5 text-sm">
             <p className="font-medium">{t("riskTitle")}</p>
             <p className="mt-1 text-muted-foreground">{reviewRisk(quote.token, t)}</p>
-            <ExternalLink
-              href={issuerProfiles[quote.token].documentUrl}
-              className="mt-2"
-            >
+            <ExternalLink href={issuerProfiles[quote.token].documentUrl} className="mt-2">
               {t("issuerDocument")}
             </ExternalLink>
           </div>

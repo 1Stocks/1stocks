@@ -84,22 +84,35 @@ export function CompareStep({
         </CardHeader>
 
         <CardContent className="grid gap-4">
-          <div className="flex gap-3 items-center justify-between rounded-xl bg-secondary px-4 pt-4 pb-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-secondary px-4 pt-4 pb-3">
             <p className="font-mono text-2xl leading-tight font-semibold break-words tabular-nums sm:text-3xl">
               {step.set.side === "sell"
                 ? formatDecimalPoint(step.set.amount, locale)
                 : formatIdr(step.set.amount, locale)}
             </p>
 
-            <Button variant="secondary" type="button" className="hidden sm:inline-block" disabled={isRequesting} onClick={onRefresh}>
+            <Button
+              variant="secondary"
+              type="button"
+              className="hidden sm:inline-block"
+              disabled={isRequesting}
+              onClick={onRefresh}
+            >
               {isRequesting ? t("refreshing") : t("refreshEstimate")}
             </Button>
 
-            <Button variant="secondary" size="icon" type="button" className="flex sm:hidden" disabled={isRequesting} onClick={onRefresh}>
-              <RefreshCcw className={isRequesting ? 'animate-spin' : ''} />
+            <Button
+              variant="secondary"
+              size="icon"
+              type="button"
+              className="flex sm:hidden"
+              disabled={isRequesting}
+              onClick={onRefresh}
+            >
+              <RefreshCcw className={isRequesting ? "animate-spin" : ""} />
             </Button>
           </div>
-          
+
           {summary ? <DecisionCallout title={summary.title} detail={summary.detail} /> : null}
 
           <RequestError problem={requestError} />
@@ -111,9 +124,8 @@ export function CompareStep({
             isRequesting={isRequesting}
             onSelect={onSelect}
           />
-
         </CardContent>
-        
+
         <CardFooter className="flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
           <p className="text-sm text-muted-foreground">{t("compareFootnote")}</p>
           <Button
