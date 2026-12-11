@@ -2,8 +2,13 @@
 
 import { useEffect, useReducer, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { useActiveLocale } from "@/i18n/use-locale";
+import { mockTradingMessages } from "@/i18n/mock-trading-messages";
+import { HttpError } from "@/lib/http-client";
+import { requestMockOrder } from "@/services/mock-trading.service";
 import { amountSchema, type AmountForm } from "./model/buy-schema";
 import { buyFlowReducer } from "./model/buy-flow-reducer";
 import type { QuoteDestination, QuoteProblem, QuoteSet, Step } from "./model/buy-types";
@@ -22,6 +27,8 @@ export type TradeOrder =
 export type PriceChange = { set: QuoteSet; quotedPerShare: string };
 
 export function useBuyStock(symbol: string) {
+  const queryClient = useQueryClient();
+  const locale = useActiveLocale();
   const [step, dispatch] = useReducer(buyFlowReducer, initialStep);
   const [isRequesting, setIsRequesting] = useState(false);
   const [requestError, setRequestError] = useState<QuoteProblem | null>(null);
@@ -168,7 +175,7 @@ export function useBuyStock(symbol: string) {
     dispatch({ type: "openReview", now: clickedAt });
   }
 
-  function confirm() {
+  async function confirm() {
     if (step.name !== "review") return;
     const clickedAt = Date.now();
     if (!isCurrentQuote(step.review.quote, now)) {
@@ -191,6 +198,57 @@ export function useBuyStock(symbol: string) {
     }
     markNow(clickedAt);
     if (request.current || !isCurrentQuote(step.review.quote, clickedAt)) return;
+    if (
+      process.env.NEXT_PUBLIC_MOCK_TRADING === "true" &&
+      step.review.set.side === "buy" &&
+      step.review.quote.quoteId.startsWith("mock.")
+    ) {
+      const controller = new AbortController();
+      request.current = controller;
+      setRequestError(null);
+      setIsRequesting(true);
+      try {
+        const order = await requestMockOrder(step.review.quote.quoteId, controller.signal);
+        if (request.current !== controller) return;
+        const refreshLedger = () => {
+          void queryClient.invalidateQueries({ queryKey: ["trading-profile"] });
+        };
+        const messages = mockTradingMessages[locale];
+        const shares = order.shares.toLocaleString(locale, {
+          minimumFractionDigits: 4,
+          maximumFractionDigits: 4,
+        });
+        const complete = () => {
+          toast.success(messages.completed(shares, "Apple"), { id: order.id });
+          refreshLedger();
+        };
+        if (order.state === "pending") {
+          toast.loading(messages.pending, { id: order.id });
+          window.setTimeout(complete, order.settlesInMs);
+        } else {
+          complete();
+        }
+        refreshLedger();
+      } catch (error) {
+        if (request.current !== controller) return;
+        if (error instanceof HttpError && error.code === "INVALID_AMOUNT") {
+          setRequestError("INVALID_AMOUNT");
+        } else if (error instanceof HttpError && error.code === "QUOTE_EXPIRED") {
+          void loadQuotes(
+            { side: "buy", amountIdrx: step.review.set.amount, referencePriceIdr: null },
+            "detail",
+          );
+        } else {
+          setRequestError("UPSTREAM_ERROR");
+        }
+        return;
+      } finally {
+        if (request.current === controller) {
+          request.current = null;
+          setIsRequesting(false);
+        }
+      }
+    }
     dispatch({ type: "confirm", now: clickedAt });
   }
 
