@@ -142,6 +142,6 @@ export function burn(ledger: Ledger, order: Omit<Cash, "type"> & CommandKey, now
   return applyLedgerCommand(ledger, { ...order, type: "withdraw" }, now);
 }
 
-export function ledgerStatus(entry: LedgerEntry, now = Date.now()) {
+export function ledgerStatus(entry: LedgerEntry, now = Date.now()): "pending" | "filled" {
   return now - entry.createdAt < SETTLEMENT_MS ? "pending" : "filled";
 }
