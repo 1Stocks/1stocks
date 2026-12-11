@@ -17,6 +17,7 @@ export type FeaturedStock = {
   change24hPct: number;
   sparkline: number[];
   href: string;
+  logoUrl?: string | null;
 };
 
 export type RecentActivityType = "deposit" | "buy" | "sell" | "withdraw" | "dividend" | "earn";

@@ -96,7 +96,9 @@ function holdingsMicro(shares: string): bigint {
 
 export function assessTrade(context: TradeContext): TradeDraft {
   const empty: TradeDraft = { issue: "empty", idr: null, shares: null, shortfallIdr: null };
-  if (context.accountRestricted) return { ...empty, issue: "account-restricted" };
+  if (context.accountRestricted && context.side === "buy") {
+    return { ...empty, issue: "account-restricted" };
+  }
   if (!context.tradable) return { ...empty, issue: "not-tradable" };
 
   const owned = holdingsMicro(context.holdingsShares);
@@ -133,7 +135,6 @@ export function assessTrade(context: TradeContext): TradeDraft {
       shortfallIdr: idr - context.balanceIdr,
     };
   }
-  if (!context.marketOpen) return { issue: "market-closed", idr, shares, shortfallIdr: null };
   return { issue: null, idr, shares, shortfallIdr: null };
 }
 

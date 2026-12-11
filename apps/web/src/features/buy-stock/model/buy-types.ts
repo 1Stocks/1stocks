@@ -36,6 +36,8 @@ export type BuyStockOfferKey =
 
 export type ErrorOfferKey =
   | "devnetOrderPending"
+  | "devnetOrderAlreadySettled"
+  | "devnetSignatureRequired"
   | "devnetOrderFailed"
   | "quote.noRoute"
   | "quote.timeout"
@@ -43,6 +45,9 @@ export type ErrorOfferKey =
   | "quote.upstream"
   | "quote.busy"
   | "quoteNotConfigured"
+  | "mockSideNotSupported"
+  | "selectedQuoteUnavailable"
+  | "mockBalanceInsufficient"
   | "invalidAmount"
   | "quoteLoadFailed";
 
@@ -61,7 +66,7 @@ export type QuoteSet = {
   side: "buy" | "sell";
   data: TradingQuotes;
 };
-export type Review = { set: QuoteSet; quote: QuotedToken };
+export type Review = { set: QuoteSet; quote: QuotedToken; refreshed?: true };
 
 export type Step =
   | { name: "detail"; offer?: QuoteSet }
@@ -71,4 +76,4 @@ export type Step =
 
 export type { QuoteProblem } from "@/types/quote.types";
 
-export type QuoteDestination = "detail" | "compare";
+export type QuoteDestination = "detail" | "compare" | "review";

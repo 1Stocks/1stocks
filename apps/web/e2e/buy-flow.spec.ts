@@ -29,6 +29,13 @@ test.describe("buy flow", () => {
         .getByText("Penerbit membatasi akses AAPLB untuk pengguna Indonesia.")
         .filter({ visible: true }),
     ).toBeVisible();
+    await expect(page.getByText("Prospektus AAPLB", { exact: true })).toHaveAttribute(
+      "href",
+      "https://www.adgm.com/globalassets/market-disclosure/content/prospectus/btech-holdings-prospectus---28-july---apple-bstocks_07_28_2026_11-44-18.pdf",
+    );
+    await expect(page.getByText(/Sertifikat atas saham Apple di BNB Chain/)).toBeVisible();
+    await expect(page.getByText(/BTech menginvestasikan kembali dividen bersih/)).toBeVisible();
+    await expect(page.getByText(/Penawaran perdana hanya di ADGM/)).toBeVisible();
   });
 
   test("shows an expired estimate from a fixture quote", async ({ page }) => {
@@ -143,7 +150,7 @@ test.describe("buy flow", () => {
     await page.goto(supportedStockPath);
     await chooseHundredThousand(page);
     await viewEstimate(page);
-    await expect(page.getByText("Harga berubah", { exact: true })).toBeVisible();
+    await expect(page.getByText(/sejak Anda membuka halaman/)).toBeVisible();
     await expect(
       page.getByRole("heading", { level: 1, name: "Bandingkan token Apple" }),
     ).toHaveCount(0);

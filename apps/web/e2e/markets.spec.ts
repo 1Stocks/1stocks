@@ -23,7 +23,7 @@ test.describe("markets", () => {
       (async () => {
         await page.getByRole("button", { name: "Reset pencarian" }).click();
         await expect(page).toHaveURL(/\/markets$/);
-        await page.getByText("Memuat saham lainnya...", { exact: true }).scrollIntoViewIfNeeded();
+        await page.getByRole("button", { name: "Muat lebih banyak" }).scrollIntoViewIfNeeded();
       })(),
     ]);
 

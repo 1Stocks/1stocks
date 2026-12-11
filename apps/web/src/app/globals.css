@@ -28,6 +28,9 @@
   --destructive-foreground: #0d1608;
 
   --border: #233020;
+  --border-card: color-mix(in srgb, white 8%, transparent);
+  --compliance: #171210;
+  --compliance-foreground: #c8beba;
   --input: #2c5e54;
   --ring: #b3dc62;
 
@@ -97,6 +100,9 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
+  --color-border-card: var(--border-card);
+  --color-compliance: var(--compliance);
+  --color-compliance-foreground: var(--compliance-foreground);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
@@ -289,6 +295,27 @@
   }
 }
 
+@keyframes live-activity-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.35rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-live-activity-in {
+  animation: live-activity-in 280ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-live-activity-in {
+    animation: none;
+  }
+}
+
 @keyframes ticker-marquee {
   from {
     transform: translateX(0);
@@ -330,4 +357,12 @@
   background-color: var(--primary);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M3.3 4.3 7 8l-3.7 3.7 1 1L8 9l3.7 3.7 1-1L9 8l3.7-3.7-1-1L8 7 4.3 3.3z'/%3E%3C/svg%3E")
     center / contain no-repeat;
+}
+
+:root {
+  --product-glow: radial-gradient(
+    ellipse at top left,
+    color-mix(in srgb, var(--primary) 14%, transparent),
+    transparent 65%
+  );
 }

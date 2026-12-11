@@ -16,28 +16,30 @@ import { formatDateTime, intlTag } from "@/lib/formatters";
 import { UsPersonCard } from "./components/us-person-card";
 import { Separator } from "@/components/ui/separator";
 
-export function ProfilePanel({ compliance }: { compliance: ComplianceStatus }) {
+export function ProfilePanel({ compliance }: { compliance?: ComplianceStatus }) {
   const t = useTranslations("settings.profile");
   const account = useTranslations("account");
   const common = useTranslations("common");
   const locale = useActiveLocale();
   const session = useWalletSession();
-  const view = complianceView(compliance);
+  const view = compliance ? complianceView(compliance) : undefined;
 
   if (session.status !== "signed-in") return null;
 
   const name = session.google?.name || account("accountFallback");
-  const email = session.google?.email;
+  const email = session.google?.email ?? session.email;
   const initial = name.slice(0, 1).toLocaleUpperCase(intlTag(locale));
-  const birthDate = formatDateTime(profileComplianceMock.birthDate, locale, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  const birthDate = view
+    ? formatDateTime(profileComplianceMock.birthDate, locale, {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : common("notAvailable");
 
   return (
     <div className="grid gap-4 lg:gap-6">
-      {view.blocked ? (
+      {view?.blocked ? (
         <Alert variant="destructive">
           <AlertDescription>{t("blocked")}</AlertDescription>
         </Alert>
@@ -62,13 +64,13 @@ export function ProfilePanel({ compliance }: { compliance: ComplianceStatus }) {
             <SettingsDefinitionRow
               key={"citizenship"}
               label={t("citizenship")}
-              value={t("countryId")}
+              value={view ? t("countryId") : common("notAvailable")}
             />
             <Separator />
             <SettingsDefinitionRow
               key={"residence"}
               label={t("residence")}
-              value={t("countryId")}
+              value={view ? t("countryId") : common("notAvailable")}
             />
             <Separator />
             <SettingsDefinitionRow key={"birthDate"} label={t("birthDate")} value={birthDate} />

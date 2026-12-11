@@ -1,13 +1,15 @@
 import { issuers, searchCatalog } from "@1stocks/asset-catalog/catalog";
+import { xstocksLogoForProducts } from "@/features/buy-stock/model/stock-logo-url";
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
-import type {
-  MarketCategory,
-  MarketExchange,
-  MarketSortDir,
-  MarketSortField,
-  MarketStockItem,
-  MarketsResponse,
+import {
+  type MarketCategory,
+  type MarketExchange,
+  type MarketSortDir,
+  type MarketSortField,
+  type MarketStockItem,
+  type MarketsResponse,
 } from "@/types/markets.types";
+import snapshot from "./luthfi-market-snapshot.json";
 
 type StockMeta = {
   category: Exclude<MarketCategory, "all">;
@@ -102,24 +104,40 @@ const STOCK_METADATA: Record<string, StockMeta> = {
   },
 };
 
-function inferMeta(ticker: string, index: number): StockMeta {
-  const known = STOCK_METADATA[ticker.toUpperCase()];
-  if (known) return known;
+const sectors: Record<string, Exclude<MarketCategory, "all">> = {
+  tech: "tech",
+  comm: "communication",
+  cons: "consumer",
+  fin: "finance",
+  health: "health",
+  energy: "energy",
+  indus: "industry",
+};
+const catalogSnapshot = new Map(snapshot.map((stock) => [stock.symbol, stock]));
 
-  const categories: Exclude<MarketCategory, "all">[] = [
-    "tech",
-    "communication",
-    "consumer",
-    "finance",
-  ];
-  const category = categories[index % categories.length];
-  const exchange = index % 3 === 0 ? "NYSE" : "NASDAQ";
-  const cap = Math.max(45, 420 - index * 14);
+function marketListMeta(ticker: string, index: number): StockMeta {
+  const known = STOCK_METADATA[ticker.toUpperCase()];
+  const reference = catalogSnapshot.get(ticker.toUpperCase());
+  const cap = reference?.cap ?? known?.marketCapUsdBillions ?? 0;
   return {
-    category,
-    exchange,
-    marketCapLabel: `$${cap.toFixed(1).replace(".", ",")} M`,
+    category: (reference && sectors[reference.sector]) ?? known?.category ?? "other",
+    exchange:
+      reference?.exchange === "NYSE" || reference?.exchange === "NASDAQ"
+        ? reference.exchange
+        : (known?.exchange ?? (index % 3 === 0 ? "NYSE" : "NASDAQ")),
+    marketCapLabel:
+      cap >= 1000
+        ? `$${(cap / 1000).toFixed(2).replace(".", ",")} T`
+        : cap > 0
+          ? `$${cap.toFixed(1).replace(".", ",")} M`
+          : "—",
     marketCapUsdBillions: cap,
+    priceIdr: known?.priceIdr ?? (reference ? Math.round(reference.usd * 18_417) : undefined),
+    priceUsd: known?.priceUsd ?? reference?.usd,
+    change24hPct:
+      known?.change24hPct ??
+      (reference ? (reference.usd / reference.previous - 1) * 100 : undefined),
+    sparkline: known?.sparkline ?? reference?.prices,
   };
 }
 
@@ -144,21 +162,36 @@ export function getMockMarkets(params?: {
   const pageSize = Math.min(50, Math.max(1, params?.pageSize ?? 8));
 
   const catalogResults = searchCatalog(query);
-  const allEnriched: MarketStockItem[] = catalogResults.map((stock, idx) => {
-    const supported = findSupportedStock(stock.ticker);
-    const available = supported?.catalogId === stock.id;
-    const href = `/stocks/${stock.ticker.toLowerCase()}`;
-    const meta = inferMeta(stock.ticker, idx);
-    const issuerNames = [...new Set(stock.products.map((p) => issuers[p.issuer].name))];
+  const matches = query.toLowerCase();
+  const catalogByTicker = new Map(catalogResults.map((stock) => [stock.ticker, stock]));
+  const tickers = new Set([
+    ...snapshot
+      .filter(({ symbol, name }) => `${symbol} ${name}`.toLowerCase().includes(matches))
+      .map(({ symbol }) => symbol),
+    ...catalogResults
+      .filter(({ ticker }) => query || catalogSnapshot.has(ticker))
+      .map(({ ticker }) => ticker),
+  ]);
+  const allEnriched: MarketStockItem[] = [...tickers].map((ticker, idx) => {
+    const stock = catalogByTicker.get(ticker);
+    const sample = catalogSnapshot.get(ticker);
+    const supported = findSupportedStock(ticker);
+    const demo = Boolean(sample && !supported);
+    const meta = marketListMeta(ticker, idx);
+    const issuerNames = stock
+      ? [...new Set(stock.products.map((product) => issuers[product.issuer].name))]
+      : [];
 
     return {
-      id: stock.id,
-      ticker: stock.ticker,
-      name: stock.name,
+      id: stock?.id ?? ticker,
+      ticker,
+      name: stock?.name ?? sample?.name ?? ticker,
       exchange: meta.exchange,
       category: meta.category,
-      available,
-      href,
+      available: Boolean(supported || demo),
+      demo,
+      logoUrl: stock ? xstocksLogoForProducts(stock.products) : null,
+      href: `/stocks/${ticker.toLowerCase()}`,
       priceIdr: meta.priceIdr ?? null,
       priceUsd: meta.priceUsd ?? null,
       change24hPct: meta.change24hPct ?? null,
@@ -174,11 +207,16 @@ export function getMockMarkets(params?: {
 
   const countsByCategory: Record<MarketCategory, number> = {
     all: exchangeFiltered.length,
-    tech: exchangeFiltered.filter((i) => i.category === "tech").length,
-    communication: exchangeFiltered.filter((i) => i.category === "communication").length,
-    consumer: exchangeFiltered.filter((i) => i.category === "consumer").length,
-    finance: exchangeFiltered.filter((i) => i.category === "finance").length,
+    tech: 0,
+    communication: 0,
+    consumer: 0,
+    finance: 0,
+    health: 0,
+    energy: 0,
+    industry: 0,
+    other: 0,
   };
+  for (const { category } of exchangeFiltered) countsByCategory[category]++;
 
   const filtered =
     category === "all"
@@ -186,7 +224,6 @@ export function getMockMarkets(params?: {
       : exchangeFiltered.filter((item) => item.category === category);
 
   const sorted = [...filtered].sort((a, b) => {
-    if (a.available !== b.available) return a.available ? -1 : 1;
     const mult = dir === "asc" ? 1 : -1;
     switch (sort) {
       case "name":

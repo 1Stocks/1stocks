@@ -3,6 +3,8 @@ import { expect, test } from "./fixtures/test";
 import { viewEstimate } from "./fixtures/quotes";
 import type { TradingProfile } from "../src/types/trading-profile.types";
 
+test.skip(process.env.MOCK_TRADING !== "true", "Requires the mock ledger server");
+
 test("books the selected issuer after review and settles the stock history", async ({ page }) => {
   await page.unroute("**/api/stocks/**/profile");
   await page.route("**/api/stocks/**/profile", async (route) => {
@@ -11,8 +13,12 @@ test("books the selected issuer after review and settles the stock history", asy
     // Exercise the existing market-open UI gate at any time of day. All ledger fields come from the API.
     await route.fulfill({ response, json: { ...profile, marketOpen: true } });
   });
-  const reset = await page.request.post("/api/mock/reset");
-  expect(reset.ok()).toBe(true);
+  await page.goto("/deposit");
+  await page.getByRole("button", { name: "Rp500.000", exact: true }).click();
+  await page.getByRole("button", { name: "Lanjut ke pembayaran" }).click();
+  await expect(page.getByText("QRIS · DEMO")).toBeVisible();
+  await page.getByRole("button", { name: "Simulasikan pembayaran", exact: true }).click();
+  await expect(page.getByText("IDRX berhasil masuk")).toBeVisible();
   await page.goto(supportedStockPath);
   await page.getByRole("textbox", { name: "Jumlah" }).fill("1000000");
   await viewEstimate(page);
@@ -33,29 +39,52 @@ test("books the selected issuer after review and settles the stock history", asy
     page.getByRole("heading", { level: 1, name: "Tinjau estimasi Apple" }),
   ).toBeVisible();
   await expect(page.getByText(alternate, { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Selesaikan pratinjau" }).click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Pratinjau beli Apple selesai" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Kembali ke Apple" }).click();
-  await expect(page.getByRole("cell", { name: "Diproses", exact: true })).toBeVisible();
-  await expect(page.getByText("Rp4.889.000", { exact: true })).toBeVisible();
-  await expect(page.getByRole("cell", { name: "Berhasil", exact: true })).toBeVisible();
+  await page.route(
+    "**/api/mock/orders",
+    (route) => route.fulfill({ status: 409, json: { code: "QUOTE_EXPIRED" } }),
+    { times: 1 },
+  );
+  const confirm = page.getByRole("button", { name: "Beli dengan saldo ledger demo" });
+  await confirm.click();
+  await expect(page.getByText(/Kuotasi diperbarui/)).toBeVisible();
+  await expect(page.getByText(alternate, { exact: true })).toBeVisible();
+  expect((await (await page.request.get("/api/mock/portfolio")).json()).balanceIdr).toBe(6_389_000);
+  await confirm.click();
+  await expect(page.getByRole("heading", { level: 1, name: "Order demo tercatat" })).toBeVisible();
+  await page.getByRole("button", { name: "Kembali ke Apple" }).first().click();
+  await page.getByRole("tab", { name: /Riwayat transaksi/ }).click();
+  const history = page.getByRole("tabpanel", { name: /Riwayat transaksi/ });
+  await expect(page.getByText("Rp5.389.000", { exact: true })).toBeVisible();
+  const transaction = history.getByRole("button", { name: `Detail ${alternate}` });
+  await expect(transaction).toBeVisible();
+  await expect(history.getByText("Sedang diproses", { exact: true })).toHaveCount(0);
+  await transaction.click();
+  const receipt = page.getByRole("dialog", { name: alternate, exact: true });
+  await expect(receipt.getByText("Berhasil", { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(receipt).toBeHidden();
   await page.getByRole("tab", { name: /Kepemilikan|Saham yang dimiliki/ }).click();
-  await expect(page.getByRole("cell", { name: alternate, exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: `Detail ${alternate}` })).toBeVisible();
 
   const profileResponse = await page.request.get("/api/stocks/AAPL/profile");
   expect(profileResponse.ok()).toBe(true);
   const profile: TradingProfile = await profileResponse.json();
-  expect(profile.balanceIdr).toBe(4_889_000);
+  expect(profile.balanceIdr).toBe(5_389_000);
   expect(profile.holdings).toEqual([expect.objectContaining({ token: alternate })]);
   expect(profile.history[0]).toMatchObject({ status: "filled", totalIdr: 1_000_000 });
+
+  await page.goto("/portfolio");
+  await expect(page.getByText("Kepemilikan saham simulasi")).toBeVisible();
+  await expect(page.getByText(alternate, { exact: false }).first()).toBeVisible();
+  await page.goto("/history?jenis=deposit");
+  await expect(page.getByText("Rp500.000", { exact: false }).first()).toBeVisible();
+  await page.goto("/history?jenis=beli");
+  await expect(page.getByText(alternate, { exact: false }).first()).toBeVisible();
 });
 
 test("quotes all three issuers in the mock API and replays an AAPLB order once", async ({
   request,
 }) => {
-  expect((await request.post("/api/mock/reset")).ok()).toBe(true);
   const response = await request.get("/api/mock/quotes?amountIdrx=1000000");
   expect(response.ok()).toBe(true);
   const { offers, scoring } = await response.json();

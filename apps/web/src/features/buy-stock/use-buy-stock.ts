@@ -14,7 +14,7 @@ import { buyFlowReducer } from "./model/buy-flow-reducer";
 import type { QuoteDestination, QuoteProblem, QuoteSet, Step } from "./model/buy-types";
 import { referencePriceDiverged } from "./model/price-change";
 import { isCurrentQuote } from "./model/quote-display";
-import { presets, summarizeOffer } from "./model/offer-logic";
+import { findCurrentOffer, presets, summarizeOffer } from "./model/offer-logic";
 import { isQuoteAbort, QuoteRequestError, requestQuotes } from "@/services/quote.service";
 import { useQuoteClock } from "./model/use-quote-clock";
 import type { MockDevnetSigner } from "@/types/mock-devnet.types";
@@ -91,6 +91,19 @@ export function useBuyStock(symbol: string, owner?: string) {
       const loadedAt = Date.now();
       markNow(loadedAt);
       const set: QuoteSet = { amount: orderAmount(order), side: order.side, data };
+      if (destination === "review") {
+        const quote = review && findCurrentOffer(set, review.quote.token, loadedAt);
+        if (quote && data.cluster === review?.set.data.cluster) {
+          dispatch({
+            type: "reviewRefreshed",
+            review: { set, quote, refreshed: true },
+            now: loadedAt,
+          });
+        } else {
+          setRequestError("SELECTED_QUOTE_UNAVAILABLE");
+        }
+        return;
+      }
       const quoted = summarizeOffer(set, loadedAt).quote;
       if (
         destination === "compare" &&
@@ -180,29 +193,15 @@ export function useBuyStock(symbol: string, owner?: string) {
   }
 
   async function confirm(sign?: MockDevnetSigner) {
-    if (step.name !== "review") return;
+    if (step.name !== "review" || request.current) return;
     const clickedAt = Date.now();
-    if (!isCurrentQuote(step.review.quote, now)) {
-      const side = step.review.set.side;
-      void loadQuotes(
-        side === "sell"
-          ? {
-              side,
-              amountShares: step.review.set.amount,
-              referencePriceIdr: null,
-            }
-          : {
-              side: "buy",
-              amountIdrx: step.review.set.amount,
-              referencePriceIdr: null,
-            },
-        "detail",
-      );
+    const devnet = step.review.set.data.cluster === "solana-devnet";
+    markNow(clickedAt);
+    if (!isCurrentQuote(step.review.quote, clickedAt)) {
+      reloadQuotes("review");
       return;
     }
-    markNow(clickedAt);
-    if (request.current || !isCurrentQuote(step.review.quote, clickedAt)) return;
-    if (step.review.set.data.cluster === "solana-devnet") {
+    if (devnet) {
       if (!sign || !owner) return;
       const controller = new AbortController();
       request.current = controller;
@@ -216,10 +215,19 @@ export function useBuyStock(symbol: string, owner?: string) {
       } catch (error) {
         if (request.current !== controller) return;
         const code = error instanceof HttpError ? error.code : undefined;
-        setRequestError(code === "ORDER_PENDING" ? "ORDER_PENDING" : "DEVNET_ORDER_FAILED");
+        if (code === "QUOTE_EXPIRED") {
+          markNow(Math.max(Date.now(), Date.parse(step.review.quote.expiresAt)));
+        } else if (code === "DEVNET_SIGNATURE_REQUIRED" || code === "INVALID_SIGNATURE") {
+          setRequestError("DEVNET_SIGNATURE_REQUIRED");
+        } else if (code === "ORDER_PENDING" || code === "ORDER_ALREADY_SETTLED") {
+          setRequestError(code);
+        } else {
+          setRequestError("DEVNET_ORDER_FAILED");
+        }
       } finally {
         void queryClient.invalidateQueries({ queryKey: ["trading-profile", symbol, owner] });
         void queryClient.invalidateQueries({ queryKey: ["mock-devnet-wallet", owner] });
+        void queryClient.invalidateQueries({ queryKey: ["devnet-buy-history"] });
         if (request.current === controller) {
           request.current = null;
           setIsRequesting(false);
@@ -228,7 +236,7 @@ export function useBuyStock(symbol: string, owner?: string) {
       return;
     }
     if (
-      process.env.NEXT_PUBLIC_MOCK_TRADING === "true" &&
+      step.review.set.data.cluster === "mock-ledger" &&
       step.review.set.side === "buy" &&
       step.review.quote.quoteId.startsWith("mock.")
     ) {
@@ -241,6 +249,8 @@ export function useBuyStock(symbol: string, owner?: string) {
         if (request.current !== controller) return;
         const refreshLedger = () => {
           void queryClient.invalidateQueries({ queryKey: ["trading-profile"] });
+          void queryClient.invalidateQueries({ queryKey: ["home-dashboard"] });
+          void queryClient.invalidateQueries({ queryKey: ["mock-portfolio"] });
         };
         const messages = mockTradingMessages[locale];
         const shares = order.shares.toLocaleString(locale, {
@@ -260,13 +270,12 @@ export function useBuyStock(symbol: string, owner?: string) {
         refreshLedger();
       } catch (error) {
         if (request.current !== controller) return;
-        if (error instanceof HttpError && error.code === "INVALID_AMOUNT") {
-          setRequestError("INVALID_AMOUNT");
-        } else if (error instanceof HttpError && error.code === "QUOTE_EXPIRED") {
-          void loadQuotes(
-            { side: "buy", amountIdrx: step.review.set.amount, referencePriceIdr: null },
-            "detail",
-          );
+        const code = error instanceof HttpError ? error.code : undefined;
+        if (code === "INVALID_AMOUNT" || code === "INSUFFICIENT_BALANCE") {
+          setRequestError(code);
+        } else if (code === "QUOTE_EXPIRED" || code === "QUOTE_CHANGED") {
+          markNow(Math.max(Date.now(), Date.parse(step.review.quote.expiresAt)));
+          reloadQuotes("review");
         } else {
           setRequestError("UPSTREAM_ERROR");
         }
@@ -317,6 +326,7 @@ export function useBuyStock(symbol: string, owner?: string) {
     backToCompare: () => dispatch({ type: "backToCompare" }),
     editAmount,
     reloadQuotes,
+    dismissError: () => setRequestError(null),
     headingRef,
     amountInputRef,
   };

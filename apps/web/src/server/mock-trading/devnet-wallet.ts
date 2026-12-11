@@ -15,7 +15,7 @@ export async function readMockDevnetWallet(owner: Address): Promise<MockDevnetWa
   const config = mockDevnetAssets();
   if (!config) throw new Error("Missing mock devnet assets");
   await assertMockDevnet();
-  const market = mockQuoteProvider.market(new Date());
+  const market = mockQuoteProvider.market(new Date(), true);
   const assets = [
     { mint: config.idrx, program: TOKEN_2022_PROGRAM },
     ...market.issuers.map(({ token }) => ({

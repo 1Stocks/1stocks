@@ -24,3 +24,24 @@ export function formatMinimum(quote: QuotedToken, locale: Locale) {
 export function formatCostPerShare(value: string, locale: Locale) {
   return formatAtomic(value.replace(".", ""), 2, locale);
 }
+
+export function quoteRate(
+  quote: QuotedToken,
+  amount: string,
+  side: "buy" | "sell",
+  locale: Locale,
+) {
+  const direct = Number(quote.idrxPerToken);
+  if (Number.isFinite(direct) && direct > 0) return formatRupiah(direct, locale);
+  const received = Number(quote.output.amountAtomic) / 10 ** quote.output.decimals;
+  const spent = quote.spent ? Number(quote.spent.amountAtomic) / 10 ** quote.spent.decimals : 0;
+  const rate = side === "buy" ? Number(amount) / received : received / spent;
+  return Number.isFinite(rate) && rate > 0 ? formatRupiah(Math.round(rate), locale) : null;
+}
+
+export function quoteReceiveGap(quote: QuotedToken) {
+  const expected = BigInt(quote.output.amountAtomic);
+  const minimum = BigInt(quote.minimumOutputAtomic);
+  if (expected <= 0n || minimum > expected) return null;
+  return Number(((expected - minimum) * 1_000_000n) / expected) / 1_000_000;
+}

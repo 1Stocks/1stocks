@@ -14,7 +14,7 @@ Otoritas mint adalah operator demo. Otoritas perubahan metadata mengikuti alamat
 | --- | --- |
 | `buy-stock-page.tsx` · `BuyStockPage` dan `BuyStockFlow` | Permintaan profil dan kuotasi mengikuti wallet Solana yang terhubung. Compare mendukung AAPLB melalui tipe di lapisan web, dan review mempertahankan pilihan pengguna. |
 | `trade-panel.tsx` · `TradePanel` | Mode devnet menampilkan saldo IDRX dari akun token dan membuka beli saat bursa AS tutup. Kontrol jual dinonaktifkan dalam mode ini sampai ada eksekusi jual on-chain. Status bursa di tab ringkasan tetap mengikuti sesi AS. |
-| `order-review.tsx` · `OrderReview`, `use-buy-stock.ts` · `confirm`, dan `purchase-success.tsx` · `PurchaseSuccess` | Tombol review membuka tanda tangan devnet. Kartu sukses tampil setelah konfirmasi RPC dan menyediakan tautan transaksi. Urutan detail → compare → review → sukses dipertahankan. |
+| `order-review.tsx` · `OrderReview`, `use-buy-stock.ts` · `confirm`, dan `purchase-success.tsx` · `PurchaseSuccess` | Review menampilkan tombol konfirmasi beli, sisa masa berlaku kuotasi, dan tindakan sambung ulang bila wallet belum terhubung. Kuotasi kedaluwarsa dapat diperbarui dari Review dengan penerbit dan nominal yang sama. Kartu sukses tampil setelah konfirmasi RPC dan menyediakan tautan transaksi. |
 | `activity-tables.tsx` · `ActivityTables` dan `portfolio-page.tsx` · `PortfolioPage` | Posisi memakai akun token aktual. Portofolio menampilkan nama, jumlah, dan estimasi nilai dari bid mock dalam IDRX. Akun token hanya menyimpan kuantitas, sehingga tabel detail menampilkan harga perolehan sebagai tidak tersedia. |
 | `account-details.tsx` · `PortfolioWallet` dan `wallet-details.tsx` · `WalletDetails` | Kartu wallet menampilkan IDRX mock di mode devnet. Saldo SOL operator dipakai untuk biaya di server. |
 
@@ -49,3 +49,107 @@ Penyimpanan lokal bertahan selama proses server berjalan. Di Vercel, isi `MOCK_L
 ```sh
 npm run test:e2e -w apps/web -- --config playwright.mock-trading.config.ts --project chromium
 ```
+
+## Migrasi prototipe Luthfi
+
+Basis aplikasi `codex/mock-idrx-ledger` pada `8e7f143`. Referensi desain
+`1Stocks/onestocks-prototype` pada `f670f13722230385dfb820ebc0f7e0dbe3a7bcea`.
+Daftar QA mengikuti urutan dan nama 21 layar serta 161 state pada
+`SCREENS` dan `ST`. Buka `/simulasi` untuk menjalankan alur, atau
+`/simulasi/<layar>/<indeks-state>` untuk memuat fixture tertaut. Indeks
+dimulai dari nol.
+
+| File dan fungsi | Perilaku saat ini | Usulan / implementasi | Dampak ke flow |
+| --- | --- | --- | --- |
+| `features/landing/components/landing-footer/landing-footer.tsx`, `LandingFooter()` | Footer menyediakan tautan produk, pasar, dan bantuan. | Tambahkan tautan Simulasi aplikasi ke grup Produk. | Pengunjung dapat memulai alur contoh dari sambutan. |
+| `components/layout/app-header.tsx`, `AvatarMenu()` | Menu akun menyediakan pengaturan, bantuan, dan disclaimer. | Tambahkan tautan Simulasi aplikasi. | Pengguna dapat meninjau state desain dari dashboard. |
+| Prototipe `onestocks.html`, `execTrade()`; aplikasi `features/buy-stock/use-buy-stock.ts`, `confirm()` | Prototipe langsung mengubah saldo dan holdings di memori. Aplikasi mengonfirmasi kuotasi serta issuer yang dipilih dan meminta tanda tangan wallet dalam mode Devnet. | Port UI simulasi dengan jalur detail → compare → review → sukses, dan tautkan ke rute trading aplikasi untuk Devnet. | Mode Devnet tetap mengikuti masa berlaku kuotasi dan tanda tangan. Portofolio aplikasi memakai token account wallet. |
+| Prototipe `onestocks.html`, `V.kyc`, `V.pay`, `V.earn`, `V.export` | Prototipe memakai identitas, instruksi bayar, posisi Earn, dan key contoh. | Tampilkan layar React dengan fixture yang terisolasi. Ekspor key aplikasi memakai komponen Privy yang sudah ada. | Saldo, pembayaran, dan posisi simulasi hanya berubah selama sesi simulasi. |
+| Prototipe `onestocks.html`, `ST.markets` | State “Pencarian tanpa hasil” memakai Netflix, sementara katalog terbaru berisi NFLX. | Gunakan pencarian netral yang benar-benar kosong untuk fixture tersebut. | State hasil kosong bisa dilihat dan diuji pada katalog 109 saham. |
+
+## Pemakaian desain di rute utama
+
+| File dan fungsi | Perilaku sebelumnya | Perubahan | Dampak ke flow |
+| --- | --- | --- | --- |
+| `app/page.tsx`, `LandingRoute()` | Root menampilkan landing Goldify. | Gunakan sambutan Luthfi dengan masuk lewat Privy. Landing editorial tersedia di `/tentang`. | Mulai dari root untuk membuka sesi aplikasi. |
+| `components/layout/app-shell.tsx`, `AppShell()`; `components/layout/app-header.tsx`, `AppHeader()` | Header desktop, ticker, dan layout dashboard memakai tampilan awal Roogry. Menu akun membaca SOL jika tidak diberi flag Devnet. | Terapkan tema dashboard Luthfi, navigasi ponsel, dan hubungkan kartu Aset serta menu akun dengan saldo IDRX Devnet. | Navigasi menggunakan URL aplikasi dan saldo mengikuti pemilik wallet yang terhubung. |
+| `features/buy-stock/components/stock-detail/stock-detail.tsx`, `StockDetail()` | Chart dan order berdampingan, tab informasi serta riwayat berada setelah kedua kolom. | Tempatkan data saham dan riwayat bersama chart, serta gunakan tema produk pada detail, compare, review, dan sukses. | Handler quote, issuer, masa berlaku, dan konfirmasi Devnet tetap melewati `use-buy-stock.ts`. |
+| `features/home/home-page.tsx`, `HomePage()`; `features/home/use-home.ts`, `useHome()`; `features/portfolio/portfolio-page.tsx`, `PortfolioPage()` | Dashboard memakai data Home dan portofolio sudah memiliki pembaca holdings Devnet. | Terapkan komposisi aset Luthfi dan isi versi Devnet dari token account wallet. | Nilai demo awal tidak menggantikan saldo atau holdings Devnet. |
+| `features/deposit-withdraw/components/funding-placeholder/funding-placeholder.tsx`, `FundingPage()`; `app/(dashboard)/earn/page.tsx`, `EarnRoute()` | Funding serta Earn menampilkan placeholder singkat. | Tampilkan panel dan status sesuai desain Luthfi. Tambahkan rute instruksi bayar dan onboarding. | Fitur yang belum punya layanan menampilkan status ketersediaan. State dengan transaksi contoh dapat dibuka lewat parameter QA. |
+
+Setiap state QA dapat dibuka melalui rute produk dengan parameter `?state=N`.
+Contoh `/home?state=2`, `/stocks/tsla?state=0`, dan
+`/deposit/instructions?state=5`. Indeks state merujuk pada layar yang
+dipetakan ke rute itu. Tampilan dengan parameter ini menampilkan penanda
+simulasi. Rute tanpa parameter memakai sesi, layanan, dan kontrol aplikasi.
+
+`features/history/demo-buy-history.tsx`, `DemoBuyHistory()`, sebelumnya
+menampilkan catatan beli Devnet sebagai daftar. Drawer transaksi Luthfi
+memakai receipt yang sama untuk membuka status, penerbit, nominal, dan tautan
+explorer setelah pembelian. Sumber dan rekonsiliasi receipt tetap dari wallet
+yang terhubung.
+
+`features/markets/components/market-filters/market-filters.tsx` (`MarketFilters()`)
+dan `mocks/markets.mock.ts` (`getMockMarkets()`) sebelumnya memakai lima
+kategori dan inferensi untuk sebagian simbol. Filter utama kini memakai kategori
+dan metadata daftar dari snapshot Luthfi jika tersedia. `stockMarketMeta()`
+yang dipakai trading, status ketersediaan instrumen, dan quote tetap memakai
+sumber aplikasi.
+
+## Landing Goldify dan onboarding pengguna baru
+
+| File dan fungsi | Perilaku sebelumnya | Perubahan | Dampak ke flow |
+| --- | --- | --- | --- |
+| `app/page.tsx`, `LandingRoute()` | Root membuka sambutan Luthfi. | Pulihkan landing Goldify di root. Sambutan Luthfi tersedia di `/onboarding`. | Pengunjung mulai dari landing sebelumnya. |
+| `features/account/privy-session-provider.tsx`, `SessionBridge()` | Login dari root selalu diarahkan ke Beranda. | Gunakan status akun baru dari callback Privy untuk memilih tujuan. | Akun baru melanjutkan penyiapan akun Luthfi. Login akun lama dari landing membuka Beranda. |
+| `features/landing/components/landing-entry/landing-entry.tsx`, `LandingEntry()`; `features/onboarding/components/risk-acknowledgment/risk-acknowledgment.tsx`, `RiskAcknowledgment()` | CTA akun yang sudah masuk selalu membuka Beranda. Menyelesaikan layar risiko hanya bernavigasi. | Simpan penanda onboarding yang belum selesai per akun di browser dan hapus setelah konfirmasi risiko. | Pengguna dapat melanjutkan onboarding pada browser yang sama. Penanda hanya mengatur tujuan CTA dan login. |
+
+## Penyelesaian alur onboarding Luthfi
+
+| File dan fungsi | Perilaku sebelumnya | Perubahan | Dampak ke flow |
+| --- | --- | --- | --- |
+| `features/onboarding/onboarding-page.tsx`, `OnboardingPage()` dan `features/onboarding/welcome-page.tsx`, `WelcomePage()` | Tautan disclaimer di setiap langkah membuka rute dashboard. | Tempatkan satu dialog disclaimer di langkah risiko. Tambahkan transisi kartu dan indikator progres. | Pengguna membaca dokumen lalu melanjutkan dari langkah dan pilihan yang sama. |
+| `features/onboarding/components/onboarding-account/onboarding-account.tsx`, `OnboardingAccount()` | Profil menaut ke pengaturan dashboard dan status penyiapan wallet statis. | Tampilkan profil akun di onboarding dengan CTA ke pemeriksaan status AS. Tampilkan tahapan dan status wallet dari sesi Privy. | Profil tetap berada di alur onboarding dan memakai informasi sesi. |
+| `features/onboarding/onboarding-page.tsx`, `OnboardingPage()`; `features/onboarding/components/us-status-check/us-status-check.tsx`, `UsStatusCheck()` | Pemeriksaan status AS langsung menampilkan keterangan ketersediaan. | Tampilkan animasi pengecekan lalu hasil simulasi dengan label demo. | Pengguna melihat hasil demo sebelum memilih Lanjut. Kelayakan transaksi tetap mengikuti aturan aplikasi. |
+| `features/disclaimer/disclaimer-page.tsx`, `DisclaimerPage()` | Isi disclaimer dirender di halaman legal. | Gunakan komponen isi yang sama di halaman legal dan dialog onboarding. | Pengguna dapat membaca dokumen lengkap di layar risiko. Halaman legal tetap tersedia dari menu aplikasi. |
+
+## Penyelarasan Beranda, Pasar, detail saham, dan Earn
+
+| File dan fungsi | Perilaku sebelumnya | Perubahan | Dampak ke flow |
+| --- | --- | --- | --- |
+| `features/home/home-page.tsx`, `HomePage()`; `features/home/components/total-assets-card/total-assets-card.tsx`, `TotalAssetsCard()` | Header generik dan kartu kosong terpisah dari ringkasan. | Ikuti sapaan, susunan kartu, dan animasi Luthfi. Tempatkan langkah pertama di dalam Total aset. | Pengguna tetap melihat saldo wallet dari sumber yang sama sambil menemukan jalur deposit dan pasar. |
+| `app/api/markets/route.ts`, `GET()`; `app/(dashboard)/stocks/[symbol]/page.tsx`, `StockRoute()` | Saham selain Apple tampil sebagai Coming soon dan profil tanpa kuotasi. | Buka simulasi untuk daftar saham di snapshot Luthfi melalui halaman detail utama. Simpan transaksi demo di browser. | Alur demo memakai dana simulasi dan tetap menuntun pengguna memilih penerbit, meninjau, lalu mengonfirmasi order. Apple tetap memakai alur kuotasi dan transaksi yang ada. |
+| `features/buy-stock/components/stock-detail/stock-detail.tsx`, `StockDetail()`; `features/buy-stock/components/stock-detail/components/price-header/price-header.tsx`, `PriceHeader()` | Header menampilkan identitas dan harga tanpa pilihan saham atau kode penerbit. | Susun logo, harga, penerbit dan navigasi pasar seperti Luthfi. Pertahankan widget Area dan Candle milik Jodie serta panel order. | Pengguna bisa berpindah saham dan menjalankan urutan beli yang sama. |
+| `features/earn/earn-page.tsx`, `EarnPage()` | Saldo dan APY kosong, estimasi nonaktif. | Gunakan layar Earn Luthfi, APY contoh 2,29%, dan estimasi yang bekerja pada saldo simulasi. | Penambahan ke Earn memakai posisi demo di browser. |
+| `components/common/back-link.tsx`, `BackLink()` | Lebar tombol mengikuti grid sehingga teks berada di tengah. | Batasi lebar ke konten dan gunakan perataan awal. | Tautan kembali terlihat di sisi kiri halaman deposit, withdraw dan layar lain yang memakai komponen tersebut. |
+| `components/layout/price-ticker.tsx`, `PriceTicker()` | Ticker memberi status Coming soon pada saham selain Apple. | Gunakan seri harga referensi prototipe, logo saham, dan tautan detail. | Saham demo dapat dibuka langsung dari ticker tanpa mengubah kebijakan order Apple. |
+| `features/buy-stock/components/purchase-success/purchase-success.tsx`, `PurchaseSuccess()` | Baris tombol kembali ke Beranda berada di tengah layar sukses. | Ratakan kelompok tombol ke kiri. | Tujuan dan urutan aksi pada layar sukses tetap sama. |
+| `components/common/stock-logo.tsx`, `StockLogo()` | Komponen avatar baru merender gambar setelah pemuatan di klien. | Render aset logo lokal langsung bersama HTML dan tampilkan inisial untuk simbol tanpa aset. | Logo dapat mulai dimuat saat halaman diterima. |
+
+## Integrasi tampilan main dan PR #58
+
+Basis branch `codex/mock-idrx-ledger` adalah `8e7f143`. GitHub `main` diverifikasi pada `10130ce` dengan basis bersama `cca0094`. Perubahan PR #58 disalin ke working tree agar riwayat dan perubahan lokal bisa dipertahankan.
+
+| File dan fungsi | Perilaku sebelumnya | Perubahan | Dampak ke flow |
+| --- | --- | --- | --- |
+| `app/globals.css`, tema dashboard dan `components/layout/app-shell.tsx`, `AppShell()` | Scope prototipe menimpa font, palette, dan lebar dashboard. | Gunakan token dan `PageContainer` dari main. Pertahankan navigasi mobile dan konteks wallet aplikasi. | Halaman utama kembali memakai tipografi dan jarak dari main. |
+| `features/buy-stock/components/stock-detail/stock-detail.tsx`, `StockDetail()`; `features/buy-stock/components/compare-step/compare-step.tsx`, `CompareStep()` | Layout detail dan perbandingan memakai basis sebelum PR #58. | Gunakan kartu, chart, histori, holdings, pilihan mata uang, logo, dan layout perbandingan dari main. | Validasi dan pilihan issuer tetap berjalan dengan tampilan yang sudah dirapikan. |
+| `features/buy-stock/components/order-review/order-review.tsx`, `OrderReview()`; `features/buy-stock/components/purchase-success/purchase-success.tsx`, `PurchaseSuccess()` | Kartu review dan sukses belum memakai versi main. | Gunakan layout main dan sambungkan kembali tombol tanda tangan, refresh kuotasi, serta tautan signature Devnet. | Alur detail → compare → review → sukses tetap tersedia, termasuk untuk mock Devnet. |
+
+## Pemeriksaan saat beli dan deposit IDRX demo
+
+Profil `ProfilePanel()` di `features/settings/components/profile-panel/profile-panel.tsx` menampilkan tanggal lahir, negara, dan status lulus dari fixture pada route biasa. Route biasa akan menampilkan data yang tersedia di akun dan status verifikasi kosong. Skenario dengan parameter `kyc` menampilkan label simulasi. Perubahan ini memisahkan tampilan onboarding demo dari status verifikasi akun pada pengaturan.
+
+`DemoTradingPage()` di `features/simulation/demo-trading-page.tsx` sebelumnya membuka halaman deposit aktif dari konteks prototipe. Tautan deposit akan mengarah ke `/deposit?demo=1` dan memakai komponen pendanaan prototipe. Saldo dan riwayatnya tetap dapat dilihat dari Portofolio dan Riwayat prototipe.
+
+| File dan fungsi | Perilaku sebelumnya | Perubahan | Dampak ke flow |
+| --- | --- | --- | --- |
+| `features/buy-stock/components/stock-detail/components/trade-panel/trade-panel.tsx`, `TradePanel()`; `features/buy-stock/components/compare-step/compare-step.tsx`, `CompareStep()` | Beli mengambil kuotasi. Penjelasan AI tersedia lewat tombol terpisah. Perbandingan perlu refresh manual. | Tampilkan maskot saat mengambil kuotasi, minta penjelasan AI otomatis untuk kuotasi live bagi sesi yang mendukungnya, dan perbarui estimasi perbandingan selama layar aktif. | Review mengunci issuer dan kuotasi yang dipilih sampai kedaluwarsa. Konfirmasi tetap mengikuti validasi masa berlaku dan tanda tangan yang ada. |
+| `features/buy-stock/components/compare-step/components/issuer-terms-table/issuer-terms-table.tsx`, `IssuerTermsTable()` | Daftar syarat mengikuti dua token dengan rute mainnet. | Tampilkan seluruh issuer Apple dan tanda kosong untuk dokumen atau data yang belum tersedia. | Informasi issuer bisa dibandingkan, termasuk ketika satu issuer belum punya kuotasi yang dapat dieksekusi. |
+| `features/buy-stock/components/compare-step/components/issuer-terms-table/issuer-terms-table.tsx`, `IssuerTermsTable()` | Baris Dokumen menampilkan tanda kosong untuk AAPLB. | Tautkan prospektus Apple bStocks terbitan BTech Holdings yang disetujui FSRA pada 28 Juli 2026. | Prospektus bisa dibuka sebagai referensi dari layar perbandingan. |
+| `features/buy-stock/components/compare-step/components/issuer-terms-table/issuer-terms-table.tsx`, `IssuerTermsTable()`; `features/buy-stock/model/issuer-copy.ts`, `issuerField()` | Instrumen, dividen, dan batasan AAPLB masih kosong. | Isi dari bagian 3.1, 3.2, 3.3, dan 21.3 prospektus Apple bStocks. Tampilkan risiko penerbit di tabel. | Syarat tiap issuer bisa dibaca sebelum memilih kuotasi. |
+| `features/buy-stock/components/compare-step/components/quote-comparison-table/quote-comparison-table.tsx`, `QuoteComparisonTable()` | Kartu penawaran hanya menampilkan estimasi unit dan minimum. | Tampilkan harga per token, biaya yang dilaporkan, dan estimasi dampak harga jika kuotasi menyediakan nilainya. | Pengguna bisa membandingkan penawaran sebelum membuka review. |
+| `features/buy-stock/use-buy-stock.ts`, `confirm()`; `features/buy-stock/components/order-review/order-review.tsx`, `OrderReview()` | Refresh atau penolakan kuotasi ledger dapat membawa pengguna ke detail dan menghilangkan issuer yang dipilih. | Refresh kuotasi issuer yang sama di layar review, lalu minta konfirmasi pengguna atas kuotasi baru. | Issuer baru dipilih lewat layar perbandingan. |
+| `features/home/home-page.tsx`, `HomePage()`; `features/deposit-withdraw/deposit-page.tsx`, `DepositPage()` | Kartu panduan tidak memakai maskot, dan tombol pembayaran nonaktif. | Tambahkan maskot di panduan deposit, lalu buat instruksi QRIS atau virtual account simulasi dan konfirmasi IDRX demo. | Pengguna dapat menyelesaikan deposit demo dan melihat saldo dari sumber yang juga dipakai untuk beli. |
+| `server/mock-trading/quote-provider.ts`, `mockQuoteProvider.market()` | Harga demo hanya berubah saat sesi pasar berganti. | Tambahkan gerakan harga kecil dari waktu server untuk kuotasi dan valuasi Devnet. | Perbandingan Devnet bisa memperlihatkan perubahan estimasi. Jumlah keluaran tetap mengikuti kuotasi yang ditandatangani. |
+| `features/deposit-withdraw/payment-instructions-page.tsx`, `PaymentInstructionsPage()`; `app/api/home/route.ts`, `GET()` | Instruksi selalu kosong dan Beranda tidak membaca saldo ledger demo. | Tampilkan instruksi simulasi dengan masa berlaku 45 detik di Devnet atau 30 detik di ledger. Gunakan RPC untuk konfirmasi Devnet dan baca saldo ledger untuk Beranda dalam mode ledger. | QRIS dan virtual account hanya referensi demo. Di Devnet wallet menandatangani mint token mock dan server membayar biaya SOL. |

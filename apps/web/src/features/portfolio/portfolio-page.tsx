@@ -9,30 +9,36 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { PortfolioWallet } from "@/features/account/components/account-details";
 import { OfficialHoldings } from "./components/official-holdings";
 import { MockDevnetHoldings } from "./components/mock-devnet-holdings";
-import { mockDevnetEnabled } from "@/server/mock-trading/devnet-config";
+import { LedgerBalance } from "./components/ledger-balance";
+import { LedgerHoldings } from "./components/ledger-holdings";
+import { dashboardDataSource } from "@/server/dashboard-data-source";
 
 export async function PortfolioPage() {
   const t = await getTranslations("portfolio");
   const demo = await getTranslations("demoBuy");
-  const mockDevnet = mockDevnetEnabled();
-  const assets = readDemoRegistry(process.env.SOLANA_DEMO_TOKEN_REGISTRY).flatMap((t) => {
-    const symbol = t.displaySymbol;
-    if (symbol !== "IDRX" && symbol !== "AAPLx" && symbol !== "AAPLon") return [];
-    return [{ symbol, mint: t.mint, decimals: tokenRegistry[symbol].solanaMainnet.mint.decimals }];
-  });
+  const source = dashboardDataSource();
+  const assets = source === "preview" ? legacyAssets() : [];
+  const holdings = {
+    "mock-devnet": { title: demo("holdings"), content: <MockDevnetHoldings /> },
+    ledger: { title: t("ledgerTitle"), content: <LedgerHoldings /> },
+    preview: { title: t("officialTitle"), content: <OfficialHoldings symbol="AAPL" /> },
+  }[source];
   return (
     <div className="grid gap-4.5">
       <PageHeader title={t("title")} />
-      <div className="grid items-start gap-4.5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <Card className="border border-border" aria-labelledby="aset-saham">
+      <div className="grid items-start gap-4.5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <Card
+          className="border border-border bg-(image:--product-glow)"
+          aria-labelledby="aset-saham"
+        >
           <CardHeader>
             <CardTitle>
-              <h2 id="aset-saham">{mockDevnet ? demo("holdings") : t("officialTitle")}</h2>
+              <h2 id="aset-saham">{holdings.title}</h2>
             </CardTitle>
-            {!mockDevnet && <CardDescription>{t("officialBody")}</CardDescription>}
+            {source === "preview" && <CardDescription>{t("officialBody")}</CardDescription>}
           </CardHeader>
           <CardContent className="grid justify-items-start gap-3">
-            {mockDevnet ? <MockDevnetHoldings /> : <OfficialHoldings symbol="AAPL" />}
+            {holdings.content}
             <Button nativeButton={false} render={<Link href="/markets" />}>
               {t("exploreMarkets")}
             </Button>
@@ -41,15 +47,31 @@ export async function PortfolioPage() {
         <Card className="border border-border" aria-labelledby="dompet-portofolio">
           <CardHeader>
             <CardTitle>
-              <h2 id="dompet-portofolio">{t("walletTitle")}</h2>
+              <h2 id="dompet-portofolio">
+                {t(source === "ledger" ? "ledgerBalance" : "walletTitle")}
+              </h2>
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <PortfolioWallet mockDevnet={mockDevnet} />
+            {source === "ledger" ? (
+              <LedgerBalance />
+            ) : (
+              <PortfolioWallet mockDevnet={source === "mock-devnet"} />
+            )}
           </CardContent>
         </Card>
       </div>
-      {!mockDevnet && <DevnetHoldings assets={assets} />}
+      {source === "preview" && <DevnetHoldings assets={assets} />}
     </div>
   );
+}
+
+function legacyAssets() {
+  return readDemoRegistry(process.env.SOLANA_DEMO_TOKEN_REGISTRY).flatMap((asset) => {
+    const symbol = asset.displaySymbol;
+    if (symbol !== "IDRX" && symbol !== "AAPLx" && symbol !== "AAPLon") return [];
+    return [
+      { symbol, mint: asset.mint, decimals: tokenRegistry[symbol].solanaMainnet.mint.decimals },
+    ];
+  });
 }

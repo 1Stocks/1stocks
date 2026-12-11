@@ -7,6 +7,36 @@ export type MockOrderReceipt = {
   shares: number;
 };
 
+export type MockPortfolio = {
+  balanceIdr: number;
+  holdingsShares: string;
+  holdings: {
+    id: IssuerToken;
+    ticker: string;
+    token: IssuerToken;
+    shares: string;
+    averagePriceIdr: number;
+    costBasisIdr: number;
+    valueIdr: number;
+  }[];
+  history: ({
+    id: string;
+    createdAt: number;
+    expiresAt: number;
+    amountAtomic: number;
+    status: "pending" | "filled";
+  } & (
+    | { type: "buy"; token: IssuerToken; tokenAtomic: number; shares: number; feeAtomic: number }
+    | {
+        type: "sell";
+        lots: Partial<Record<IssuerToken, number>>;
+        shares: number;
+        feeAtomic: number;
+      }
+    | { type: "deposit" | "withdraw" }
+  ))[];
+};
+
 export type MockAssessment = {
   candidates: {
     token: IssuerToken;

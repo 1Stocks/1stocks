@@ -2,7 +2,6 @@ import type { PurchaseRoute } from "@1stocks/shared";
 import type { MockAssessment } from "@/types/mock-trading.types";
 import type { TradingQuote, TradingQuotes, TradingSelection } from "@/types/quote.types";
 import { mockBuyQuotes } from "./aggregator";
-import { assessIssuers } from "./assessment";
 import { TOKEN_SCALE, type Ledger } from "./ledger";
 import type { mockDevnetAssets } from "./devnet-config";
 
@@ -30,13 +29,11 @@ export function adaptMockQuotes(
     decimals: 2,
     amountAtomic,
   } as const;
-  const supported = assets ? offers : offers.filter(({ token }) => token !== "AAPLB");
   const selection: TradingSelection = {
     candidates: [],
     decision: { status: "unavailable", reason: "NO_FRESH_ROUTES" },
   };
-  const best = assets ? scoring.winner : assessIssuers(supported).winner;
-  const quotes: TradingQuote[] = supported.map((offer) => {
+  const quotes: TradingQuote[] = offers.map((offer) => {
     const asset = assets?.stocks[offer.token];
     const decimals = asset?.decimals ?? 8;
     const output = {
@@ -63,7 +60,7 @@ export function adaptMockQuotes(
       gaps: offer.slippage >= 0.01 ? ["PRICE_IMPACT_EXCEEDED"] : [],
       costPerShare: { estimated: cost, atMinimumReceived: cost },
     });
-    if (offer.token === best) {
+    if (offer.token === scoring.winner && !scoring.allFail) {
       selection.decision = {
         status: "recommended",
         token: offer.token,
@@ -83,6 +80,7 @@ export function adaptMockQuotes(
       output,
       minimumOutputAtomic: output.amountAtomic,
       idrxPerToken: ((Number(amountAtomic) / 100 / offer.tokenAtomic) * TOKEN_SCALE).toFixed(2),
+      estimatedSlippageBps: offer.slippage * 10_000,
       feeCosts: [
         {
           name: "Mock",
@@ -94,12 +92,9 @@ export function adaptMockQuotes(
       costData: "reported",
     };
   });
-  if (!assets) {
-    selection.candidates.push({ token: "AAPLB", status: "excluded", reason: "UNSUPPORTED_SOLANA" });
-  }
   return {
-    source: assets ? "mock" : "LI.FI",
-    cluster: assets ? "solana-devnet" : "solana-mainnet",
+    source: "mock",
+    cluster: assets ? "solana-devnet" : "mock-ledger",
     mode: "quote-only",
     mock: true,
     side: "buy",

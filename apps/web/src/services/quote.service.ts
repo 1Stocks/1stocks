@@ -25,6 +25,7 @@ function isTimeout(error: unknown) {
 function problemCode(error: HttpError): QuoteProblem {
   switch (error.code) {
     case "QUOTE_NOT_CONFIGURED":
+    case "SIDE_NOT_SUPPORTED":
     case "INVALID_AMOUNT":
       return error.code;
     default:

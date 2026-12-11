@@ -1,37 +1,37 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { DetailList, DetailRow } from "@/components/common/detail-list";
 import { useWalletSession, walletSolanaAddress } from "@/features/account/model/use-wallet-session";
 import { formatAtomic } from "@/features/buy-stock/model/quote-display";
 import { useActiveLocale } from "@/i18n/use-locale";
-import { formatNumber } from "@/lib/formatters";
-import { requestMockDevnetWallet } from "@/services/mock-devnet.service";
+import { useMockDevnetWallet } from "@/features/account/model/use-mock-devnet-wallet";
+import { PortfolioHoldings } from "../portfolio-holdings";
 
 export function MockDevnetHoldings() {
-  const owner = walletSolanaAddress(useWalletSession());
+  const session = useWalletSession();
+  const owner = walletSolanaAddress(session);
   const t = useTranslations("demoBuy");
   const p = useTranslations("portfolio");
   const locale = useActiveLocale();
-  const wallet = useQuery({
-    queryKey: ["mock-devnet-wallet", owner],
-    queryFn: ({ signal }) => requestMockDevnetWallet(owner!, signal),
-    enabled: Boolean(owner),
-  });
+  const wallet = useMockDevnetWallet(owner);
+  if (
+    session.status === "loading" ||
+    (session.status === "signed-in" && session.wallet.status === "loading") ||
+    (owner && wallet.isPending)
+  ) {
+    return <p role="status">{p("loadingDemo")}</p>;
+  }
   if (!owner) return <p>{t("wallet")}</p>;
-  if (wallet.isPending) return <p role="status">{p("loading")}</p>;
   if (wallet.isError) return <p role="alert">{t("unavailable")}</p>;
-  if (!wallet.data.holdings.length) return <p>{t("noMockHoldings")}</p>;
+  if (!wallet.data?.holdings.length) return <p>{t("noMockHoldings")}</p>;
   return (
-    <DetailList>
-      {wallet.data.holdings.map(({ token, amountAtomic, decimals, valueIdrx }) => (
-        <DetailRow
-          key={token}
-          label={`Apple · ${token}`}
-          value={`${formatAtomic(amountAtomic, decimals, locale)} · ${formatNumber(valueIdrx, locale, { maximumFractionDigits: 2 })} IDRX`}
-        />
-      ))}
-    </DetailList>
+    <PortfolioHoldings
+      idrx
+      holdings={wallet.data.holdings.map(({ token, amountAtomic, decimals, valueIdrx }) => ({
+        token,
+        quantity: formatAtomic(amountAtomic, decimals, locale),
+        value: valueIdrx,
+      }))}
+    />
   );
 }

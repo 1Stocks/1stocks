@@ -61,6 +61,12 @@ test("mint and burn preserve other balances and honor operation IDs", () => {
   const deposit = mint(seed, order, now);
   assert.ok(deposit.ok);
   assert.deepEqual(mint(deposit.ledger, order, now), deposit);
+  assert.deepEqual(
+    mint(deposit.ledger, order, order.expiresAt),
+    deposit,
+    "a retry after a lost response returns the existing credit, even after expiry",
+  );
+  assert.deepEqual(mint(seed, order, order.expiresAt), { ok: false, code: "QUOTE_EXPIRED" });
   assert.equal(deposit.ledger.balanceAtomic, seed.balanceAtomic + order.amountAtomic);
   const withdrawal = burn(deposit.ledger, { ...order, id: "withdraw" }, now);
   assert.ok(withdrawal.ok);

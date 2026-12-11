@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { PageContainer } from "@/components/layout/page-container";
 import { WithdrawPage } from "@/features/deposit-withdraw";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -8,5 +9,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function WithdrawRoute() {
-  return <WithdrawPage />;
+  return (
+    <PageContainer>
+      <WithdrawPage />
+    </PageContainer>
+  );
 }

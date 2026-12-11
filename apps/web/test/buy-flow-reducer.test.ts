@@ -175,3 +175,96 @@ test("editAmount and backToDetail clear the offer, and review can return to comp
   assert.equal(back.selected?.quoteId, "quote-AAPLx");
   assert.deepEqual(buyFlowReducer(back, { type: "backToDetail" }), { name: "detail" });
 });
+
+test("a refreshed review stays on the selected issuer even if the recommendation changes", () => {
+  const expired = quoteSet(past);
+  const previous: Step = {
+    name: "review",
+    review: { set: expired, quote: quoted("AAPLon", past) },
+  };
+  const quote = { ...quoted("AAPLon"), quoteId: "fresh-ondo" };
+  const set = quoteSet();
+  const refreshed = {
+    set: {
+      ...set,
+      data: {
+        ...set.data,
+        quotes: [quoted("AAPLx"), quote],
+        selection: {
+          ...set.data.selection,
+          candidates: [quotable("AAPLx"), { ...quotable("AAPLon"), quoteId: quote.quoteId }],
+        },
+      },
+    },
+    quote,
+  };
+  const review = buyFlowReducer(previous, { type: "reviewRefreshed", review: refreshed, now });
+  assert.deepEqual(review, { name: "review", review: refreshed });
+
+  const wrongIssuer = { ...refreshed, quote: quoted("AAPLx") };
+  assert.deepEqual(
+    buyFlowReducer(previous, { type: "reviewRefreshed", review: wrongIssuer, now }),
+    previous,
+  );
+  const excluded = {
+    ...refreshed,
+    set: {
+      ...refreshed.set,
+      data: {
+        ...refreshed.set.data,
+        selection: {
+          ...refreshed.set.data.selection,
+          candidates: [
+            {
+              status: "excluded" as const,
+              reason: "PRODUCT_RESTRICTED" as const,
+              token: "AAPLon" as const,
+            },
+          ],
+        },
+      },
+    },
+  };
+  assert.deepEqual(
+    buyFlowReducer(previous, { type: "reviewRefreshed", review: excluded, now }),
+    previous,
+  );
+});
+
+test("comparison refresh uses the new quote ID for the selected issuer", () => {
+  const set = quoteSet();
+  const compared = buyFlowReducer(detail, {
+    type: "quotesLoaded",
+    set,
+    destination: "compare",
+    now,
+  });
+  const selected = buyFlowReducer(compared, { type: "selectQuote", quoteId: "quote-AAPLon", now });
+  const fresh = { ...quoted("AAPLon"), quoteId: "new-AAPLon" };
+  const refreshed = {
+    ...set,
+    data: {
+      ...set.data,
+      quotes: [quoted("AAPLx"), fresh],
+      selection: {
+        ...set.data.selection,
+        candidates: [quotable("AAPLx"), { ...quotable("AAPLon"), quoteId: fresh.quoteId }],
+      },
+    },
+  };
+  assert.deepEqual(
+    buyFlowReducer(selected, { type: "quotesLoaded", set: refreshed, destination: "compare", now }),
+    { name: "compare", set: refreshed, selected: fresh },
+  );
+
+  const unavailable = { ...set, data: { ...set.data, quotes: [quoted("AAPLx")] } };
+  assert.deepEqual(
+    buyFlowReducer(selected, {
+      type: "quotesLoaded",
+      set: unavailable,
+      destination: "compare",
+      now,
+    }),
+    { name: "compare", set: unavailable, selected: null },
+  );
+});

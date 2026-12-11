@@ -14,5 +14,5 @@ export default async function SettingsRoute({
 }) {
   const params = await searchParams;
   const kyc = Array.isArray(params.kyc) ? params.kyc[0] : params.kyc;
-  return <ProfileSettingsPage compliance={parseComplianceStatus(kyc)} />;
+  return <ProfileSettingsPage compliance={kyc ? parseComplianceStatus(kyc) : undefined} />;
 }

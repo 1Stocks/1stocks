@@ -9,7 +9,7 @@ export interface LedgerStore {
   save(ledger: Ledger): string;
 }
 
-type Purpose = "ledger" | "quote" | "devnet-order";
+type Purpose = "ledger" | "quote" | "devnet-order" | "mock-deposit";
 
 export function signMockValue<T>(value: T, secret: string, purpose: Purpose) {
   const body = Buffer.from(JSON.stringify(value)).toString("base64url");

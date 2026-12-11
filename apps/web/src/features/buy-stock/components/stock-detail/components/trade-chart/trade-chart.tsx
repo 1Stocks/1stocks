@@ -1,10 +1,13 @@
 "use client";
 
+import type { ReactNode } from "react";
 import dynamic from "next/dynamic";
+import { ChartArea, ChartCandlestick } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ExternalLink } from "@/components/common/external-link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { ChartRange, ChartStyle } from "../stock-overview/components/symbol-overview-chart";
 
 const SymbolOverviewChart = dynamic(
@@ -12,7 +15,7 @@ const SymbolOverviewChart = dynamic(
     import("../stock-overview/components/symbol-overview-chart").then(
       (mod) => mod.SymbolOverviewChart,
     ),
-  { ssr: false, loading: () => <Skeleton className="h-[420px] w-full rounded-lg" /> },
+  { ssr: false, loading: () => <Skeleton className="h-[420px] w-full rounded-none" /> },
 );
 
 const RANGES = [
@@ -44,10 +47,10 @@ export function TradeChart({
 
   return (
     <section
-      className="grid gap-3 rounded-xl border border-border bg-card p-4"
+      className="grid h-[465px] w-full max-w-full min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-xl border border-border-card bg-card px-0 pt-3 pb-4"
       aria-label={chartLabel}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex w-full min-w-0 items-center justify-between gap-2 px-4 pb-3 sm:px-[19px]">
         <ToggleGroup
           value={[range]}
           onValueChange={(group) => {
@@ -55,46 +58,62 @@ export function TradeChart({
             const match = RANGES.find((item) => item.id === next);
             if (match) onRange(match.id);
           }}
-          spacing={0}
-          variant="outline"
-          size="sm"
+          spacing={1}
+          className="min-w-0 gap-1 bg-transparent"
           aria-label={t("trade.periodsLabel")}
         >
-          {RANGES.map((item) => (
-            <ToggleGroupItem key={item.id} value={item.id} className="px-3">
-              {t(`trade.periods.${item.label}`)}
-            </ToggleGroupItem>
-          ))}
+          {RANGES.map((item) => {
+            const full = t(`trade.periods.${item.label}`);
+            return (
+              <ToggleGroupItem
+                key={item.id}
+                value={item.id}
+                aria-label={full}
+                title={full}
+                className="h-[29px] rounded-[7px] px-2 text-[12.5px] leading-[18.75px] font-normal text-muted-foreground aria-pressed:bg-secondary aria-pressed:text-foreground sm:px-3"
+              >
+                <span className="sm:hidden">{t(`trade.periods.${item.label}Short`)}</span>
+                <span className="hidden sm:inline">{full}</span>
+              </ToggleGroupItem>
+            );
+          })}
         </ToggleGroup>
-        <ToggleGroup
-          value={[chartStyle]}
-          onValueChange={(group) => {
-            const next = group.at(-1);
-            if (next === "area" || next === "candle") onStyle(next);
-          }}
-          spacing={0}
-          variant="outline"
-          size="sm"
-          aria-label={t("trade.styleLabel")}
-        >
-          <ToggleGroupItem value="area">{t("trade.area")}</ToggleGroupItem>
-          <ToggleGroupItem value="candle">{t("trade.candle")}</ToggleGroupItem>
-        </ToggleGroup>
+        <TooltipProvider>
+          <ToggleGroup
+            value={[chartStyle]}
+            onValueChange={(group) => {
+              const next = group.at(-1);
+              if (next === "area" || next === "candle") onStyle(next);
+            }}
+            spacing={0}
+            className="shrink-0 bg-background"
+            aria-label={t("trade.styleLabel")}
+          >
+            <StyleToggle value="area" label={t("trade.area")}>
+              <ChartArea className="size-4" aria-hidden />
+            </StyleToggle>
+            <StyleToggle value="candle" label={t("trade.candle")}>
+              <ChartCandlestick className="size-4" aria-hidden />
+            </StyleToggle>
+          </ToggleGroup>
+        </TooltipProvider>
       </div>
-      {tradingViewSymbol ? (
-        <SymbolOverviewChart
-          symbol={tradingViewSymbol}
-          chartStyle={chartStyle}
-          range={range}
-          label={chartLabel}
-        />
-      ) : (
-        <Skeleton
-          className="h-[420px] w-full rounded-lg"
-          aria-label={t("trade.chartUnavailable")}
-        />
-      )}
-      <p className="text-xs text-muted-foreground">
+      <div className="min-h-0 w-full min-w-0 overflow-hidden">
+        {tradingViewSymbol ? (
+          <SymbolOverviewChart
+            symbol={tradingViewSymbol}
+            chartStyle={chartStyle}
+            range={range}
+            label={chartLabel}
+          />
+        ) : (
+          <Skeleton
+            className="h-full w-full rounded-none"
+            aria-label={t("trade.chartUnavailable")}
+          />
+        )}
+      </div>
+      <p className="mt-4 min-w-0 px-4 text-xs leading-[18px] wrap-break-word text-muted-foreground sm:px-[19px]">
         {t("trade.chartHint")} {t("trade.chartUsdNote")}{" "}
         {tradingViewSymbol ? (
           <ExternalLink
@@ -105,5 +124,32 @@ export function TradeChart({
         ) : null}
       </p>
     </section>
+  );
+}
+
+function StyleToggle({
+  value,
+  label,
+  children,
+}: {
+  value: ChartStyle;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <ToggleGroupItem
+            value={value}
+            aria-label={label}
+            className="h-[34px] w-[50px] p-1 aria-pressed:bg-secondary aria-pressed:text-foreground"
+          />
+        }
+      >
+        {children}
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   );
 }

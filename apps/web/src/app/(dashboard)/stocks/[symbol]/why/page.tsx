@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { PageContainer } from "@/components/layout/page-container";
 import { IssuerLogicPage } from "@/features/buy-stock/components/issuer-logic";
 import { buildTradingProfile, findCatalogInstrument } from "@/server/trading-profile";
 
@@ -18,5 +19,9 @@ export default async function WhyTokenRoute({ params }: { params: Promise<{ symb
   const { symbol } = await params;
   const profile = buildTradingProfile(symbol);
   if (!profile) notFound();
-  return <IssuerLogicPage profile={profile} />;
+  return (
+    <PageContainer>
+      <IssuerLogicPage profile={profile} />
+    </PageContainer>
+  );
 }

@@ -1,19 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getMockMarkets } from "@/mocks/markets.mock";
-import type {
-  MarketCategory,
-  MarketExchange,
-  MarketSortDir,
-  MarketSortField,
+import {
+  MARKET_CATEGORIES,
+  type MarketCategory,
+  type MarketExchange,
+  type MarketSortDir,
+  type MarketSortField,
 } from "@/types/markets.types";
 
-const VALID_CATEGORIES = new Set<MarketCategory>([
-  "all",
-  "tech",
-  "communication",
-  "consumer",
-  "finance",
-]);
+const VALID_CATEGORIES = new Set<MarketCategory>(MARKET_CATEGORIES);
 const VALID_EXCHANGES = new Set<MarketExchange>(["all", "NASDAQ", "NYSE"]);
 const VALID_SORTS = new Set<MarketSortField>(["name", "price", "change", "marketCap"]);
 

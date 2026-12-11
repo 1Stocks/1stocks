@@ -19,14 +19,20 @@ export async function confirmDevnetOrder(
 ) {
   const { quote, set } = review;
   for (const receipt of buyReceipts(owner)) {
+    if (receipt.source !== "mock-devnet" && !receipt.quoteId.startsWith("devnet.")) continue;
     if (receipt.status !== "pending" && receipt.quoteId !== quote.quoteId) continue;
     const checked = await reconcileBuy(owner, receipt);
     if (checked.status === "pending") throw new HttpError(409, "ORDER_PENDING", null);
-    if (checked.status === "confirmed" && checked.quoteId === quote.quoteId)
-      return checked.signature;
+    if (checked.status === "confirmed") {
+      if (checked.quoteId === quote.quoteId) return checked.signature;
+      throw new HttpError(409, "ORDER_ALREADY_SETTLED", null);
+    }
   }
   const { transaction } = await prepareMockDevnetOrder(quote.quoteId, signal);
-  const signed = await sign(new Uint8Array(getBase64Encoder().encode(transaction)));
+  const signed = await sign(new Uint8Array(getBase64Encoder().encode(transaction))).catch(() => {
+    throw new HttpError(409, "DEVNET_SIGNATURE_REQUIRED", null);
+  });
+  signal.throwIfAborted();
   if (Date.parse(quote.expiresAt) <= Date.now()) throw new HttpError(409, "QUOTE_EXPIRED", null);
   const order = await submitMockDevnetOrder(
     quote.quoteId,
@@ -35,6 +41,7 @@ export async function confirmDevnetOrder(
   );
   const orderSignature = signature(order.signature);
   const receipt: DemoBuyReceipt = {
+    source: "mock-devnet",
     quoteId: quote.quoteId,
     signature: orderSignature,
     lastHeight: order.lastValidBlockHeight,

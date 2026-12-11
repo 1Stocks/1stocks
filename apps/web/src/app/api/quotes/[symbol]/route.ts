@@ -10,6 +10,7 @@ import { mockStockQuotes } from "@/server/mock-trading/quote-adapter";
 import { mockLedgerSession, mockResponse, mockTradingEnabled } from "@/server/mock-trading/session";
 import { mockDevnetEnabled } from "@/server/mock-trading/devnet-config";
 import { getMockDevnetQuotes } from "@/server/mock-trading/devnet-orders";
+import { signAnalysisQuotes } from "@/server/quote-analysis-proof";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,6 +34,7 @@ export async function GET(
   }
 
   if (stock.symbol === "AAPL" && mockDevnetEnabled()) {
+    if (selling) return mockResponse({ code: "SIDE_NOT_SUPPORTED" }, 400);
     const owner = url.searchParams.get("owner") ?? "";
     if (!amount || !isAddress(owner)) return mockResponse({ code: "QUOTE_NOT_CONFIGURED" }, 503);
     try {
@@ -42,7 +44,8 @@ export async function GET(
     }
   }
 
-  if (stock.symbol === "AAPL" && amount && mockTradingEnabled()) {
+  if (stock.symbol === "AAPL" && mockTradingEnabled()) {
+    if (!amount) return mockResponse({ code: "SIDE_NOT_SUPPORTED" }, 400);
     if (Number(amount) < MIN_BUY_ATOMIC) return mockResponse({ code: "INVALID_AMOUNT" }, 400);
     const session = mockLedgerSession(request);
     if (!session) return mockResponse({ code: "QUOTE_NOT_CONFIGURED" }, 503);
@@ -55,5 +58,10 @@ export async function GET(
   if (selling && shares) {
     return Response.json(await service.getStockSellQuotes(shares), { headers });
   }
-  return Response.json(await service.getStockQuotes(amount ?? ""), { headers });
+  const data = await service.getStockQuotes(amount ?? "");
+  const key = process.env.OPENAI_API_KEY;
+  return Response.json(
+    key ? { ...data, analysisProof: signAnalysisQuotes(stock.symbol, data, key) } : data,
+    { headers },
+  );
 }

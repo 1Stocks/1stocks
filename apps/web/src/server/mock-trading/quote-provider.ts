@@ -53,7 +53,7 @@ type IssuerMarket = {
 type Market = { fx: number; issuers: IssuerMarket[] };
 
 export interface QuoteProvider {
-  market(now: Date): Market;
+  market(now: Date, simulatePriceMoves?: boolean): Market;
 }
 
 function marketSession(now: Date): MarketSession {
@@ -66,13 +66,15 @@ function marketSession(now: Date): MarketSession {
 }
 
 export const mockQuoteProvider: QuoteProvider = {
-  market(now) {
+  market(now, simulatePriceMoves = false) {
     if (!apple?.priceUsd || !apple.priceIdr) throw new Error("Missing Apple market fixture");
-    const usd = apple.priceUsd;
+    const tick = Math.floor(now.getTime() / 5_000);
+    const priceMove = simulatePriceMoves ? Math.sin(tick / 4) * 0.001 : 0;
+    const usd = apple.priceUsd * (1 + priceMove);
     const session = marketSession(now);
     const index = sessionKeys.indexOf(session);
     return {
-      fx: Math.round(apple.priceIdr / usd),
+      fx: Math.round(apple.priceIdr / apple.priceUsd),
       issuers: quotedStock.issuerTokens.map((token) => {
         const row = demoIssuers[token];
         const spread = row.spread * [1, 2.5, 3.5][index];

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { SparklineSvg } from "@/components/common/sparkline-svg";
+import { ExchangeLogo } from "@/components/common/exchange-logo";
 import { StockLogo } from "@/components/common/stock-logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,13 +36,9 @@ import {
 } from "@/components/ui/table";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatNumber, formatRupiah } from "@/lib/formatters";
+import styles from "../../markets.module.css";
 import { cn } from "@/lib/utils";
-import type {
-  MarketCategory,
-  MarketSortDir,
-  MarketSortField,
-  MarketStockItem,
-} from "@/types/markets.types";
+import type { MarketSortDir, MarketSortField, MarketStockItem } from "@/types/markets.types";
 
 function SortHeaderButton({
   label,
@@ -81,7 +78,6 @@ function SortHeaderButton({
 export function MarketTable({
   items,
   total,
-  category,
   sort,
   dir,
   hasNextPage,
@@ -92,7 +88,6 @@ export function MarketTable({
 }: {
   items: MarketStockItem[];
   total: number;
-  category: MarketCategory;
   sort: MarketSortField | null;
   dir: MarketSortDir;
   hasNextPage: boolean;
@@ -123,13 +118,13 @@ export function MarketTable({
   }, [hasNextPage, isFetchingNextPage, onLoadMore]);
 
   return (
-    <Card className="overflow-hidden border border-border bg-card/90 py-0">
+    <Card className="overflow-hidden rounded-2xl border border-border bg-card py-0">
       <CardContent className="p-0">
         {items.length > 0 ? (
           <>
             <div className="hidden md:block">
               <Table className="table-fixed">
-                <TableHeader className="bg-white/[0.02]">
+                <TableHeader className="bg-secondary/55">
                   <TableRow className="border-border/70 hover:bg-transparent">
                     <TableHead className="w-[28%] pl-6">
                       <SortHeaderButton
@@ -178,28 +173,42 @@ export function MarketTable({
                     </TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <TableBody className={styles.rows}>
                   {items.map((stock) => {
                     const isPositive = (stock.change24hPct ?? 0) >= 0;
                     return (
-                      <TableRow key={stock.id} className="border-border/60">
+                      <TableRow
+                        key={stock.id}
+                        className="border-border/60 transition-colors hover:bg-secondary/65"
+                      >
                         <TableCell className="py-3.5 pl-6">
                           <Link
                             href={stock.href}
                             className="flex min-h-10 min-w-0 items-center gap-3 hover:text-primary"
                           >
-                            <StockLogo symbol={stock.ticker} className="size-9 shrink-0" />
+                            <StockLogo
+                              symbol={stock.ticker}
+                              src={stock.demo ? null : stock.logoUrl}
+                              size={36}
+                              className="size-9 shrink-0"
+                            />
                             <div className="grid min-w-0">
                               <span className="truncate font-medium text-foreground">
                                 {stock.name}
                               </span>
-                              <span className="text-xs text-muted-foreground">
-                                {stock.ticker} · {stock.exchange}
+                              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                {stock.ticker} <ExchangeLogo code={stock.exchange} size={12} />{" "}
+                                {stock.exchange}
+                                {stock.demo && (
+                                  <Badge variant="outline" className="h-4 px-1 text-[10px]">
+                                    {t("demoBadge")}
+                                  </Badge>
+                                )}
                               </span>
                             </div>
                           </Link>
                         </TableCell>
-                        <TableCell className="text-right font-medium tabular-nums">
+                        <TableCell className="text-right font-mono font-medium tabular-nums">
                           {stock.priceIdr !== null ? (
                             formatRupiah(stock.priceIdr, locale)
                           ) : (
@@ -211,9 +220,16 @@ export function MarketTable({
                             </span>
                           )}
                         </TableCell>
-                        <TableCell className="text-right font-medium tabular-nums">
+                        <TableCell className="text-right font-mono font-medium tabular-nums">
                           {stock.change24hPct !== null ? (
-                            <span className={isPositive ? "text-primary" : "text-destructive"}>
+                            <span
+                              className={cn(
+                                "rounded-md px-1.5 py-0.5",
+                                isPositive
+                                  ? "bg-alert-success text-success"
+                                  : "bg-alert-destructive text-destructive",
+                              )}
+                            >
                               {isPositive ? "+" : "-"}
                               {formatNumber(Math.abs(stock.change24hPct), locale, {
                                 minimumFractionDigits: 2,
@@ -269,7 +285,7 @@ export function MarketTable({
                               variant="outline"
                               className="border-border text-muted-foreground"
                             >
-                              {t("comingSoonBadge")}
+                              {t("detailsAction")}
                             </Badge>
                           )}
                         </TableCell>
@@ -280,28 +296,42 @@ export function MarketTable({
               </Table>
             </div>
 
-            <ItemGroup className="gap-2.5 p-4 md:hidden">
+            <ItemGroup className={cn("gap-0 md:hidden", styles.rows)}>
               {items.map((stock) => (
                 <Item
                   key={stock.id}
-                  variant="outline"
+                  variant="default"
+                  className="rounded-none border-0 border-b border-border/60 px-3 py-3.5 sm:px-4"
                   role="listitem"
                   render={<Link href={stock.href} />}
                 >
                   <ItemMedia>
-                    <StockLogo symbol={stock.ticker} />
+                    <StockLogo symbol={stock.ticker} src={stock.demo ? null : stock.logoUrl} />
                   </ItemMedia>
                   <ItemContent>
                     <ItemTitle>{stock.name}</ItemTitle>
                     <ItemDescription>
-                      {stock.ticker} · {stock.exchange} · {stock.marketCapLabel}
+                      {stock.ticker} <ExchangeLogo code={stock.exchange} size={12} />{" "}
+                      {stock.exchange}
+                      {stock.demo && ` · ${t("demoBadge")}`}
                     </ItemDescription>
                   </ItemContent>
-                  {stock.available ? (
-                    <Badge variant="brand">{t("buyAction")}</Badge>
-                  ) : (
-                    <Badge variant="outline">{t("comingSoonBadge")}</Badge>
-                  )}
+                  <div className="grid shrink-0 justify-items-end gap-1">
+                    <span className="font-mono text-xs tabular-nums">
+                      {stock.priceIdr === null ? "—" : formatRupiah(stock.priceIdr, locale)}
+                    </span>
+                    {stock.change24hPct !== null && (
+                      <span
+                        className={cn(
+                          "font-mono text-xs tabular-nums",
+                          stock.change24hPct < 0 ? "text-destructive" : "text-success",
+                        )}
+                      >
+                        {stock.change24hPct >= 0 ? "+" : ""}
+                        {formatNumber(stock.change24hPct, locale, { maximumFractionDigits: 2 })}%
+                      </span>
+                    )}
+                  </div>
                 </Item>
               ))}
             </ItemGroup>
@@ -310,28 +340,21 @@ export function MarketTable({
               ref={sentinelRef}
               className="flex items-center justify-center gap-2 border-t border-border/60 py-5 text-xs text-muted-foreground"
             >
-              {hasNextPage || isFetchingNextPage ? (
-                <>
-                  <Image
-                    src="/app-ui/mascot-loading.png"
-                    alt=""
-                    aria-hidden="true"
-                    width={24}
-                    height={24}
-                    className="size-6 object-contain"
-                  />
-                  <span>{t("loadingMore")}</span>
-                </>
-              ) : category !== "all" ? (
-                <span>
-                  {t("categoryLoaded", {
-                    shown: items.length,
-                    total,
-                    category: t(`categories.${category}`),
-                  })}
-                </span>
+              {isFetchingNextPage ? (
+                <span role="status">{t("loadingMore")}</span>
               ) : (
-                <span>{t("allLoaded")}</span>
+                <span>{t("showingTotal", { shown: items.length, total })}</span>
+              )}
+              {hasNextPage && (
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  onClick={onLoadMore}
+                  disabled={isFetchingNextPage}
+                >
+                  {t("loadMore")}
+                </Button>
               )}
             </div>
           </>

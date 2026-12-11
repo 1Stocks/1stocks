@@ -34,11 +34,11 @@ test.describe("home", () => {
     await expect(ticker.locator(".animate-ticker-marquee")).toHaveCSS("animation-name", "none");
     const brands = [
       "apple.svg",
-      "tesla.svg",
-      "nvidia.png",
+      "tsla.svg",
+      "nvda.svg",
       "microsoft.svg",
-      "google.png",
-      "amazon.png",
+      "googl.svg",
+      "amzn.svg",
       "meta.svg",
     ];
     for (const [index, brand] of brands.entries()) {
@@ -49,6 +49,8 @@ test.describe("home", () => {
         .toBeGreaterThan(0);
     }
     await expect(links.first()).toHaveAttribute("href", "/stocks/aapl");
+    await expect(links.nth(1)).toHaveAttribute("href", "/stocks/tsla");
+    await expect(ticker.getByText("Segera hadir")).toHaveCount(0);
     await expect(ticker.locator('a[href="/stocks/aapl"]').last()).toBeHidden();
   });
 });

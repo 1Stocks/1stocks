@@ -1,10 +1,22 @@
 import { fetchJson } from "@/lib/http-client";
-import type { MockDevnetSubmission, MockDevnetWallet } from "@/types/mock-devnet.types";
+import type {
+  MockDevnetHistoryEntry,
+  MockDevnetSubmission,
+  MockDevnetWallet,
+} from "@/types/mock-devnet.types";
 import endpoint from "./endpoint.constant";
 
 export function requestMockDevnetWallet(owner: string, signal?: AbortSignal) {
   const query = new URLSearchParams({ owner });
   return fetchJson<MockDevnetWallet>(`${endpoint.MOCK_TRADING}/devnet/wallet?${query}`, {
+    cache: "no-store",
+    signal,
+  });
+}
+
+export function requestMockDevnetHistory(owner: string, signal: AbortSignal) {
+  const query = new URLSearchParams({ owner });
+  return fetchJson<MockDevnetHistoryEntry[]>(`${endpoint.MOCK_TRADING}/devnet/history?${query}`, {
     cache: "no-store",
     signal,
   });

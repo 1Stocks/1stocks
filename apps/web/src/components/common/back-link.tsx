@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 type BackLinkProps = {
   children: ReactNode;
@@ -9,6 +10,7 @@ type BackLinkProps = {
 } & ({ href: string; onClick?: never } | { href?: undefined; onClick: () => void });
 
 export function BackLink(props: BackLinkProps) {
+  const className = cn("w-fit justify-self-start px-0", props.className);
   const content = (
     <>
       <ArrowLeft />
@@ -19,7 +21,7 @@ export function BackLink(props: BackLinkProps) {
     return (
       <Button
         variant="link"
-        className={props.className}
+        className={className}
         nativeButton={false}
         render={<Link href={props.href} />}
       >
@@ -28,7 +30,7 @@ export function BackLink(props: BackLinkProps) {
     );
   }
   return (
-    <Button variant="link" className={props.className} type="button" onClick={props.onClick}>
+    <Button variant="link" className={className} type="button" onClick={props.onClick}>
       {content}
     </Button>
   );

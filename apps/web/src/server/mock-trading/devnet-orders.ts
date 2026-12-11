@@ -7,10 +7,7 @@ import {
   getAddressFromPublicKey,
   getBase64EncodedWireTransaction,
   getBase64Encoder,
-  getSignatureFromTransaction,
   partiallySignTransaction,
-  isSolanaError,
-  SOLANA_ERROR__JSON_RPC__SERVER_ERROR_SEND_TRANSACTION_PREFLIGHT_FAILURE,
   type Address,
   type Blockhash,
 } from "@solana/kit";
@@ -22,6 +19,7 @@ import { mockQuoteProvider, priceBuy } from "./quote-provider";
 import { adaptMockQuotes, stockOutputAtomic } from "./quote-adapter";
 import { assertMockDevnet, mockDevnetAssets, mockDevnetRpc, rpcOptions } from "./devnet-config";
 import { mockResponse } from "./session";
+import { submitDevnetTransaction } from "./submit-devnet-transaction";
 
 type Ticket = {
   id: string;
@@ -57,7 +55,7 @@ export async function getMockDevnetQuotes(amount: string, owner: Address) {
     .send(rpcOptions());
   const fetchedAt = Date.now();
   const expiresAt = fetchedAt + QUOTE_TTL_MS;
-  const priced = priceBuy(mockQuoteProvider.market(new Date(fetchedAt)), Number(amount));
+  const priced = priceBuy(mockQuoteProvider.market(new Date(fetchedAt), true), Number(amount));
   const offers = priced.map((offer) => {
     const stock = assets.stocks[offer.token];
     const order: Ticket = {
@@ -131,26 +129,11 @@ export async function mockDevnetOrder(quoteId: string, buyerSigned?: string) {
   if ((await getAddressFromPublicKey(operator.publicKey)) !== assets.operator) {
     return mockResponse({ code: "QUOTE_NOT_CONFIGURED" }, 503);
   }
-  if (Date.now() >= order.expiresAt) return mockResponse({ code: "QUOTE_EXPIRED" }, 409);
   const signed = await partiallySignTransaction([operator], buyer);
   assertIsFullySignedTransaction(signed);
-  const signature = getSignatureFromTransaction(signed);
-  try {
-    await mockDevnetRpc
-      .sendTransaction(getBase64EncodedWireTransaction(signed), {
-        encoding: "base64",
-        preflightCommitment: "confirmed",
-      })
-      .send(rpcOptions());
-  } catch (error) {
-    if (
-      isSolanaError(error, SOLANA_ERROR__JSON_RPC__SERVER_ERROR_SEND_TRANSACTION_PREFLIGHT_FAILURE)
-    ) {
-      const status = (await mockDevnetRpc.getSignatureStatuses([signature]).send(rpcOptions()))
-        .value[0];
-      if (!status || status.err) return mockResponse({ code: "PREFLIGHT_FAILED" }, 409);
-    }
-    // A transport failure can arrive after broadcast. The client tracks the deterministic signature.
-  }
-  return mockResponse({ signature, lastValidBlockHeight: order.lastValidBlockHeight });
+  if (Date.now() >= order.expiresAt) return mockResponse({ code: "QUOTE_EXPIRED" }, 409);
+  const submission = await submitDevnetTransaction(signed);
+  return "code" in submission
+    ? mockResponse(submission, 409)
+    : mockResponse({ ...submission, lastValidBlockHeight: order.lastValidBlockHeight });
 }

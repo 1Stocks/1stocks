@@ -14,3 +14,13 @@ export type MockDevnetWallet = {
 export type MockDevnetSigner = (transaction: Uint8Array) => Promise<Uint8Array>;
 
 export type MockDevnetSubmission = { signature: string; lastValidBlockHeight: string };
+
+export type MockDevnetHistoryEntry = {
+  id: string;
+  signature: string;
+  type: "buy" | "deposit";
+  token?: IssuerToken;
+  timestamp: number;
+  amount: number;
+  status: "filled";
+};

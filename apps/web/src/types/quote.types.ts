@@ -21,6 +21,7 @@ export type TradingQuote =
   | (Omit<Quoted, "token" | "output"> & {
       token: IssuerToken;
       output: QuoteAmount<IssuerToken | "IDRX">;
+      estimatedSlippageBps?: number;
     })
   | WithIssuer<Extract<StockQuoteResult, { status: "unavailable" }>>;
 
@@ -28,16 +29,22 @@ export type TradingQuotes = Omit<
   StockQuotesResponse,
   "cluster" | "source" | "quotes" | "selection"
 > & {
-  cluster: "solana-mainnet" | "solana-devnet";
+  cluster: "solana-mainnet" | "solana-devnet" | "mock-ledger";
   source: "LI.FI" | "mock";
   quotes: TradingQuote[];
   selection: TradingSelection;
+  analysisProof?: string;
 };
 
 export type QuoteProblem =
   | "ORDER_PENDING"
+  | "ORDER_ALREADY_SETTLED"
+  | "DEVNET_SIGNATURE_REQUIRED"
   | "DEVNET_ORDER_FAILED"
   | "QUOTE_NOT_CONFIGURED"
+  | "SIDE_NOT_SUPPORTED"
+  | "SELECTED_QUOTE_UNAVAILABLE"
+  | "INSUFFICIENT_BALANCE"
   | "INVALID_AMOUNT"
   | "RATE_LIMITED"
   | "UPSTREAM_ERROR"

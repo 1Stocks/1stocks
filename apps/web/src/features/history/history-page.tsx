@@ -1,8 +1,10 @@
-import { DemoBuyHistory } from "./demo-buy-history";
+import { TransactionHistory } from "./components/transaction-history";
 import { getTranslations } from "next-intl/server";
 import { NavPills } from "@/components/common/nav-pills";
 import { PageHeader } from "@/components/common/page-header";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { dashboardDataSource } from "@/server/dashboard-data-source";
+import { demoBuyConfig } from "@/server/devnet-buy-config";
 
 const filters = [
   { value: "semua", key: "all" },
@@ -13,14 +15,18 @@ const filters = [
   { value: "dividen", key: "dividend" },
 ] as const;
 
-export async function HistoryPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ jenis?: string | string[] }>;
-}) {
+export async function HistoryPage({ jenis }: { jenis?: string | string[] }) {
   const t = await getTranslations("history");
-  const { jenis } = await searchParams;
   const active = filters.find(({ value }) => value === jenis) ?? filters[0];
+  const source = dashboardDataSource();
+  const legacyBuyer =
+    source === "preview" ? (demoBuyConfig("AAPLx") ?? demoBuyConfig("AAPLon"))?.buyer : undefined;
+  const historySource = source === "preview" ? (legacyBuyer ? "legacy-devnet" : undefined) : source;
+  const hasHistory =
+    historySource === "ledger" ||
+    active.key === "all" ||
+    active.key === "buy" ||
+    (historySource === "mock-devnet" && active.key === "deposit");
 
   const empty = (
     <Empty className="min-h-48 border">
@@ -43,8 +49,10 @@ export async function HistoryPage({
           active: value === active.value,
         }))}
       />
-      {active.value === "semua" || active.value === "beli" ? (
-        <DemoBuyHistory>{empty}</DemoBuyHistory>
+      {historySource && hasHistory && active.key !== "dividend" ? (
+        <TransactionHistory source={historySource} filter={active.key} legacyBuyer={legacyBuyer}>
+          {empty}
+        </TransactionHistory>
       ) : (
         empty
       )}

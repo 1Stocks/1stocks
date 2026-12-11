@@ -48,7 +48,7 @@ test("share and rupiah amounts convert both ways and validate sell limits", () =
   assert.equal(assessTrade({ ...openProfile, rawAmount: "" }).issue, "empty");
   assert.equal(assessTrade({ ...openProfile, rawAmount: "1000" }).issue, "below-minimum");
   assert.equal(assessTrade({ ...openProfile, rawAmount: "9000000" }).issue, "insufficient-balance");
-  assert.equal(assessTrade({ ...openProfile, marketOpen: false }).issue, "market-closed");
+  assert.equal(assessTrade({ ...openProfile, marketOpen: false }).issue, null);
   assert.equal(
     assessTrade({ ...openProfile, accountRestricted: true }).issue,
     "account-restricted",

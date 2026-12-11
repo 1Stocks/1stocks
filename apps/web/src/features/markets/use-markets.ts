@@ -11,7 +11,7 @@ import type {
   MarketSortField,
 } from "@/types/markets.types";
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 20;
 
 export function useMarkets({ initialQuery = "" }: { initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);

@@ -1,9 +1,10 @@
 import { quotedStock } from "@1stocks/shared";
+import type { MockPortfolio } from "@/types/mock-trading.types";
 import type { TradingProfile } from "@/types/trading-profile.types";
 import { ledgerStatus, TOKEN_SCALE, type Ledger } from "./ledger";
 import { mockQuoteProvider } from "./quote-provider";
 
-export function mockPortfolio(ledger: Ledger, now = Date.now()) {
+export function mockPortfolio(ledger: Ledger, now = Date.now()): MockPortfolio {
   const market = mockQuoteProvider.market(new Date(now));
   const ordered = quotedStock.issuerTokens.flatMap((token) => {
     const position = ledger.positions[token];

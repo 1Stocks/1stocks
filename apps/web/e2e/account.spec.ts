@@ -38,12 +38,15 @@ test.describe("account", () => {
       await setFixtureSession(page.context(), fixture);
       await page.goto("/settings");
       await waitForFixture(page, fixture);
-      const main = page.getByRole("main");
-      await expect(main.getByText(label, { exact: true })).toBeVisible();
-      await expect(main.getByText(address, { exact: true })).toBeVisible();
-      await expect(main.getByText("Wallet bawaan Privy (Solana)", { exact: true })).toHaveCount(0);
+      const menu = page.getByRole("menu");
+      await page.getByRole("button", { name: "Akun", exact: true }).click();
+      await expect(menu.getByText(label, { exact: true })).toBeVisible();
+      await expect(menu.getByText(address, { exact: true })).toBeVisible();
+      await expect(menu.getByText("Wallet bawaan Privy (Solana)", { exact: true })).toHaveCount(0);
       await page.reload();
-      await expect(main.getByText(address, { exact: true })).toBeVisible();
+      await waitForFixture(page, fixture);
+      await page.getByRole("button", { name: "Akun", exact: true }).click();
+      await expect(menu.getByText(address, { exact: true })).toBeVisible();
       await page.goto("/demo-devnet");
       await expect(
         page.getByText(/Transfer demo memerlukan wallet Solana bawaan Privy/),
@@ -73,15 +76,12 @@ test.describe("account", () => {
     });
     await page.goto("/settings");
     await waitForFixture(page, "external-solana");
-    const main = page.getByRole("main");
-    await expect(main.getByText("Wallet eksternal Solana", { exact: true })).toBeVisible();
-
     await page.getByRole("button", { name: "Akun", exact: true }).click();
+    const menu = page.getByRole("menu");
+    await expect(menu.getByText("Wallet eksternal Solana", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "EN · English" }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(main.getByText("External Solana wallet", { exact: true })).toBeVisible();
     const account = page.getByRole("button", { name: "Account", exact: true });
-    const menu = page.getByRole("menu");
     if (!(await menu.isVisible())) await account.click();
     await expect(menu.getByText("External Solana wallet", { exact: true })).toBeVisible();
     await expect(menu.getByText("Devnet balance 1.5 SOL", { exact: true })).toBeVisible();
@@ -114,6 +114,10 @@ test.describe("account", () => {
     await waitForFixture(page, "signed-in");
     await page.getByRole("button", { name: "Keluar" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Keluar" }).click();
-    await expect(page.getByRole("button", { name: "Masuk dengan Google" })).toBeVisible();
+    await expect(
+      page.getByRole("main").getByRole("button", { name: "Masuk", exact: true }),
+    ).toBeVisible();
+    await page.reload();
+    await waitForFixture(page, "signed-out");
   });
 });

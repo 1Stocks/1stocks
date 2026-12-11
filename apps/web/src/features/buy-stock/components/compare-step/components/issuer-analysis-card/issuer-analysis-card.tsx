@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { issuerJurisdictionPolicy } from "@1stocks/asset-catalog/issuer-policies";
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
@@ -15,14 +16,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Spinner } from "@/components/ui/spinner";
-import { useWalletSession } from "@/features/account/model/use-wallet-session";
+import { MascotStatus } from "@/components/common/mascot-status";
 import {
   useIssuerAnalysis,
   type IssuerAnalysisState,
 } from "@/features/buy-stock/model/use-issuer-analysis";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatDateTime } from "@/lib/formatters";
+import type { QuoteSet } from "../../../../model/buy-types";
 
 const documents: Record<string, string> = {
   "profile-AAPLx": issuerProfiles.AAPLx.documentUrl,
@@ -85,20 +86,14 @@ function actionLabel(
   }
 }
 
-export function IssuerAnalysis({ amount, symbol }: { amount: string; symbol: string }) {
+export function IssuerAnalysis({ set, symbol }: { set: QuoteSet; symbol: string }) {
   const t = useTranslations("buyStock");
   const locale = useActiveLocale();
-  const session = useWalletSession();
-  const analysis = useIssuerAnalysis(symbol);
-  const state = analysis.state;
+  const [snapshot, setSnapshot] = useState(set);
+  const { state, refresh, signedIn } = useIssuerAnalysis(symbol, snapshot);
+  const quoteChanged = snapshot.data.analysisProof !== set.data.analysisProof;
   const clock = { timeStyle: "medium" } as const;
   const catalogId = findSupportedStock(symbol)?.catalogId;
-
-  async function load() {
-    if (session.status !== "signed-in") return;
-    const token = await session.getAccessToken();
-    await analysis.request(amount, token);
-  }
 
   const freshness =
     typeof state === "object"
@@ -116,13 +111,14 @@ export function IssuerAnalysis({ amount, symbol }: { amount: string; symbol: str
   return (
     <Card aria-label={t("analysis.label")}>
       <CardHeader>
-        <CardTitle>{t("analysis.title")}</CardTitle>
+        <CardTitle className="text-lg font-semibold">{t("analysis.title")}</CardTitle>
         <CardDescription>{t("analysis.intro")}</CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-3">
+
+      <CardContent className="grid gap-4">
         {typeof state === "object" ? (
           <>
-            <ul className="m-0 grid gap-3 pl-5 text-sm">
+            <ul className="m-0 grid gap-3 text-sm">
               {state.points.map((point, index) => (
                 <li key={`${point.text}-${index}`}>
                   {point.text}
@@ -161,6 +157,11 @@ export function IssuerAnalysis({ amount, symbol }: { amount: string; symbol: str
             <p className="text-xs text-muted-foreground">
               {t("analysis.freshnessNote", { model: state.model, items: freshness })}
             </p>
+            {quoteChanged && (
+              <p className="text-xs text-muted-foreground">
+                {t("issuerComparison.currentSnapshot")}
+              </p>
+            )}
           </>
         ) : null}
         {state === "error" ? (
@@ -178,19 +179,34 @@ export function IssuerAnalysis({ amount, symbol }: { amount: string; symbol: str
             <AlertDescription>{t("analysis.rateLimited")}</AlertDescription>
           </Alert>
         ) : null}
-      </CardContent>
-      <CardFooter>
-        {session.status !== "signed-in" ? (
-          <Alert variant="info" role="status" className="w-full">
-            <AlertDescription>{t("analysis.signIn")}</AlertDescription>
-          </Alert>
-        ) : (
-          <Button type="button" disabled={state === "loading"} onClick={() => void load()}>
-            {state === "loading" ? <Spinner /> : null}
+
+        {state === "loading" && (
+          <div role="status" className="flex items-center gap-3 text-sm">
+            <MascotStatus />
+            {t("analysis.loading")}
+          </div>
+        )}
+        {signedIn && state !== "loading" && (
+          <Button
+            type="button"
+            className="w-fit"
+            onClick={() => {
+              if (quoteChanged) setSnapshot(set);
+              else void refresh();
+            }}
+          >
             {actionLabel(state, t)}
           </Button>
         )}
-      </CardFooter>
+      </CardContent>
+
+      {!signedIn && (
+        <CardFooter>
+          <Alert variant="info" role="status" className="w-full">
+            <AlertDescription>{t("analysis.signIn")}</AlertDescription>
+          </Alert>
+        </CardFooter>
+      )}
     </Card>
   );
 }

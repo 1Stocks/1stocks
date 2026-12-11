@@ -112,6 +112,7 @@ function BuyStockFlow({
           requestError={flow.requestError}
           headingRef={flow.headingRef}
           onBack={flow.backToCompare}
+          onRefresh={() => flow.reloadQuotes("review")}
           onConfirm={flow.confirm}
         />
       );

@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowDownToLine, ChartNoAxesColumnIncreasing, Clock3, Sprout, Wallet } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useTranslations } from "next-intl";
+import { MascotStatus } from "@/components/common/mascot-status";
 import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,6 +15,9 @@ import { MarketToday } from "./components/market-today";
 import { TotalAssetsCard } from "./components/total-assets-card";
 import { homeView } from "./model/home-view";
 import { useHome } from "./use-home";
+import styles from "./home.module.css";
+import { useActiveLocale } from "@/i18n/use-locale";
+import { formatNumber } from "@/lib/formatters";
 
 function HomeLoadingSkeleton() {
   return (
@@ -33,16 +39,23 @@ function HomeLoadingSkeleton() {
 
 function EarnPromo({ apy }: { apy: number }) {
   const t = useTranslations("home");
-  const label = `${apy.toFixed(2).replace(".", ",")} % APY`;
+  const locale = useActiveLocale();
+  const label = `${formatNumber(apy, locale, { maximumFractionDigits: 2 })}% APY`;
   return (
-    <section className="flex items-center justify-between gap-4 rounded-2xl border border-white/8 bg-card px-6 py-5">
-      <div className="grid gap-0.5">
-        <p className="text-sm font-semibold text-foreground">
-          {t("earnTitle")} <span className="text-[11px] font-semibold text-success">{label}</span>
-        </p>
-        <p className="text-[11px] text-muted-foreground">{t("earnSubtitle")}</p>
+    <section className="grid gap-4 rounded-2xl border border-border bg-card p-5">
+      <div className="flex items-center gap-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-primary">
+          <Sprout className="size-5" />
+        </span>
+        <div className="mr-auto grid gap-0.5">
+          <h2 className="font-semibold">{t("earnTitle")}</h2>
+          <p className="text-xs text-muted-foreground">{t("earnSubtitle")}</p>
+        </div>
+        <span className="text-sm font-medium whitespace-nowrap text-success tabular-nums">
+          {label}
+        </span>
       </div>
-      <Button variant="secondary" nativeButton={false} render={<Link href="/earn" />}>
+      <Button variant="outline" nativeButton={false} render={<Link href="/earn" />}>
         {t("startEarn")}
       </Button>
     </section>
@@ -51,23 +64,46 @@ function EarnPromo({ apy }: { apy: number }) {
 
 function RightColumn({ data, earn }: { data: HomeDashboardData; earn?: boolean }) {
   return (
-    <div className="grid content-start gap-6">
-      <FeaturedStockCard stock={data.featuredStock} series={data.history} />
+    <div className={`grid content-start gap-4 ${styles.reveal}`}>
+      <FeaturedStockCard stock={data.featuredStock} />
       <MarketToday />
       {earn ? <EarnPromo apy={data.earnApyPct} /> : null}
     </div>
   );
 }
 
-function Onboarding() {
+function Onboarding({ connectWallet }: { connectWallet?: boolean }) {
   const t = useTranslations("home");
+  const product = useTranslations("product");
+  if (connectWallet)
+    return (
+      <section className="grid justify-items-start gap-3 border-y border-border py-5">
+        <MascotStatus variant="loading-hd" />
+        <h2 className="font-display text-lg font-semibold">{product("walletAssetsTitle")}</h2>
+        <p className="text-sm text-muted-foreground">{product("walletAssetsBody")}</p>
+        <Button nativeButton={false} render={<Link href="/portfolio" />}>
+          {product("openPortfolio")}
+        </Button>
+      </section>
+    );
   return (
-    <section className="grid justify-items-center gap-8 rounded-2xl border border-white/8 bg-card px-8 py-10 text-center">
+    <section className="grid justify-items-center gap-5 rounded-xl border border-dashed border-border bg-background/35 px-3 py-7 text-center sm:px-6">
+      <MascotStatus variant="loading-hd" />
       <h2 className="text-sm font-semibold text-foreground">{t("startSteps")}</h2>
-      <div className="flex w-full max-w-md items-start justify-center gap-4">
-        <Step n="1" title={t("stepDepositTitle")} hint={t("stepDepositHint")} icon="↓" />
-        <span className="mt-5 h-px w-10 bg-white/15" aria-hidden />
-        <Step n="2" title={t("stepBuyTitle")} hint={t("stepBuyHint")} icon="+" />
+      <div className="grid w-full max-w-md grid-cols-[minmax(0,1fr)_2rem_minmax(0,1fr)] items-start gap-2">
+        <Step
+          n="1"
+          title={t("stepDepositTitle")}
+          hint={t("stepDepositHint")}
+          icon={ArrowDownToLine}
+        />
+        <span className={`mt-6 h-px w-full ${styles.connector}`} aria-hidden />
+        <Step
+          n="2"
+          title={t("stepBuyTitle")}
+          hint={t("stepBuyHint")}
+          icon={ChartNoAxesColumnIncreasing}
+        />
       </div>
       <Button nativeButton={false} render={<Link href="/deposit" />}>
         {t("depositNow")}
@@ -76,11 +112,21 @@ function Onboarding() {
   );
 }
 
-function Step({ n, title, hint, icon }: { n: string; title: string; hint: string; icon: string }) {
+function Step({
+  n,
+  title,
+  hint,
+  icon: Icon,
+}: {
+  n: string;
+  title: string;
+  hint: string;
+  icon: typeof Wallet;
+}) {
   return (
-    <div className="grid w-36 justify-items-center gap-2">
+    <div className="grid min-w-0 justify-items-center gap-2">
       <span className="relative grid size-12 place-items-center rounded-xl border border-white/10 bg-secondary text-lg text-foreground">
-        {icon}
+        <Icon className="size-5 text-primary" />
         <span className="absolute -top-1.5 -right-1.5 grid size-4 place-items-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
           {n}
         </span>
@@ -91,9 +137,10 @@ function Step({ n, title, hint, icon }: { n: string; title: string; hint: string
   );
 }
 
-export function HomePage() {
+export function HomePage({ mockDevnet = false }: { mockDevnet?: boolean }) {
   const t = useTranslations("home");
   const common = useTranslations("common");
+  const product = useTranslations("product");
   const {
     data,
     isLoading,
@@ -104,7 +151,11 @@ export function HomePage() {
     customTo,
     selectPresetRange,
     applyCustomRange,
-  } = useHome();
+    walletOwner,
+    walletPending,
+    walletError,
+    retryWallet,
+  } = useHome(mockDevnet);
 
   if (isLoading) return <HomeLoadingSkeleton />;
 
@@ -125,16 +176,36 @@ export function HomePage() {
   const view = homeView(data);
 
   return (
-    <div className="grid gap-4.5">
-      <PageHeader eyebrow={<AccountGreeting />} title={t("title")} />
-      {view === "empty" ? (
-        <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,698fr)_minmax(280px,419fr)]">
-          <Onboarding />
-          <RightColumn data={data} />
-        </div>
-      ) : null}
-      {view === "balance" ? (
-        <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,698fr)_minmax(280px,419fr)]">
+    <div className={`grid gap-4.5 ${styles.reveal}`}>
+      <header>
+        <h1 className="sr-only">{t("title")}</h1>
+        <p className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+          <AccountGreeting />
+        </p>
+      </header>
+      {data.marketStatus !== "open" && (
+        <Alert variant="warning">
+          <Clock3 />
+          <AlertDescription>
+            {product(data.marketStatus === "weekend" ? "marketWeekend" : "marketClosed")}
+          </AlertDescription>
+        </Alert>
+      )}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        {walletPending ? (
+          <Skeleton className="h-80 w-full rounded-xl" />
+        ) : walletError ? (
+          <section
+            className="grid content-start justify-items-start gap-3 rounded-xl border border-border bg-card p-6"
+            role="alert"
+          >
+            <h2 className="font-display text-lg font-semibold">{product("walletAssetsTitle")}</h2>
+            <p>{product("walletAssetsError")}</p>
+            <Button variant="outline" onClick={() => void retryWallet()}>
+              {common("tryAgain")}
+            </Button>
+          </section>
+        ) : (
           <TotalAssetsCard
             data={data}
             range={range}
@@ -142,23 +213,16 @@ export function HomePage() {
             customTo={customTo}
             onSelectPreset={selectPresetRange}
             onApplyCustom={applyCustomRange}
+            walletSnapshot={mockDevnet}
+            guidance={
+              view === "empty" || (mockDevnet && !walletOwner) ? (
+                <Onboarding connectWallet={mockDevnet && !walletOwner} />
+              ) : undefined
+            }
           />
-          <RightColumn data={data} earn />
-        </div>
-      ) : null}
-      {view === "portfolio" ? (
-        <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,698fr)_minmax(280px,419fr)]">
-          <TotalAssetsCard
-            data={data}
-            range={range}
-            customFrom={customFrom}
-            customTo={customTo}
-            onSelectPreset={selectPresetRange}
-            onApplyCustom={applyCustomRange}
-          />
-          <RightColumn data={data} earn />
-        </div>
-      ) : null}
+        )}
+        <RightColumn data={data} earn={view === "portfolio" && data.earnApyPct > 0} />
+      </div>
     </div>
   );
 }
