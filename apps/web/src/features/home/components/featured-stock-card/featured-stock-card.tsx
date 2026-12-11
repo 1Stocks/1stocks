@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { ExchangeLogo } from "@/components/common/exchange-logo";
 import { StockLogo } from "@/components/common/stock-logo";
 import { Button } from "@/components/ui/button";
 import { useActiveLocale } from "@/i18n/use-locale";
@@ -30,7 +31,13 @@ export function FeaturedStockCard({
     <section className={cn(card, "grid gap-3")} aria-labelledby="featured-stock-heading">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <StockLogo symbol={stock.symbol} className="size-9" />
+          <StockLogo
+            symbol={stock.symbol}
+            name={stock.name}
+            src={stock.logoUrl}
+            size={36}
+            className="size-9"
+          />
           <div className="min-w-0">
             <h2
               id="featured-stock-heading"
@@ -38,7 +45,10 @@ export function FeaturedStockCard({
             >
               {stock.name}
             </h2>
-            <p className="truncate text-[11px] text-muted-foreground">NASDAQ: {stock.symbol}</p>
+            <p className="flex min-w-0 items-center gap-1 truncate text-[11px] text-muted-foreground">
+              <ExchangeLogo code="NASDAQ" name="Nasdaq" size={12} />
+              <span className="truncate">NASDAQ: {stock.symbol}</span>
+            </p>
           </div>
         </div>
         <Sparkline points={series} up={up} />

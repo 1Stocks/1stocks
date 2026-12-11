@@ -3,6 +3,7 @@
 import { issuerProfiles, quotedStock, tokenRegistry } from "@1stocks/shared";
 import { useTranslations } from "next-intl";
 import { ExternalLink } from "@/components/common/external-link";
+import { IssuerLogo } from "@/components/common/issuer-logo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
@@ -44,11 +45,13 @@ export function IssuerTermsTable({ set }: { set: QuoteSet }) {
   } as const;
 
   return (
-    <Card aria-labelledby="issuer-terms">
+    <Card aria-labelledby="issuer-terms" className="pb-0">
       <CardHeader>
-        <CardTitle id="issuer-terms">{t("termsTitle")}</CardTitle>
+        <CardTitle id="issuer-terms" className="text-lg font-semibold">
+          {t("termsTitle")}
+        </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="grid gap-4 px-0">
         <Table>
           <TableHeader>
             <TableRow>
@@ -56,34 +59,41 @@ export function IssuerTermsTable({ set }: { set: QuoteSet }) {
                 <span className="sr-only">{t("infoKind")}</span>
               </TableHead>
               {columns.map(({ token }) => (
-                <TableHead key={token} className="whitespace-normal">
-                  {token}
-                  <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
-                    {tokenRegistry[token].issuer}
+                <TableHead key={token} className="px-4 py-4">
+                  <span className="inline-flex items-center gap-4">
+                    <IssuerLogo issuer={tokenRegistry[token].issuer} />
+                    <span>
+                      {token}
+                      <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                        {tokenRegistry[token].issuer}
+                      </span>
+                    </span>
                   </span>
                 </TableHead>
               ))}
             </TableRow>
           </TableHeader>
+
           <TableBody>
             {fields.map((field) => (
               <TableRow key={field}>
-                <TableCell className="whitespace-normal text-muted-foreground">
+                <TableCell className="px-4 whitespace-normal text-muted-foreground">
                   {labels[field]}
                 </TableCell>
                 {columns.map(({ token }) => (
-                  <TableCell key={token} className="whitespace-normal">
+                  <TableCell key={token} className="px-4 py-4 whitespace-normal">
                     {issuerField(token, field, t)}
                   </TableCell>
                 ))}
               </TableRow>
             ))}
+
             <TableRow>
-              <TableCell className="whitespace-normal text-muted-foreground">
+              <TableCell className="px-4 whitespace-normal text-muted-foreground">
                 {t("costBasis")}
               </TableCell>
               {columns.map(({ token, evaluation, quote }) => (
-                <TableCell key={token} className="whitespace-normal">
+                <TableCell key={token} className="px-4 py-4 whitespace-normal">
                   {evaluation?.costPerShare ? (
                     <p>
                       {t("costPerShare", {
@@ -95,7 +105,7 @@ export function IssuerTermsTable({ set }: { set: QuoteSet }) {
                       })}
                     </p>
                   ) : evaluation && evaluation.gaps.length > 0 ? (
-                    <ul className="m-0 grid gap-1 pl-4">
+                    <ul className="m-0 grid gap-1">
                       {evaluation.gaps.map((gap) => (
                         <li key={gap}>{offerText(gapMessage(gap), t, errors)}</li>
                       ))}
@@ -117,12 +127,13 @@ export function IssuerTermsTable({ set }: { set: QuoteSet }) {
                 </TableCell>
               ))}
             </TableRow>
+
             <TableRow>
-              <TableCell className="whitespace-normal text-muted-foreground">
+              <TableCell className="px-4 whitespace-normal text-muted-foreground">
                 {t("documents")}
               </TableCell>
               {columns.map(({ token, profile }) => (
-                <TableCell key={token} className="whitespace-normal">
+                <TableCell key={token} className="px-4 py-4 whitespace-normal">
                   <ExternalLink href={profile.documentUrl}>
                     {t("documentLink", { token })}
                   </ExternalLink>

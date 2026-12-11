@@ -1,3 +1,4 @@
+import { xstocksTokenLogo } from "@/features/buy-stock/model/stock-logo-url";
 import type { AssetHistoryPoint, DateRangePreset, HomeDashboardData } from "@/types/home.types";
 
 const USD_TO_IDR = 16650;
@@ -97,6 +98,7 @@ export function getMockHomeDashboard(params?: {
         351.8,
       ],
       href: "/stocks/aapl",
+      logoUrl: xstocksTokenLogo("AAPLx"),
     },
     earnApyPct: 2.29,
     history,

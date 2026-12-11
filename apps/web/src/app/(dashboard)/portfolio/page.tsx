@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { PageContainer } from "@/components/layout/page-container";
 import { PortfolioPage } from "@/features/portfolio";
 
 export const dynamic = "force-dynamic";
@@ -10,5 +11,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function PortfolioRoute() {
-  return <PortfolioPage />;
+  return (
+    <PageContainer>
+      <PortfolioPage />
+    </PageContainer>
+  );
 }

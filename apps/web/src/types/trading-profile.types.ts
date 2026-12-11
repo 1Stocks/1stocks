@@ -21,11 +21,14 @@ export type TradeHistoryItem = {
   id: string;
   at: string;
   ticker: string;
+  token?: string;
   side: TradeSide;
   priceIdr: number;
   shares: string;
   totalIdr: number;
   status: TradeHistoryStatus;
+  feeIdr?: number;
+  txUrl?: string;
 };
 
 export type HoldingItem = {
@@ -38,7 +41,7 @@ export type HoldingItem = {
 };
 
 export type Fundamentals = {
-  marketCap: string;
+  marketCapUsd: number;
   openUsd: number;
   previousCloseUsd: number;
   dayLowUsd: number;
@@ -53,6 +56,7 @@ export type Fundamentals = {
   sharesOutstanding: string;
   sectorKey: "technology" | "finance" | "consumer" | "communication";
   industryKey: "consumerElectronics" | "software" | "internet" | "automotive" | "payments";
+  exchangeCode: string;
   exchangeName: string;
   nextEarnings: string;
   ceo: string;
@@ -72,12 +76,21 @@ export type IssuerLogicRow = {
   sharesPerToken: string;
 };
 
+export type StockPeer = {
+  ticker: string;
+  name: string;
+  issuerCount: number;
+  priceIdr: number | null;
+  changePct: number | null;
+};
+
 export type TradingProfile = {
   ticker: string;
   name: string;
   shortName: string;
   displayName: string;
   exchange: string | null;
+  logoUrl: string | null;
   tradingViewSymbol: string | null;
   tradable: boolean;
   referencePriceIdr: number | null;
@@ -92,8 +105,11 @@ export type TradingProfile = {
   accountRestricted: boolean;
   issuers: TradingIssuer[];
   feed: LiveFeedItem[];
+  /** Server says the mock Just bought stream is enabled for this response. */
+  liveActivity?: boolean;
   history: TradeHistoryItem[];
   holdings: HoldingItem[];
   fundamentals: Fundamentals | null;
   issuerLogic: IssuerLogicRow[] | null;
+  peers: StockPeer[];
 };

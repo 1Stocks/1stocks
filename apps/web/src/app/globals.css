@@ -28,6 +28,9 @@
   --destructive-foreground: #0d1608;
 
   --border: #233020;
+  --border-card: color-mix(in srgb, white 8%, transparent);
+  --compliance: #171210;
+  --compliance-foreground: #c8beba;
   --input: #2c5e54;
   --ring: #b3dc62;
 
@@ -97,6 +100,9 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
+  --color-border-card: var(--border-card);
+  --color-compliance: var(--compliance);
+  --color-compliance-foreground: var(--compliance-foreground);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
@@ -286,6 +292,27 @@
   .chart-surface .recharts-dot[stroke="#fff"],
   .chart-surface .recharts-sector[stroke="#fff"] {
     stroke: transparent;
+  }
+}
+
+@keyframes live-activity-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.35rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-live-activity-in {
+  animation: live-activity-in 280ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-live-activity-in {
+    animation: none;
   }
 }
 

@@ -1,4 +1,5 @@
 import { CurrencyInput } from "@/components/common/currency-input";
+import { IssuerLogo } from "@/components/common/issuer-logo";
 import { StockLogo } from "@/components/common/stock-logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -73,7 +74,10 @@ export function PrimitivesBlocks({ labels }: { labels: PrimitivesLabels }) {
           <Badge variant="warning">Bursa tutup</Badge>
           <Badge variant="info">Onchain 24/7</Badge>
           <Badge variant="brand">1Stocks</Badge>
-          <Badge variant="issuer-ondo">Ondo</Badge>
+          <span className="inline-flex items-center gap-1.5">
+            <IssuerLogo issuer="Ondo" />
+            <Badge variant="issuer-ondo">Ondo</Badge>
+          </span>
         </DsVariantRow>
       </DsComponentBlock>
 

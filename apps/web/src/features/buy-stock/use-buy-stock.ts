@@ -229,6 +229,7 @@ export function useBuyStock(symbol: string) {
     backToCompare: () => dispatch({ type: "backToCompare" }),
     editAmount,
     reloadQuotes,
+    dismissError: () => setRequestError(null),
     headingRef,
     amountInputRef,
   };

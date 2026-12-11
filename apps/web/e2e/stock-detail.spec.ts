@@ -1,4 +1,5 @@
 import { supportedStockPath } from "./constants";
+import { setFixtureSession, waitForFixture } from "./fixtures/session";
 import { tradingProfileFixture } from "./fixtures/trading-profile";
 import { expect, test } from "./fixtures/test";
 
@@ -12,6 +13,16 @@ test.describe("stock detail", () => {
     await expect(page.getByRole("button", { name: "Beli Apple" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Jual", exact: true })).toBeVisible();
     await expect(page.getByText("Masukkan jumlah untuk melihat perkiraan.")).toBeVisible();
+    const detailTabs = page.getByRole("tablist", { name: "Detail saham" });
+    await expect(detailTabs.getByRole("tab", { name: "Ringkasan" })).toBeVisible();
+    await detailTabs.getByRole("tab", { name: /Riwayat transaksi/ }).click();
+    await expect(page.getByRole("tabpanel", { name: /Riwayat transaksi/ })).toContainText(
+      "Belum ada trade",
+    );
+    await detailTabs.getByRole("tab", { name: /Kepemilikan/ }).click();
+    await expect(page.getByRole("tabpanel", { name: /Kepemilikan/ })).toContainText(
+      "Belum ada kepemilikan",
+    );
   });
 
   test("does not request a quote until the amount is valid", async ({ page }) => {
@@ -62,7 +73,10 @@ test.describe("stock detail", () => {
     });
     await page.goto(supportedStockPath);
     await expect(page.getByText("Akun dibatasi")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Beli Apple" })).toBeDisabled();
+    await expect(page.getByText("Bursa AS tutup · Tetap bisa transaksi 24/7")).toBeVisible();
+    await expect(page.getByText("Pembelian tidak tersedia")).toBeVisible();
+    await page.getByRole("button", { name: "Ke tab Jual" }).click();
+    await expect(page.getByRole("textbox", { name: "Jumlah" })).toBeVisible();
   });
 
   test("renders another catalog stock with trading disabled", async ({ page }) => {
@@ -86,5 +100,27 @@ test.describe("stock detail", () => {
   test("shows the not-found screen for an unknown symbol", async ({ page }) => {
     await page.goto("/stocks/zzzz");
     await expect(page.getByText("This page could not be found")).toBeVisible();
+  });
+
+  test("shows summary prices in the selected display currency", async ({ page }) => {
+    await setFixtureSession(page.context(), "signed-in");
+    await page.goto(supportedStockPath);
+    await waitForFixture(page, "signed-in");
+    const summary = page.getByRole("tabpanel", { name: "Ringkasan" });
+    await expect(summary).toContainText("Rp5.857.470");
+    await expect(summary).toContainText("Rp5.804.523");
+    await expect(summary.getByText("US$351,80")).toHaveCount(0);
+    await expect(summary).toContainText("Rp16.650 / USD");
+
+    await page.goto("/settings/appearance");
+    await waitForFixture(page, "signed-in");
+    await page.getByRole("radio", { name: "USD" }).click({ force: true });
+    await page.goto(supportedStockPath);
+    await waitForFixture(page, "signed-in");
+    const dollars = page.getByRole("tabpanel", { name: "Ringkasan" });
+    await expect(dollars).toContainText("US$351,80");
+    await expect(dollars).toContainText("US$348,62");
+    await expect(dollars.getByText("Rp5.857.470")).toHaveCount(0);
+    await expect(dollars).toContainText("Rp16.650 / USD");
   });
 });

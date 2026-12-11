@@ -1,16 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { setLocale } from "@/i18n/set-locale";
 import { useActiveLocale } from "@/i18n/use-locale";
 import type { Locale } from "@/i18n/config";
-import { defaultDisplayCurrency, type DisplayCurrency } from "@/features/settings/model/appearance";
+import { setDisplayCurrency, useDisplayCurrency } from "@/features/settings/model/display-currency";
 
 export function useAppearanceSettings() {
   const locale = useActiveLocale();
   const router = useRouter();
-  const [currency, setCurrency] = useState<DisplayCurrency>(defaultDisplayCurrency);
+  const currency = useDisplayCurrency();
 
   async function chooseLocale(next: Locale) {
     if (next === locale) return;
@@ -18,5 +17,5 @@ export function useAppearanceSettings() {
     router.refresh();
   }
 
-  return { locale, currency, setCurrency, chooseLocale };
+  return { locale, currency, setCurrency: setDisplayCurrency, chooseLocale };
 }

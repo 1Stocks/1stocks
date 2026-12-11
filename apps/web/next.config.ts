@@ -8,6 +8,15 @@ const config: NextConfig = {
   // Next 16 writes apps/web/AGENTS.md on `next dev` unless this is off.
   agentRules: false,
   transpilePackages: ["@1stocks/core", "@1stocks/shared", "@1stocks/asset-catalog"],
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "xstocks-metadata.backed.fi",
+        pathname: "/logos/tokens/**",
+      },
+    ],
+  },
   turbopack: {
     root: resolve(__dirname, "../.."),
     // E2E builds swap in the fixture session. Production keeps the live provider

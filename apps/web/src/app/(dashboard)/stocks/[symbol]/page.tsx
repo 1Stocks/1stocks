@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
 import { demoBuyConfig } from "@/server/devnet-buy-config";
+import { PageContainer } from "@/components/layout/page-container";
 import { BuyStockPage } from "@/features/buy-stock";
 import { findCatalogInstrument } from "@/server/trading-profile";
 
@@ -36,5 +37,9 @@ export default async function StockRoute({
   const demos = findSupportedStock(instrument.ticker)
     ? { AAPLx: demoBuyConfig("AAPLx"), AAPLon: demoBuyConfig("AAPLon") }
     : null;
-  return <BuyStockPage symbol={instrument.ticker} initialSide={side} demos={demos} />;
+  return (
+    <PageContainer>
+      <BuyStockPage symbol={instrument.ticker} initialSide={side} demos={demos} />
+    </PageContainer>
+  );
 }

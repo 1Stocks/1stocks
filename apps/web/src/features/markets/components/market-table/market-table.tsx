@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { SparklineSvg } from "@/components/common/sparkline-svg";
+import { ExchangeLogo } from "@/components/common/exchange-logo";
 import { StockLogo } from "@/components/common/stock-logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -188,13 +189,25 @@ export function MarketTable({
                             href={stock.href}
                             className="flex min-h-10 min-w-0 items-center gap-3 hover:text-primary"
                           >
-                            <StockLogo symbol={stock.ticker} className="size-9 shrink-0" />
+                            <StockLogo
+                              symbol={stock.ticker}
+                              name={stock.name}
+                              src={stock.logoUrl}
+                              size={36}
+                              className="size-9 shrink-0"
+                            />
                             <div className="grid min-w-0">
                               <span className="truncate font-medium text-foreground">
                                 {stock.name}
                               </span>
-                              <span className="text-xs text-muted-foreground">
-                                {stock.ticker} · {stock.exchange}
+                              <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                                {stock.ticker}
+                                <ExchangeLogo
+                                  code={stock.exchange}
+                                  name={stock.exchange}
+                                  size={12}
+                                />
+                                {stock.exchange}
                               </span>
                             </div>
                           </Link>
@@ -289,7 +302,12 @@ export function MarketTable({
                   render={<Link href={stock.href} />}
                 >
                   <ItemMedia>
-                    <StockLogo symbol={stock.ticker} />
+                    <StockLogo
+                      symbol={stock.ticker}
+                      name={stock.name}
+                      src={stock.logoUrl}
+                      className="size-8"
+                    />
                   </ItemMedia>
                   <ItemContent>
                     <ItemTitle>{stock.name}</ItemTitle>

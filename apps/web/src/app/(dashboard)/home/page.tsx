@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { PageContainer } from "@/components/layout/page-container";
 import { HomePage } from "@/features/home";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -8,5 +9,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function HomeRoute() {
-  return <HomePage />;
+  return (
+    <PageContainer>
+      <HomePage />
+    </PageContainer>
+  );
 }

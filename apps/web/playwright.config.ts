@@ -4,6 +4,9 @@ import { baseURL, port } from "./e2e/constants";
 const serverEnv = {
   ...process.env,
   NEXT_PUBLIC_E2E_FIXTURES: "1",
+  NEXT_PUBLIC_MOCK_LIVE_ACTIVITY: "1",
+  MOCK_LIVE_ACTIVITY: "1",
+  MOCK_LIVE_ACTIVITY_INTERVAL_MS: "500",
   NEXT_PUBLIC_PRIVY_APP_ID: "",
   NEXT_PUBLIC_PRIVY_CLIENT_ID: "",
   LIFI_QUOTE_FROM_ADDRESS: "",

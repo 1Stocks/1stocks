@@ -1,1 +1,1 @@
-export { ActivityTables } from "./activity-tables";
+export { HistoryPanel, HoldingsPanel } from "./activity-tables";

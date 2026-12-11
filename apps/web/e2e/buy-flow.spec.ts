@@ -77,6 +77,7 @@ test.describe("buy flow", () => {
       page.getByText("Pembelian devnet belum dikonfigurasi.", { exact: false }),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Setujui pembelian token uji" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Detail biaya" }).click();
     await expect(page.getByText("Biaya LI.FI")).toBeVisible();
     await expect(page.getByText("AAPLx", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Selesaikan pratinjau" }).click();
@@ -143,7 +144,7 @@ test.describe("buy flow", () => {
     await page.goto(supportedStockPath);
     await chooseHundredThousand(page);
     await viewEstimate(page);
-    await expect(page.getByText("Harga berubah", { exact: true })).toBeVisible();
+    await expect(page.getByText(/sejak Anda membuka halaman/)).toBeVisible();
     await expect(
       page.getByRole("heading", { level: 1, name: "Bandingkan token Apple" }),
     ).toHaveCount(0);

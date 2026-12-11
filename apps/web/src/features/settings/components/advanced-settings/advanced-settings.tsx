@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { CardStack } from "@/components/common/card-stack";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldLabel } from "@/components/ui/field";
@@ -34,7 +35,7 @@ export function AdvancedSettings() {
   if (session.status !== "signed-in") return null;
 
   return (
-    <div className="grid gap-4 lg:gap-6">
+    <CardStack>
       <div className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold">{t("title")}</h2>
         <p className="text-sm text-muted-foreground">{t("intro")}</p>
@@ -131,6 +132,6 @@ export function AdvancedSettings() {
           </RadioGroup>
         </CardContent>
       </Card>
-    </div>
+    </CardStack>
   );
 }

@@ -1,21 +1,51 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { xstocksTokenLogo } from "@/features/buy-stock/model/stock-logo-url";
+import { cn } from "@/lib/utils";
 
 export function StockLogo({
   symbol,
+  name,
   src,
-  alt = "",
+  size = 32,
   className,
 }: {
   symbol: string;
-  src?: string;
-  alt?: string;
+  name?: string;
+  src?: string | null;
+  size?: number;
   className?: string;
 }) {
-  const letter = symbol.trim().charAt(0).toUpperCase();
+  const [failed, setFailed] = useState(false);
+  const url = failed ? null : (src ?? xstocksTokenLogo(symbol));
+  const label = name?.trim() || symbol;
+  if (!url) {
+    return (
+      <span
+        aria-hidden
+        className={cn(
+          "inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary font-medium text-foreground",
+          className,
+        )}
+      >
+        {label.charAt(0).toUpperCase() || "?"}
+      </span>
+    );
+  }
   return (
-    <Avatar className={className}>
-      {src ? <AvatarImage src={src} alt={alt} /> : null}
-      <AvatarFallback className="bg-avatar text-primary-foreground">{letter}</AvatarFallback>
-    </Avatar>
+    <span
+      className={cn("relative inline-flex size-8 shrink-0 overflow-hidden rounded-full", className)}
+    >
+      <Image
+        src={url}
+        alt={label}
+        width={size}
+        height={size}
+        className="size-full object-cover"
+        onError={() => setFailed(true)}
+      />
+    </span>
   );
 }
