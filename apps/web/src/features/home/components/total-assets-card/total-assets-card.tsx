@@ -72,7 +72,7 @@ export function TotalAssetsCard({
   return (
     <>
       <section
-        className="flex-1 h-fit grid min-w-0 content-start gap-4 rounded-xl border border-border bg-card bg-(image:--product-glow) p-3 sm:p-4"
+        className="grid h-fit min-w-0 flex-1 content-start gap-4 rounded-xl border border-border bg-card bg-(image:--product-glow) p-3 sm:p-4"
         aria-labelledby="total-aset"
       >
         <div className="grid justify-items-start gap-2.5">
@@ -149,7 +149,7 @@ export function TotalAssetsCard({
           (data.history.length ? (
             <AssetAreaChart data={data.history} currency="IDR" isProfit={isProfit} height={210} />
           ) : (
-            <div className="grid min-h-44 place-items-center rounded-lg border border-dashed border-border px-4 text-center text-sm text-muted-foreground">
+            <div className="grid min-h-80 place-items-center rounded-lg border border-dashed border-border px-4 text-center text-sm text-muted-foreground">
               {walletSnapshot ? product("walletSnapshot") : t("noHistory")}
             </div>
           ))}
