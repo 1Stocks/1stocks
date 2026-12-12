@@ -67,7 +67,7 @@ function EarnPromo() {
 
 function RightColumn({ data }: { data: HomeDashboardData }) {
   return (
-    <div className={`grid content-start gap-4 ${styles.reveal}`}>
+    <div className={`min-w-[400px] grid content-start gap-4 ${styles.reveal}`}>
       <FeaturedStockCard stock={data.featuredStock} />
       <MarketToday />
       <EarnPromo />
