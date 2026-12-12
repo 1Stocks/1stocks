@@ -1041,6 +1041,9 @@
       "label": "AI analysis",
       "title": "Issuer AI analysis",
       "intro": "AI compares Apple using mainnet LI.FI quotes and disclosures from xStocks, Ondo and Binance. AAPLB is informational for Indonesia. Demo purchases use test tokens.",
+      "demoTitle": "Demo AI analysis",
+      "demoIntro": "AI explains the checks and costs used to compare these simulated offers.",
+      "demoModel": "OpenAI {model} · Simulated data",
       "issuerSource": "{token} disclosure · reviewed {date}",
       "sources": {
         "quoteAAPLx": "LI.FI quote AAPLx",

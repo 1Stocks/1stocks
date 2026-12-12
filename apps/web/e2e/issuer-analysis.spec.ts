@@ -1,11 +1,11 @@
 import type { Page } from "@playwright/test";
 import { supportedStockPath } from "./constants";
-import { chooseHundredThousand, mockQuotes, viewEstimate } from "./fixtures/quotes";
+import { chooseHundredThousand, mockQuotes, quoteFixture, viewEstimate } from "./fixtures/quotes";
 import { setFixtureSession, waitForFixture } from "./fixtures/session";
 import { expect, test } from "./fixtures/test";
 
-async function openSignedInComparison(page: Page) {
-  await mockQuotes(page);
+async function openSignedInComparison(page: Page, prepareQuotes = mockQuotes) {
+  await prepareQuotes(page);
   await page.goto(supportedStockPath);
   await waitForFixture(page, "signed-in");
   await chooseHundredThousand(page);
@@ -84,6 +84,43 @@ test.describe("issuer analysis", () => {
       page.getByRole("link", { name: "Dokumen AAPLon · ditinjau 2026-12-08" }),
     ).toHaveAttribute("href", "https://app.ondo.finance/assets/aaplon");
     await expect(page.getByText(/fixture-model/)).toBeVisible();
+  });
+
+  test("requests and labels AI analysis for signed demo quotes", async ({ page }) => {
+    await setFixtureSession(page.context(), "signed-in");
+    const demoText = "Simulasi ini memakai biaya dan pemeriksaan token demo.";
+    await page.route("**/api/analysis/**", async (route) => {
+      expect(route.request().postDataJSON()).toMatchObject({
+        source: "mock",
+        cluster: "solana-devnet",
+        analysisProof: "demo-proof",
+      });
+      await route.fulfill({
+        json: {
+          status: "OK",
+          model: "fixture-model",
+          points: [{ text: demoText, evidence: [] }],
+          freshness: [],
+        },
+      });
+    });
+
+    await openSignedInComparison(page, async (browser) => {
+      await browser.route("**/api/quotes/**", (route) =>
+        route.fulfill({
+          json: {
+            ...quoteFixture("100000"),
+            source: "mock",
+            cluster: "solana-devnet",
+            side: "buy",
+            analysisProof: "demo-proof",
+          },
+        }),
+      );
+    });
+    const analysis = page.getByLabel("Analisis AI demo", { exact: true });
+    await expect(analysis.getByText(demoText)).toBeVisible();
+    await expect(analysis.getByText("OpenAI fixture-model · Data simulasi")).toBeVisible();
   });
 
   test("shows session, rate-limit, and unavailable states from mocked responses", async ({

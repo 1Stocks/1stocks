@@ -91,6 +91,7 @@ export function IssuerAnalysis({ set, symbol }: { set: QuoteSet; symbol: string 
   const locale = useActiveLocale();
   const [snapshot, setSnapshot] = useState(set);
   const { state, refresh, signedIn } = useIssuerAnalysis(symbol, snapshot);
+  const isDemo = snapshot.data.source === "mock";
   const quoteChanged = snapshot.data.analysisProof !== set.data.analysisProof;
   const clock = { timeStyle: "medium" } as const;
   const catalogId = findSupportedStock(symbol)?.catalogId;
@@ -109,10 +110,12 @@ export function IssuerAnalysis({ set, symbol }: { set: QuoteSet; symbol: string 
       : "";
 
   return (
-    <Card aria-label={t("analysis.label")}>
+    <Card aria-label={t(isDemo ? "analysis.demoTitle" : "analysis.label")}>
       <CardHeader>
-        <CardTitle className="text-lg font-semibold">{t("analysis.title")}</CardTitle>
-        <CardDescription>{t("analysis.intro")}</CardDescription>
+        <CardTitle className="text-lg font-semibold">
+          {t(isDemo ? "analysis.demoTitle" : "analysis.title")}
+        </CardTitle>
+        <CardDescription>{t(isDemo ? "analysis.demoIntro" : "analysis.intro")}</CardDescription>
       </CardHeader>
 
       <CardContent className="grid gap-4">
@@ -122,7 +125,7 @@ export function IssuerAnalysis({ set, symbol }: { set: QuoteSet; symbol: string 
               {state.points.map((point, index) => (
                 <li key={`${point.text}-${index}`}>
                   {point.text}
-                  <span className="mt-1 block text-xs text-muted-foreground">
+                  <span className="mt-1 block text-xs text-muted-foreground empty:hidden">
                     {point.evidence.map((id, evidenceIndex) => {
                       const source = state.issuerSources.find((item) => item.id === id);
                       return (
@@ -155,7 +158,9 @@ export function IssuerAnalysis({ set, symbol }: { set: QuoteSet; symbol: string 
               ))}
             </ul>
             <p className="text-xs text-muted-foreground">
-              {t("analysis.freshnessNote", { model: state.model, items: freshness })}
+              {isDemo
+                ? t("analysis.demoModel", { model: state.model })
+                : t("analysis.freshnessNote", { model: state.model, items: freshness })}
             </p>
             {quoteChanged && (
               <p className="text-xs text-muted-foreground">

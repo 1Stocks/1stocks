@@ -7,6 +7,7 @@ import type {
   StockQuoteResult,
   StockQuotesResponse,
 } from "@1stocks/shared";
+import type { MockAssessment } from "./mock-trading.types";
 
 type WithIssuer<T> = T extends { token: BuyToken } ? Omit<T, "token"> & { token: IssuerToken } : T;
 
@@ -35,6 +36,14 @@ export type TradingQuotes = Omit<
   quotes: TradingQuote[];
   selection: TradingSelection;
   analysisProof?: string;
+};
+
+export type MockBuyQuotes = TradingQuotes & {
+  source: "mock";
+  cluster: "solana-devnet" | "mock-ledger";
+  side: "buy";
+  mock: true;
+  scoring: MockAssessment;
 };
 
 export type QuoteProblem =

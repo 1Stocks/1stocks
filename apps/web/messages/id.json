@@ -1041,6 +1041,9 @@
       "label": "Analisis AI",
       "title": "Analisis AI penerbit",
       "intro": "AI membandingkan Apple dengan kuotasi mainnet LI.FI dan dokumen xStocks, Ondo, serta Binance. Untuk Indonesia, AAPLB hanya informasi. Pembelian demo memakai token uji.",
+      "demoTitle": "Analisis AI demo",
+      "demoIntro": "AI menjelaskan pemeriksaan dan biaya yang dipakai untuk membandingkan penawaran simulasi ini.",
+      "demoModel": "OpenAI {model} · Data simulasi",
       "issuerSource": "Dokumen {token} · ditinjau {date}",
       "sources": {
         "quoteAAPLx": "Kuotasi LI.FI AAPLx",

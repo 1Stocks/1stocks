@@ -165,7 +165,7 @@ export function CompareStep({
       </Card>
 
       {step.set.side === "buy" &&
-      step.set.data.source === "LI.FI" &&
+      (step.set.data.source === "LI.FI" || step.set.data.analysisProof) &&
       step.set.data.quotes.some(
         (quote) => quote.status === "quoted" && isCurrentQuote(quote, now),
       ) ? (

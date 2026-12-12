@@ -27,7 +27,7 @@ import {
   stockOutputAtomic,
 } from "./quote-adapter";
 import { assertMockDevnet, mockDevnetAssets, mockDevnetRpc, rpcOptions } from "./devnet-config";
-import { mockResponse } from "./session";
+import { mockBuyQuoteResponse, mockResponse } from "./session";
 import { submitDevnetTransaction } from "./submit-devnet-transaction";
 
 type Ticket = {
@@ -83,7 +83,7 @@ export async function getMockDevnetQuotes(amount: string, owner: Address) {
     };
     return { ...offer, quoteId: `devnet.${signMockValue(order, secret, "devnet-order")}` };
   });
-  return mockResponse(
+  return mockBuyQuoteResponse(
     adaptMockQuotes(
       amount,
       { offers, fetchedAt, expiresAt, scoring: assessIssuers(priced) },
