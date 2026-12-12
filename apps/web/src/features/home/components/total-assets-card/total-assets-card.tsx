@@ -1,11 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { MascotStatus } from "@/components/common/mascot-status";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -161,24 +159,6 @@ export function TotalAssetsCard({
           <Stat label={t("stockValue")} value={shown(stockIdr)} />
           <Stat label={t("stockCount")} value={t("stockCountValue", { count: stockCount })} />
         </div>
-        {!guidance && (
-          <div className="flex flex-wrap gap-2">
-            <Button nativeButton={false} render={<Link href="/deposit" />}>
-              <MascotStatus variant="loading-hd" className="size-6" />
-              {t("deposit")}
-            </Button>
-            <Button
-              variant="secondary"
-              nativeButton={false}
-              render={<Link href={data.featuredStock.href} />}
-            >
-              {t("buyApple")}
-            </Button>
-            <Button variant="secondary" nativeButton={false} render={<Link href="/withdraw" />}>
-              {t("withdraw")}
-            </Button>
-          </div>
-        )}
       </section>
       <DateRangePicker
         open={dateDialogOpen}
