@@ -23,6 +23,7 @@ import {
 } from "@solana-program/token";
 
 export const TOKEN_2022_PROGRAM = address("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");
+export const MAX_SPL_TOKEN_AMOUNT = (1n << 64n) - 1n;
 
 export async function buildMockDevnetPurchase(input: {
   side?: "buy" | "sell";
@@ -37,13 +38,12 @@ export async function buildMockDevnetPurchase(input: {
   lastValidBlockHeight: bigint;
 }) {
   const { owner, operator, idrx, stock, payment, output } = input;
-  const max = (1n << 64n) - 1n;
   if (
     new Set([owner, operator, idrx, stock.mint]).size !== 4 ||
     payment <= 0n ||
-    payment > max ||
+    payment > MAX_SPL_TOKEN_AMOUNT ||
     output <= 0n ||
-    output > max
+    output > MAX_SPL_TOKEN_AMOUNT
   ) {
     throw new Error("Invalid mock purchase");
   }

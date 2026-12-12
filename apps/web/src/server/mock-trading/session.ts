@@ -1,4 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { quotedStock } from "@1stocks/shared";
+import { signAnalysisQuotes } from "@/server/quote-analysis-proof";
+import type { MockBuyQuotes } from "@/types/quote.types";
 import type { Ledger } from "./ledger";
 import { openLedger } from "./ledger-store";
 import { mockDevnetEnabled } from "./devnet-config";
@@ -30,4 +33,30 @@ export function mockResponse(
     });
   }
   return response;
+}
+
+export function mockBuyQuoteResponse(
+  data: MockBuyQuotes,
+  session?: NonNullable<ReturnType<typeof mockLedgerSession>>,
+) {
+  const key = process.env.OPENAI_API_KEY;
+  if (key) {
+    const analysisProof = signAnalysisQuotes(quotedStock.ticker, data, key);
+    return mockResponse({ ...data, analysisProof }, 200, session);
+  }
+  if (process.env.NODE_ENV === "development") {
+    const { allFail, reason, winner } = data.scoring;
+    console.info(
+      "[issuer-analysis]",
+      JSON.stringify({
+        status: "SKIPPED",
+        source: data.cluster,
+        reason: "OPENAI_API_KEY is missing.",
+        summary:
+          "Demo rules check reserves, liquidity, tradability, and dividend rights, then compare cost and issuer quality.",
+        result: { recommendedToken: allFail ? null : winner, reason },
+      }),
+    );
+  }
+  return mockResponse(data, 200, session);
 }

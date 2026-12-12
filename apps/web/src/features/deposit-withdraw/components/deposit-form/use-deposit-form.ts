@@ -8,8 +8,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { useWalletSession, walletSolanaAddress } from "@/features/account/model/use-wallet-session";
 import { createMockDeposit } from "@/services/mock-deposit.service";
 import {
-  maxMockDeposit,
-  minMockDeposit,
+  isMockDepositAmount,
   mockDepositAmounts,
   mockDepositBanks,
   type MockDepositMethod,
@@ -37,8 +36,7 @@ export function useDepositForm(mode: MockDepositMode, initialAmount: number) {
     },
   });
   const [amountIdr, method, bank] = useWatch({ control, name: ["amountIdr", "method", "bank"] });
-  const valid =
-    Number.isInteger(amountIdr) && amountIdr >= minMockDeposit && amountIdr <= maxMockDeposit;
+  const valid = isMockDepositAmount(amountIdr);
 
   const draft = useMutation({
     mutationFn: async (data: MockDepositForm) => {

@@ -1,5 +1,11 @@
 import { supportedStockPath } from "./constants";
-import { chooseHundredThousand, mockQuotes, quoteFixture, viewEstimate } from "./fixtures/quotes";
+import {
+  chooseHundredThousand,
+  mockQuotes,
+  quoteFixture,
+  sellQuoteFixture,
+  viewEstimate,
+} from "./fixtures/quotes";
 import { expect, test } from "./fixtures/test";
 import { tradingProfileFixture } from "./fixtures/trading-profile";
 
@@ -101,10 +107,13 @@ test.describe("buy flow", () => {
     await expect(page).toHaveURL(/\/home$/);
   });
 
-  test("sells a share amount through the reversed quote and finishes the preview", async ({
-    page,
-  }) => {
-    await mockQuotes(page);
+  test("compares the updated sell quote directly and finishes the preview", async ({ page }) => {
+    await mockQuotes(page, undefined, (shares) => {
+      const fixture = sellQuoteFixture(shares);
+      const quote = fixture.quotes[0];
+      if (quote?.status === "quoted") quote.idrxPerToken = "5790694.00";
+      return fixture;
+    });
     await page.goto(supportedStockPath);
     await page.getByRole("button", { name: "Jual", exact: true }).click();
     await page.getByRole("textbox", { name: "Jumlah" }).fill("0,02812");
@@ -113,6 +122,7 @@ test.describe("buy flow", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Bandingkan token Apple" }),
     ).toBeVisible();
+    await expect(page.getByText("Rp5.790.694", { exact: true })).toBeVisible();
     await expect(page.getByText("Analisis AI penerbit", { exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: "Tinjau estimasi" }).click();
     await expect(
@@ -180,24 +190,20 @@ test.describe("buy flow", () => {
     await expect(sell).toBeEnabled();
   });
 
-  test("shows a changed price before opening the comparison", async ({ page }) => {
+  test("opens the buy comparison directly with the updated price", async ({ page }) => {
     await mockQuotes(page, (amount) => {
       const fixture = quoteFixture(amount);
       const quote = fixture.quotes[0];
-      if (quote?.status === "quoted") quote.idrxPerToken = "1000000.00";
+      if (quote?.status === "quoted") quote.idrxPerToken = "5924246.00";
       return fixture;
     });
     await page.goto(supportedStockPath);
     await chooseHundredThousand(page);
     await viewEstimate(page);
-    await expect(page.getByText(/sejak Anda membuka halaman/)).toBeVisible();
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Bandingkan token Apple" }),
-    ).toHaveCount(0);
-    await page.getByRole("button", { name: "Lanjut dengan harga baru" }).click();
     await expect(
       page.getByRole("heading", { level: 1, name: "Bandingkan token Apple" }),
     ).toBeVisible();
+    await expect(page.getByText("Rp5.924.246", { exact: true })).toBeVisible();
   });
 
   test("quote endpoint stays unconfigured without a provider address", async ({ request }) => {

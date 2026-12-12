@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { isUsEquitySessionOpen } from "../src/features/buy-stock/model/market-session";
-import { referencePriceDiverged } from "../src/features/buy-stock/model/price-change";
 import {
   amountForPercent,
   assessTrade,
@@ -57,12 +56,6 @@ test("sell max in rupiah rounds down to a value the wallet can cover", () => {
   const rawAmount = amountForPercent(100, order);
   assert.equal(rawAmount, "10");
   assert.equal(assessTrade({ ...order, rawAmount }).issue, null);
-});
-
-test("reference price divergence ignores a missing quote price", () => {
-  assert.equal(referencePriceDiverged(5_857_470, "0"), false);
-  assert.equal(referencePriceDiverged(5_857_470, "5857470.00"), false);
-  assert.equal(referencePriceDiverged(5_857_470, "1000000.00"), true);
 });
 
 test("share and rupiah amounts convert both ways and validate sell limits", () => {

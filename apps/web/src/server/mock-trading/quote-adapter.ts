@@ -1,6 +1,10 @@
 import type { IssuerToken, PurchaseRoute } from "@1stocks/shared";
-import type { MockAssessment } from "@/types/mock-trading.types";
-import type { TradingQuote, TradingQuotes, TradingSelection } from "@/types/quote.types";
+import type {
+  MockBuyQuotes,
+  TradingQuote,
+  TradingQuotes,
+  TradingSelection,
+} from "@/types/quote.types";
 import { mockBuyQuotes, mockIssuerSellQuotes } from "./aggregator";
 import { QUOTE_TTL_MS, TOKEN_SCALE, type Ledger } from "./ledger";
 import type { mockDevnetAssets } from "./devnet-config";
@@ -14,7 +18,7 @@ export function mockStockQuotes(
   ledger: Ledger,
   secret: string,
   now?: number,
-): TradingQuotes & { mock: true; scoring: MockAssessment } {
+): MockBuyQuotes {
   return adaptMockQuotes(amountAtomic, mockBuyQuotes(amountAtomic, ledger, secret, now));
 }
 
@@ -22,7 +26,7 @@ export function adaptMockQuotes(
   amountAtomic: string,
   { offers, scoring, fetchedAt, expiresAt }: ReturnType<typeof mockBuyQuotes>,
   assets?: NonNullable<ReturnType<typeof mockDevnetAssets>>,
-): TradingQuotes & { mock: true; scoring: MockAssessment } {
+): MockBuyQuotes {
   const input = {
     symbol: "IDRX",
     mint: assets?.idrx ?? "DEMO-IDRX-1STOCKS",

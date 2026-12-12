@@ -1,17 +1,12 @@
 import { z } from "zod";
 import {
-  maxMockDeposit,
-  minMockDeposit,
+  isMockDepositAmount,
   mockDepositBanks,
   mockDepositMethods,
 } from "@/types/mock-deposit.types";
 
 export const mockDepositSchema = z.object({
-  amountIdr: z
-    .number()
-    .int("invalidAmount")
-    .min(minMockDeposit, "invalidAmount")
-    .max(maxMockDeposit, "invalidAmount"),
+  amountIdr: z.number().refine(isMockDepositAmount, "invalidAmount"),
   method: z.enum(mockDepositMethods),
   bank: z.enum(mockDepositBanks),
 });

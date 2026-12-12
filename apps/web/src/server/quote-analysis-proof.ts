@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { StockQuotesResponse } from "@1stocks/shared";
+import type { MockBuyQuotes } from "@/types/quote.types";
 
 export function signAnalysisQuotes(symbol: string, quotes: object, key: string): string {
   return createHmac("sha256", key)
@@ -15,7 +16,7 @@ export function readAnalysisQuotes(
   value: unknown,
   amount: string,
   key: string,
-): StockQuotesResponse | null {
+): StockQuotesResponse | MockBuyQuotes | null {
   if (typeof value !== "object" || value === null || !("analysisProof" in value)) return null;
   const { analysisProof, ...quotes } = value;
   if (
@@ -28,8 +29,8 @@ export function readAnalysisQuotes(
   ) {
     return null;
   }
-  // Only the quote route signs this payload.
-  const snapshot = quotes as unknown as StockQuotesResponse;
+  // Only the server signs quote responses.
+  const snapshot = quotes as unknown as StockQuotesResponse | MockBuyQuotes;
   return snapshot.side === "buy" && snapshot.input.amountAtomic === amount ? snapshot : null;
 }
 

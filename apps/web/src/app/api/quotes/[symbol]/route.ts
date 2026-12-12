@@ -7,7 +7,12 @@ import { isAddress, isSolanaError, SOLANA_ERROR__RPC__TRANSPORT_HTTP_ERROR } fro
 import { stockQuoteService } from "@/server/stock-quotes";
 import { MIN_BUY_ATOMIC } from "@/server/mock-trading/ledger";
 import { mockStockQuotes, mockStockSellQuotes } from "@/server/mock-trading/quote-adapter";
-import { mockLedgerSession, mockResponse, mockTradingEnabled } from "@/server/mock-trading/session";
+import {
+  mockBuyQuoteResponse,
+  mockLedgerSession,
+  mockResponse,
+  mockTradingEnabled,
+} from "@/server/mock-trading/session";
 import { mockDevnetEnabled } from "@/server/mock-trading/devnet-config";
 import { getMockDevnetQuotes, getMockDevnetSale } from "@/server/mock-trading/devnet-orders";
 import { signAnalysisQuotes } from "@/server/quote-analysis-proof";
@@ -65,7 +70,7 @@ export async function GET(
     }
     if (!amount || Number(amount) < MIN_BUY_ATOMIC)
       return mockResponse({ code: "INVALID_AMOUNT" }, 400);
-    return mockResponse(mockStockQuotes(amount, session.ledger, session.secret), 200, session);
+    return mockBuyQuoteResponse(mockStockQuotes(amount, session.ledger, session.secret), session);
   }
 
   const service = stockQuoteService(stock.symbol);

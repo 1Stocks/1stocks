@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { BuyStockController } from "../../use-buy-stock";
@@ -26,16 +25,12 @@ export function StockDetail({
   canQuote,
   initialAmount,
 }: {
-  flow: Pick<
-    BuyStockController,
-    "submitTrade" | "isRequesting" | "priceChange" | "requestError" | "acceptPrice" | "dismissError"
-  >;
+  flow: Pick<BuyStockController, "submitTrade" | "isRequesting" | "requestError" | "dismissError">;
   profile: TradingProfile;
   initialSide: TradeSide;
   canQuote: boolean;
   initialAmount?: string;
 }) {
-  const details = useTranslations("tradeDetails");
   const t = useTranslations("buyStock");
   const [chartStyle, setChartStyle] = useState<ChartStyle>("area");
   const [range, setRange] = useState<ChartRange>("1M");
@@ -72,16 +67,9 @@ export function StockDetail({
             canQuote={canQuote}
             isRequesting={flow.isRequesting}
             requestError={flow.requestError}
-            priceChange={flow.priceChange}
             onSubmit={flow.submitTrade}
-            onAcceptPrice={flow.acceptPrice}
             onRetry={flow.dismissError}
           />
-          <div className="flex flex-wrap gap-4 px-1 text-sm">
-            <Link className="text-primary hover:underline" href={`/earn?symbol=${profile.ticker}`}>
-              {details("earn", { symbol: profile.ticker })}
-            </Link>
-          </div>
           <ActivityFeed profile={profile} />
         </CardStack>
       </div>
