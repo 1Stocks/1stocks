@@ -26,9 +26,6 @@ test("books the selected issuer after review and settles the stock history", asy
   await viewEstimate(page);
 
   const compare = page.getByRole("heading", { level: 1, name: "Bandingkan token Apple" });
-  const accept = page.getByRole("button", { name: "Lanjut dengan harga baru" });
-  await expect(compare.or(accept)).toBeVisible();
-  if (await accept.isVisible()) await accept.click();
   await expect(compare).toBeVisible();
   await expect(page.getByText("Rekomendasi untuk nominal ini")).toBeVisible();
   await expect(page.getByText("AAPLB", { exact: true }).first()).toBeVisible();
@@ -78,8 +75,6 @@ test("books the selected issuer after review and settles the stock history", asy
   await page.goto("/stocks/aapl?side=sell");
   await page.getByRole("textbox", { name: "Jumlah", exact: true }).fill("0,05");
   await page.getByRole("button", { name: "Jual Apple", exact: true }).click();
-  await expect(compare.or(accept)).toBeVisible();
-  if (await accept.isVisible()) await accept.click();
   await expect(compare).toBeVisible();
   await page.getByRole("button", { name: "Tinjau estimasi" }).click();
   await page.getByRole("button", { name: "Jual dengan saldo ledger demo" }).click();

@@ -25,10 +25,7 @@ export function StockDetail({
   canQuote,
   initialAmount,
 }: {
-  flow: Pick<
-    BuyStockController,
-    "submitTrade" | "isRequesting" | "priceChange" | "requestError" | "acceptPrice" | "dismissError"
-  >;
+  flow: Pick<BuyStockController, "submitTrade" | "isRequesting" | "requestError" | "dismissError">;
   profile: TradingProfile;
   initialSide: TradeSide;
   canQuote: boolean;
@@ -70,9 +67,7 @@ export function StockDetail({
             canQuote={canQuote}
             isRequesting={flow.isRequesting}
             requestError={flow.requestError}
-            priceChange={flow.priceChange}
             onSubmit={flow.submitTrade}
-            onAcceptPrice={flow.acceptPrice}
             onRetry={flow.dismissError}
           />
           <ActivityFeed profile={profile} />

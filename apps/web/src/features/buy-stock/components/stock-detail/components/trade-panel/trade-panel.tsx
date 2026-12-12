@@ -31,7 +31,7 @@ import {
   type TradeSide,
   type TradeUnit,
 } from "../../../../model/trade-amount";
-import type { PriceChange, TradeOrder } from "../../../../use-buy-stock";
+import type { TradeOrder } from "../../../../use-buy-stock";
 import { QuickDepositDialog } from "../quick-deposit";
 
 function formatShares(value: string, locale: "id" | "en") {
@@ -51,9 +51,7 @@ export function TradePanel({
   canQuote,
   isRequesting,
   requestError,
-  priceChange,
   onSubmit,
-  onAcceptPrice,
   onRetry,
 }: {
   profile: TradingProfile;
@@ -62,9 +60,7 @@ export function TradePanel({
   canQuote: boolean;
   isRequesting: boolean;
   requestError: QuoteProblem | null;
-  priceChange: PriceChange | null;
   onSubmit: (order: TradeOrder) => void;
-  onAcceptPrice: () => void;
   onRetry: () => void;
 }) {
   const session = useWalletSession();
@@ -115,12 +111,8 @@ export function TradePanel({
     }
     onSubmit(
       sell
-        ? { side: "sell", amountShares: draft.shares, referencePriceIdr: profile.referencePriceIdr }
-        : {
-            side: "buy",
-            amountIdrx: String(draft.idr),
-            referencePriceIdr: profile.referencePriceIdr,
-          },
+        ? { side: "sell", amountShares: draft.shares }
+        : { side: "buy", amountIdrx: String(draft.idr) },
     );
   }
 
@@ -377,8 +369,6 @@ export function TradePanel({
             profile={profile}
             shortfall={draft.shortfallIdr}
             requestError={requestError}
-            priceChange={priceChange}
-            onAcceptPrice={onAcceptPrice}
           />
 
           {isRequesting && !sell && (
@@ -460,40 +450,16 @@ function Status({
   profile,
   shortfall,
   requestError,
-  priceChange,
-  onAcceptPrice,
 }: {
   issue: ReturnType<typeof assessTrade>["issue"];
   profile: TradingProfile;
   shortfall: number | null;
   requestError: QuoteProblem | null;
-  priceChange: PriceChange | null;
-  onAcceptPrice: () => void;
 }) {
   const t = useTranslations("buyStock");
   const errors = useTranslations("errors");
   const locale = useActiveLocale();
 
-  if (priceChange && profile.referencePriceIdr) {
-    const quoted = Number(priceChange.quotedPerShare.split(".")[0] || 0);
-    const delta =
-      profile.referencePriceIdr > 0
-        ? ((quoted - profile.referencePriceIdr) / profile.referencePriceIdr) * 100
-        : 0;
-    const sign = delta >= 0 ? "+" : "";
-    return (
-      <div className="rounded-[10px] bg-alert-warning px-[15px] py-[15px] text-[13.5px] leading-[20.25px] text-warning">
-        <p>
-          {t("trade.priceChangedBody", {
-            percent: `${sign}${delta.toFixed(2).replace(".", ",")}%`,
-          })}
-        </p>
-        <Button type="button" size="sm" className="mt-2" onClick={onAcceptPrice}>
-          {t("trade.acceptPrice")}
-        </Button>
-      </div>
-    );
-  }
   if (requestError) {
     return (
       <Alert variant="destructive">

@@ -12,7 +12,6 @@ import { requestMockOrder } from "@/services/mock-trading.service";
 import { amountSchema, type AmountForm } from "./model/buy-schema";
 import { buyFlowReducer } from "./model/buy-flow-reducer";
 import type { QuoteDestination, QuoteProblem, QuoteSet, Step } from "./model/buy-types";
-import { referencePriceDiverged } from "./model/price-change";
 import { isCurrentQuote } from "./model/quote-display";
 import { findCurrentOffer, presets, summarizeOffer } from "./model/offer-logic";
 import { isQuoteAbort, QuoteRequestError, requestQuotes } from "@/services/quote.service";
@@ -23,10 +22,7 @@ import { confirmDevnetOrder } from "./model/confirm-devnet-order";
 const initialStep: Step = { name: "detail" };
 
 export type TradeOrder =
-  | { side: "buy"; amountIdrx: string; referencePriceIdr: number | null }
-  | { side: "sell"; amountShares: string; referencePriceIdr: number | null };
-
-export type PriceChange = { set: QuoteSet; quotedPerShare: string };
+  { side: "buy"; amountIdrx: string } | { side: "sell"; amountShares: string };
 
 export function useBuyStock(
   symbol: string,
@@ -39,7 +35,6 @@ export function useBuyStock(
   const [isRequesting, setIsRequesting] = useState(false);
   const [requestError, setRequestError] = useState<QuoteProblem | null>(null);
   const [devnetSignature, setDevnetSignature] = useState<string>();
-  const [priceChange, setPriceChange] = useState<PriceChange | null>(null);
   const request = useRef<AbortController | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const amountInputRef = useRef<HTMLInputElement>(null);
@@ -87,7 +82,6 @@ export function useBuyStock(
     request.current = controller;
     previous?.abort();
     setRequestError(null);
-    setPriceChange(null);
     setIsRequesting(true);
     try {
       const data = await mutation.mutateAsync({ ...order, signal: controller.signal });
@@ -108,15 +102,6 @@ export function useBuyStock(
         }
         return;
       }
-      const quoted = summarizeOffer(set, loadedAt).quote;
-      if (
-        destination === "compare" &&
-        quoted &&
-        referencePriceDiverged(order.referencePriceIdr, quoted.idrxPerToken)
-      ) {
-        setPriceChange({ set, quotedPerShare: quoted.idrxPerToken });
-        return;
-      }
       dispatch({ type: "quotesLoaded", set, destination, now: loadedAt });
     } catch (error) {
       if (request.current !== controller || controller.signal.aborted || isQuoteAbort(error))
@@ -133,7 +118,6 @@ export function useBuyStock(
   function editAmount(next: string) {
     cancelRequest();
     setRequestError(null);
-    setPriceChange(null);
     form.setValue("amount", next);
     dispatch({ type: "editAmount" });
   }
@@ -149,30 +133,16 @@ export function useBuyStock(
       amountInputRef.current?.focus();
       return;
     }
-    void loadQuotes({ side: "buy", amountIdrx: nominal, referencePriceIdr: null }, "detail");
+    void loadQuotes({ side: "buy", amountIdrx: nominal }, "detail");
   }
 
   function submitTrade(order: TradeOrder) {
     void loadQuotes(order, "compare");
   }
 
-  function acceptPrice() {
-    if (!priceChange) return;
-    const loadedAt = Date.now();
-    markNow(loadedAt);
-    dispatch({
-      type: "quotesLoaded",
-      set: priceChange.set,
-      destination: "compare",
-      now: loadedAt,
-    });
-    setPriceChange(null);
-  }
-
   function backToDetail() {
     cancelRequest();
     setRequestError(null);
-    setPriceChange(null);
     dispatch({ type: "backToDetail" });
     window.requestAnimationFrame(() => amountInputRef.current?.focus());
   }
@@ -304,8 +274,8 @@ export function useBuyStock(
     if (!activeSet) return;
     void loadQuotes(
       activeSet.side === "sell"
-        ? { side: "sell", amountShares: activeSet.amount, referencePriceIdr: null }
-        : { side: "buy", amountIdrx: activeSet.amount, referencePriceIdr: null },
+        ? { side: "sell", amountShares: activeSet.amount }
+        : { side: "buy", amountIdrx: activeSet.amount },
       destination,
     );
   }
@@ -317,7 +287,6 @@ export function useBuyStock(
     isRequesting,
     requestError,
     devnetSignature,
-    priceChange,
     offerSummary: offer ? summarizeOffer(offer, now) : null,
     comparison,
     comparisonSummary: comparison ? summarizeOffer(comparison.set, now) : null,
@@ -326,7 +295,6 @@ export function useBuyStock(
     now,
     submitAmount,
     submitTrade,
-    acceptPrice,
     choosePreset,
     openCompare,
     selectQuote,
