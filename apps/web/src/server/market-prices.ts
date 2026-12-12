@@ -5,6 +5,7 @@ import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import marketSample from "@/mocks/market-catalog-snapshot.json";
 import { mockDevnetEnabled } from "@/server/mock-trading/devnet-config";
+import { mockTradingEnabled } from "@/server/mock-trading/session";
 import type { MarketPrices } from "@/types/markets.types";
 
 const catalogSymbols = new Set(catalog.map(({ ticker }) => ticker));
@@ -43,6 +44,10 @@ function licensedFeedEnabled() {
   return (
     process.env.TWELVE_DATA_EXTERNAL_DISPLAY === "true" && Boolean(process.env.TWELVE_DATA_API_KEY)
   );
+}
+
+export function prototypeMarketDataEnabled() {
+  return mockDevnetEnabled() || mockTradingEnabled();
 }
 
 function requestedSymbols() {
@@ -97,7 +102,7 @@ export async function readMarketPrices(): Promise<MarketPrices> {
     licensedFeedEnabled() && symbols.length
       ? await loadMarketPrices(symbols).catch(() => ({}))
       : {};
-  return mockDevnetEnabled() ? { ...demoPrices, ...prices } : prices;
+  return prototypeMarketDataEnabled() ? { ...demoPrices, ...prices } : prices;
 }
 
 const loadMarketTrends = unstable_cache(
