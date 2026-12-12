@@ -250,7 +250,7 @@ function AvatarMenu() {
         {beforeLanguage.map((item) => (
           <DropdownMenuItem
             key={item.title}
-            className="gap-2.5 rounded-lg px-3 py-2 font-medium"
+            className="gap-2.5 rounded-lg px-3 py-2 font-medium items-start justify-start"
             render={<Link href={item.href} />}
           >
             {item.icon && <item.icon className="size-4 text-muted-foreground" />}
@@ -261,7 +261,7 @@ function AvatarMenu() {
         {afterLanguage.map((item) => (
           <DropdownMenuItem
             key={item.title}
-            className="gap-2.5 rounded-lg px-3 py-2 font-medium"
+            className="gap-2.5 rounded-lg px-3 py-2 font-medium items-start justify-start"
             render={<Link href={item.href} />}
           >
             {item.icon && <item.icon className="size-4 text-muted-foreground" />}
