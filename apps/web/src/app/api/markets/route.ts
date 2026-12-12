@@ -1,7 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getMockMarkets } from "@/mocks/markets.mock";
-import { readMarketPrices, readMarketTrends } from "@/server/market-prices";
-import { mockDevnetEnabled } from "@/server/mock-trading/devnet-config";
+import {
+  prototypeMarketDataEnabled,
+  readMarketPrices,
+  readMarketTrends,
+} from "@/server/market-prices";
 import {
   MARKET_CATEGORIES,
   type MarketCategory,
@@ -43,7 +46,7 @@ export async function GET(request: NextRequest) {
       pageSize,
       quotes,
       trends,
-      demoTrend: mockDevnetEnabled(),
+      demoTrend: prototypeMarketDataEnabled(),
     }),
   );
 }
