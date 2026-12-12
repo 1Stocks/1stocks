@@ -72,7 +72,7 @@ export function TotalAssetsCard({
   return (
     <>
       <section
-        className="grid min-w-0 content-start gap-5 rounded-xl border border-border bg-card bg-(image:--product-glow) p-4 sm:p-5"
+        className="grid min-w-0 content-start gap-4 rounded-xl border border-border bg-card bg-(image:--product-glow) p-3 sm:p-4"
         aria-labelledby="total-aset"
       >
         <div className="grid justify-items-start gap-2.5">
@@ -154,7 +154,7 @@ export function TotalAssetsCard({
             </div>
           ))}
 
-        <div className="grid grid-cols-3 gap-2 border-t border-border pt-4 sm:gap-4">
+        <div className="grid grid-cols-3 gap-1 border-t border-border pt-3 sm:gap-2">
           <Stat label={t("rupiahBalance")} value={shown(data.rupiahBalanceIdr)} />
           <Stat label={t("stockValue")} value={shown(stockIdr)} />
           <Stat label={t("stockCount")} value={t("stockCountValue", { count: stockCount })} />
@@ -194,7 +194,7 @@ function formatIsoDate(iso: string, formatted: Intl.DateTimeFormat) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="grid gap-1">
+    <div className="grid gap-0.5">
       <p className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
         {label}
       </p>

@@ -194,7 +194,7 @@ export function HomePage({ mockDevnet = false }: { mockDevnet?: boolean }) {
           </AlertDescription>
         </Alert>
       )}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+      <div className="flex gap-4 lg:flex-row">
         {walletPending ? (
           <Skeleton className="h-80 w-full rounded-xl" />
         ) : walletError ? (
