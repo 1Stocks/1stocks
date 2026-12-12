@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import styles from "./onboarding.module.css";
 
 export function WelcomePage() {
-  const t = useTranslations("simulation");
+  const t = useTranslations("flowCopy");
   const product = useTranslations("product");
   const session = useWalletSession();
   const entry = useAppEntryPath(session.status === "signed-in" ? session.userId : undefined);

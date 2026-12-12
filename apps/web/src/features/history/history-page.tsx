@@ -1,18 +1,31 @@
+import {
+  ArrowDownLeft,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  ArrowUpRight,
+  ChartNoAxesColumnIncreasing,
+  CircleDollarSign,
+  List,
+  Sprout,
+} from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { TransactionHistory } from "./components/transaction-history";
 import { getTranslations } from "next-intl/server";
-import { NavPills } from "@/components/common/nav-pills";
 import { PageHeader } from "@/components/common/page-header";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { dashboardDataSource } from "@/server/dashboard-data-source";
 import { demoBuyConfig } from "@/server/devnet-buy-config";
 
 const filters = [
-  { value: "semua", key: "all" },
-  { value: "beli", key: "buy" },
-  { value: "jual", key: "sell" },
-  { value: "deposit", key: "deposit" },
-  { value: "withdraw", key: "withdraw" },
-  { value: "dividen", key: "dividend" },
+  { value: "semua", key: "all", icon: List },
+  { value: "deposit", key: "deposit", icon: ArrowDownToLine },
+  { value: "beli", key: "buy", icon: ArrowDownLeft },
+  { value: "jual", key: "sell", icon: ArrowUpRight },
+  { value: "withdraw", key: "withdraw", icon: ArrowUpFromLine },
+  { value: "dividen", key: "dividend", icon: CircleDollarSign },
+  { value: "earn", key: "earn", icon: Sprout },
+  { value: "trading", key: "trading", icon: ChartNoAxesColumnIncreasing },
 ] as const;
 
 export async function HistoryPage({ jenis }: { jenis?: string | string[] }) {
@@ -23,10 +36,14 @@ export async function HistoryPage({ jenis }: { jenis?: string | string[] }) {
     source === "preview" ? (demoBuyConfig("AAPLx") ?? demoBuyConfig("AAPLon"))?.buyer : undefined;
   const historySource = source === "preview" ? (legacyBuyer ? "legacy-devnet" : undefined) : source;
   const hasHistory =
-    historySource === "ledger" ||
+    active.key === "earn" ||
+    active.key === "withdraw" ||
     active.key === "all" ||
-    active.key === "buy" ||
-    (historySource === "mock-devnet" && active.key === "deposit");
+    (historySource &&
+      (historySource === "ledger" ||
+        active.key === "buy" ||
+        active.key === "trading" ||
+        (historySource === "mock-devnet" && (active.key === "deposit" || active.key === "sell"))));
 
   const empty = (
     <Empty className="min-h-48 border">
@@ -34,22 +51,49 @@ export async function HistoryPage({ jenis }: { jenis?: string | string[] }) {
         <EmptyTitle>
           <h2>{t(`empty.${active.key}`)}</h2>
         </EmptyTitle>
-        <EmptyDescription>{t("note")}</EmptyDescription>
+        <EmptyDescription>{t("historyHint")}</EmptyDescription>
       </EmptyHeader>
+      {active.key === "all" && (
+        <Button nativeButton={false} render={<Link href="/deposit" />}>
+          {t("filters.deposit")}
+        </Button>
+      )}
+      {active.key === "earn" && (
+        <Button nativeButton={false} variant="outline" render={<Link href="/earn" />}>
+          {t("filters.earn")}
+        </Button>
+      )}
     </Empty>
   );
   return (
     <div className="grid gap-4.5">
       <PageHeader title={t("title")} />
-      <NavPills
-        label={t("filter")}
-        items={filters.map(({ value, key }) => ({
-          href: value === "semua" ? "/history" : `/history?jenis=${value}`,
-          label: t(`filters.${key}`),
-          active: value === active.value,
-        }))}
-      />
-      {historySource && hasHistory && active.key !== "dividend" ? (
+      <nav aria-label={t("filter")} className="flex flex-wrap gap-2">
+        {filters
+          .filter(({ key }) => key !== "trading" || active.key === "trading")
+          .map(({ value, key, icon: Icon }) => (
+            <Button
+              key={value}
+              variant={value === active.value ? "secondary" : "outline"}
+              shape="pill"
+              size="sm"
+              nativeButton={false}
+              className={
+                value === active.value ? "border border-primary/35 text-primary" : undefined
+              }
+              render={
+                <Link
+                  href={value === "semua" ? "/history" : `/history?jenis=${value}`}
+                  aria-current={value === active.value ? "page" : undefined}
+                />
+              }
+            >
+              <Icon data-icon="inline-start" />
+              {t(`filters.${key}`)}
+            </Button>
+          ))}
+      </nav>
+      {hasHistory && active.key !== "dividend" ? (
         <TransactionHistory source={historySource} filter={active.key} legacyBuyer={legacyBuyer}>
           {empty}
         </TransactionHistory>

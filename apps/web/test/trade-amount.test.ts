@@ -3,6 +3,7 @@ import test from "node:test";
 import { isUsEquitySessionOpen } from "../src/features/buy-stock/model/market-session";
 import { referencePriceDiverged } from "../src/features/buy-stock/model/price-change";
 import {
+  amountForPercent,
   assessTrade,
   idrToShares,
   parseShares,
@@ -28,6 +29,34 @@ test("US equity session follows New York weekday hours", () => {
   assert.equal(isUsEquitySessionOpen(new Date("2026-12-07T09:29:00-05:00")), false);
   assert.equal(isUsEquitySessionOpen(new Date("2026-12-07T16:00:00-05:00")), false);
   assert.equal(isUsEquitySessionOpen(new Date("2026-12-05T12:00:00-05:00")), false);
+});
+
+test("sell max stays within one issuer when the wallet holds multiple issuers", () => {
+  const order = {
+    ...openProfile,
+    side: "sell" as const,
+    unit: "shares" as const,
+    holdingsShares: "0.02425724",
+    maxSellShares: "0.00809108",
+    minOrderIdr: 1,
+  };
+  assert.equal(amountForPercent(100, order), "0.00809108");
+  assert.equal(assessTrade({ ...order, rawAmount: "0,02425724" }).issue, "exceeds-single-issuer");
+  assert.equal(assessTrade({ ...order, rawAmount: "0,00809108" }).issue, null);
+});
+
+test("sell max in rupiah rounds down to a value the wallet can cover", () => {
+  const order = {
+    ...openProfile,
+    side: "sell" as const,
+    unit: "idr" as const,
+    holdingsShares: "0.0106",
+    priceIdr: 1_000,
+    minOrderIdr: 1,
+  };
+  const rawAmount = amountForPercent(100, order);
+  assert.equal(rawAmount, "10");
+  assert.equal(assessTrade({ ...order, rawAmount }).issue, null);
 });
 
 test("reference price divergence ignores a missing quote price", () => {

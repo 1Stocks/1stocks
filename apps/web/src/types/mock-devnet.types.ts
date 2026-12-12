@@ -18,7 +18,7 @@ export type MockDevnetSubmission = { signature: string; lastValidBlockHeight: st
 export type MockDevnetHistoryEntry = {
   id: string;
   signature: string;
-  type: "buy" | "deposit";
+  type: "buy" | "sell" | "deposit";
   token?: IssuerToken;
   timestamp: number;
   amount: number;

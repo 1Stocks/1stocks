@@ -19,6 +19,8 @@ export type WalletSession =
       google?: { name: string | null; email: string };
       wallet: Wallet;
       embeddedWalletAddress?: string;
+      managedDevnet?: boolean;
+      authorizeDevnet?: () => Promise<void>;
       logout: () => void;
       exportWallet: () => Promise<void>;
       pending: boolean;

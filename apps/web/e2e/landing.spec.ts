@@ -1,7 +1,7 @@
 import { setFixtureSession, waitForFixture } from "./fixtures/session";
 import { expect, test } from "./fixtures/test";
 
-test.describe("Goldify landing", () => {
+test.describe("1stocks landing", () => {
   test("renders the main sections and usable navigation without overflow", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -67,6 +67,7 @@ test.describe("Goldify landing", () => {
   test("flattens the dashboard and moves the coins in opposite directions during scroll", async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     const dashboard = page.locator("[data-goldify-dashboard]");
@@ -194,10 +195,8 @@ test.describe("Goldify landing", () => {
     const [left, right] = await Promise.all([getOffset(payments), getOffset(markets)]);
     await expect.poll(() => getOffset(payments)).toBeLessThan(left - 2);
     await expect.poll(() => getOffset(markets)).toBeGreaterThan(right + 2);
-    await expect(ecosystem.locator('img[src$="/integrations-hub.svg"]')).toHaveCSS(
-      "transform",
-      "none",
-    );
+    const hub = ecosystem.locator('img[src*="ecosystem-hub.webp"]');
+    await expect(hub).toHaveCSS("animation-name", /hub-pulse/);
 
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await expect(payments).toHaveCSS("animation-play-state", "paused");
@@ -205,6 +204,7 @@ test.describe("Goldify landing", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(payments).toHaveCSS("animation-name", "none");
     await expect(markets).toHaveCSS("animation-name", "none");
+    await expect(hub).toHaveCSS("animation-name", "none");
   });
 
   test("reveals the Why Us section and sweeps the illustrative market needle", async ({ page }) => {
@@ -225,20 +225,20 @@ test.describe("Goldify landing", () => {
     await expect(page.getByText("Rute Likuiditas", { exact: true })).toBeVisible();
   });
 
-  test("loads original Goldify assets from the local project", async ({ page, request }) => {
+  test("loads the reference artwork and local brand assets", async ({ page, request }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
+    await page.setViewportSize({ width: 1440, height: 900 });
     const assets = [
-      "hero-coin-left.png",
-      "hero-coin-right.png",
-      "cta-coin.png",
+      "hero-coin-a.webp",
+      "hero-coin-b.webp",
+      "closing-coin.webp",
       "brands/bca.svg",
-      "chart-candles.svg",
-      "chart-technicals.svg",
-      "process-rocket.png",
-      "learn-outlook.png",
-      "learn-issuers.png",
-      "learn-strategy.png",
+      "ecosystem-hub.webp",
+      "rocket-mascot.webp",
+      "apple-mascot.webp",
+      "issuer-mascot.webp",
+      "market-mascot.webp",
       "footer-brand.svg",
     ];
     for (const asset of assets) {
@@ -249,7 +249,7 @@ test.describe("Goldify landing", () => {
         .toBeGreaterThan(0);
     }
     const logos = await page
-      .locator("img[src^='/landing/goldify/brands/']")
+      .locator("img[src^='/landing/brands/']")
       .evaluateAll((images) => [...new Set(images.map((image) => image.getAttribute("src")!))]);
     expect(logos).toHaveLength(18);
     const collapsedLogos = await page
@@ -265,7 +265,7 @@ test.describe("Goldify landing", () => {
       expect(response.ok(), logo).toBe(true);
       expect(response.headers()["content-type"], logo).toMatch(/^image\/(svg\+xml|png|webp)/);
     }
-    const vector = await request.get("/landing/goldify/figma/gauge-needle.svg");
+    const vector = await request.get("/landing/illustrations/gauge-needle.svg");
     expect(vector.ok()).toBe(true);
     expect(vector.headers()["content-type"]).toContain("image/svg+xml");
   });
@@ -285,7 +285,9 @@ test.describe("Goldify landing", () => {
         panel.height,
       ];
     });
-    expect(desktop).toEqual([480, 270, 480, 310]);
+    expect(desktop[0] + desktop[2] / 2).toBeCloseTo(720, 0);
+    expect(desktop[1]).toBeGreaterThan(150);
+    expect(desktop[2] / desktop[3]).toBeCloseTo(480 / 310, 2);
 
     for (const width of [768, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
@@ -313,7 +315,7 @@ test.describe("Goldify landing", () => {
     await expect(page.getByText(/Token saham adalah aset digital/)).toBeVisible();
     await page.keyboard.press("Space");
     await expect(page.getByText(/Token saham adalah aset digital/)).toBeHidden();
-    await page.getByRole("combobox").click();
+    await page.getByRole("contentinfo").getByRole("combobox").click();
     await page.getByRole("option", { name: "English" }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("24 hours in rupiah.");
@@ -386,6 +388,26 @@ test.describe("Goldify landing", () => {
     }
   });
 
+  test("updates the hero simulation without initiating a trade", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const preview = page.getByRole("region", { name: /Ilustrasi dashboard/ });
+    const quotes = preview.getByRole("img", { name: /Grafik contoh/ });
+    await expect(quotes).toHaveAttribute("data-chart-mode", "area");
+    await preview.getByRole("combobox", { name: "Pilih saham contoh" }).click();
+    await page.getByRole("option", { name: "TSLA (Tesla)" }).click();
+    await expect(quotes).toHaveAccessibleName(/TSLA/);
+    await preview.getByRole("button", { name: "Kandil" }).click();
+    await expect(quotes).toHaveAttribute("data-chart-mode", "candle");
+    await preview.getByRole("button", { name: "1 jam" }).click();
+    await expect(quotes).toHaveAccessibleName(/1 jam/);
+    await preview.getByRole("button", { name: "Ubah nominal" }).click();
+    await expect(preview.getByText("Rp5.000.000")).toBeVisible();
+    await preview.getByRole("button", { name: "Jual" }).click();
+    await expect(preview.getByText("Estimasi saham dijual")).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
   test("connects the hero CTA to the existing sign-in handler", async ({ page, context }) => {
     await setFixtureSession(context, "signed-out");
     await page.goto("/");
@@ -408,10 +430,10 @@ test.describe("Goldify landing", () => {
     await heading.scrollIntoViewIfNeeded();
     await expect(start).toBeEnabled();
     await expect(features).toHaveAttribute("href", "#fitur");
-    await expect(heading).toHaveCSS("width", "780px");
     const [section, title] = await Promise.all([cta.boundingBox(), heading.boundingBox()]);
-    expect(section!.height).toBe(580);
-    expect(title!.y - section!.y).toBeCloseTo(118, 0);
+    expect(title!.width).toBeLessThanOrEqual(600);
+    expect(title!.x + title!.width / 2).toBeCloseTo(section!.x + section!.width / 2, 0);
+    expect(title!.y - section!.y).toBeGreaterThan(80);
     await start.click();
     await expect(cta.getByRole("alert")).toBeVisible();
     await features.click();

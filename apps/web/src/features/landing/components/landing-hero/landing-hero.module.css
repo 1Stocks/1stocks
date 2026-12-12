@@ -1,0 +1,188 @@
+.hero {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  isolation: isolate;
+  overflow: clip;
+  padding: 144px var(--gold-gutter) 64px;
+}
+.heroBeams {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 65% 50% at 50% 10%, #b3dc6238, transparent 72%),
+    repeating-linear-gradient(90deg, transparent 0 16px, #b3dc6224 70px, transparent 140px 240px);
+  filter: blur(34px);
+  mask-image: radial-gradient(ellipse 92% 85% at 50% 28%, #000 40%, transparent 94%);
+}
+.heroCopy {
+  position: relative;
+  z-index: 1;
+  max-width: 740px;
+  text-align: center;
+}
+.heroActions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 46px;
+  margin-top: 28px;
+}
+.heroTitle {
+  font-family: var(--font-instrument-serif), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+.heroTitle span {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .heroTitle span {
+    animation: title-enter 550ms var(--word-delay) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .heroCopy > span::before {
+    animation: status-glow 2.4s ease-in-out 2;
+  }
+}
+@keyframes title-enter {
+  from {
+    translate: 0 12px;
+    opacity: 0.25;
+    filter: blur(7px);
+  }
+}
+@keyframes status-glow {
+  50% {
+    opacity: 0.55;
+  }
+}
+.heroTitle {
+  margin-top: 20px;
+  font-size: clamp(40px, 6vw, 66px);
+  line-height: 1.03;
+}
+.heroIntro {
+  max-width: 540px;
+  margin: 16px auto 0;
+  color: var(--gold-muted);
+  font-size: clamp(15px, 1.25vw, 16px);
+  line-height: 1.6;
+}
+.heroCopy [role="alert"] {
+  flex: 0 0 100%;
+  color: #efd995;
+}
+.showcase {
+  position: relative;
+  z-index: 1;
+  width: min(var(--gold-container), 100%);
+  margin-top: 48px;
+  perspective: 1200px;
+}
+.dashboardTilt {
+  transform-origin: center;
+  will-change: transform;
+}
+.coinLeft,
+.coinRight {
+  position: absolute;
+  z-index: 2;
+}
+.coinLeft {
+  left: max(-120px, calc((100vw - var(--gold-container)) / -2));
+  top: 260px;
+  width: 220px;
+}
+.coinRight {
+  right: max(-128px, calc((100vw - var(--gold-container)) / -2));
+  top: 180px;
+  width: 240px;
+}
+.coinLeft,
+.coinRight {
+  pointer-events: none;
+}
+.floatingCoin {
+  animation: coin-float 8s ease-in-out infinite;
+}
+.coinRight .floatingCoin {
+  animation-delay: -2.4s;
+}
+.floatingCoin img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.heroMist {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: 310px;
+  background:
+    linear-gradient(0deg, #000 1%, transparent 17%),
+    radial-gradient(ellipse at 15% 100%, #e2f6b2 0%, #b3dc6280 30%, transparent 68%),
+    radial-gradient(ellipse at 85% 100%, #e2f6b2 0%, #b3dc6280 30%, transparent 68%),
+    linear-gradient(180deg, transparent, #b3dc6240 25%, #b3dc62b8 56%, #d5ec9cf2 83%);
+  pointer-events: none;
+}
+@media (max-width: 1023px) {
+  .coinLeft,
+  .coinRight {
+    display: none;
+  }
+  .heroMist {
+    z-index: 0;
+    height: 180px;
+    opacity: 0.85;
+  }
+}
+@media (max-width: 680px) {
+  .hero {
+    padding-top: 112px;
+  }
+  .showcase {
+    margin-top: 34px;
+  }
+  .heroMist {
+    height: 130px;
+  }
+}
+
+@keyframes coin-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .floatingCoin {
+    animation: none;
+  }
+  .dashboardTilt,
+  .coinLeft,
+  .coinRight {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .heroCopy,
+  .showcase {
+    animation: hero-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .showcase {
+    animation-delay: 140ms;
+  }
+}
+@keyframes hero-enter {
+  from {
+    opacity: 0.25;
+    translate: 0 14px;
+  }
+}

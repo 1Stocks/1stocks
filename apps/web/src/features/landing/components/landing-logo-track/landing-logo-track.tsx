@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import styles from "../../landing.module.css";
+import styles from "./landing-logo-track.module.css";
 import { brandLogos, type LandingBrand } from "./landing-brand-logos";
 
 type LandingLogoTrackProps = {
@@ -35,7 +35,7 @@ export function LandingLogoTrack({ kind, brands }: LandingLogoTrackProps) {
                   }
                 >
                   <Image
-                    src={"/landing/goldify/brands/" + logo.file}
+                    src={"/landing/brands/" + logo.file}
                     alt=""
                     width={logo.width}
                     height={logo.height}

@@ -4,6 +4,8 @@ Audit dilakukan pada working tree branch `codex/mock-idrx-ledger` dengan basis `
 
 ## Sumber data
 
+Catatan berikut mendokumentasikan kondisi saat audit. Jalur prototipe dan parameter skenario dihapus pada pembaruan setelah audit tersebut. Lihat [Daftar Gap UI](mock-trading-ui-gaps.md) untuk status saat ini.
+
 | Mode | Saldo dan posisi | Riwayat |
 | --- | --- | --- |
 | Prototipe | Akun simulasi di browser. Akses lewat skenario prototipe, `/deposit?demo=1`, dan `/portfolio?demo=1`. | Catatan simulasi akun yang sama melalui `/history?demo=1`. |
@@ -44,7 +46,7 @@ API localhost mengembalikan saldo, posisi, dan kedua entri riwayat untuk alamat 
 Untuk mengulangi verifikasi dari `apps/web` dengan konfigurasi Devnet yang sudah lengkap, jalankan:
 
 ```bash
-RUN_1STOCKS_DEVNET_SMOKE=true node --conditions=react-server --env-file=.env.local --import tsx scripts/smoke-mock-devnet.ts
+RUN_1STOCKS_DEVNET_SMOKE=true node --conditions=react-server --env-file=.env --import tsx scripts/smoke-mock-devnet.ts
 ```
 
 ## Keterbatasan
@@ -54,4 +56,10 @@ RUN_1STOCKS_DEVNET_SMOKE=true node --conditions=react-server --env-file=.env.loc
 - Browser Mobile Safari tidak bisa diluncurkan di host pengujian karena dependensi sistem WebKit belum tersedia. Pengujian browser transaksi memakai Chromium.
 - QRIS dan virtual account melakukan simulasi pembayaran. Mode Devnet menggunakan harga, biaya, dan slippage simulasi.
 - Riwayat Devnet memeriksa 30 signature terakhir pada alamat wallet dan memuat hingga 10 transaksi 1Stocks yang cocok. Receipt browser yang lebih lama tetap dapat ditampilkan. Ledger demo memiliki riwayat terbatas sesuai penyimpanan yang sudah ada.
-- Penjualan di layar Apple belum didukung oleh mode ledger dan Devnet. Rute kuotasi di kedua mode mengembalikan status tersebut tanpa berpindah ke penyedia kuotasi pratinjau.
+
+## Tindak lanjut kuotasi jual Devnet
+
+- Mode Devnet membatasi jumlah jual ke posisi issuer yang bisa memenuhi order. Kuotasi juga memeriksa saldo cadangan IDRX dan minimum penjualan.
+- Server membaca token account, blockhash, dan identitas cluster secara paralel. Setiap percobaan memiliki batas 8 detik. Server mengulang pembacaan sekali jika terjadi timeout, kendala jaringan, atau respons RPC sementara. Browser menyediakan waktu hingga 20 detik untuk kuotasi jual.
+- Pengujian dengan wallet yang mengalami kendala di localhost menghasilkan kuotasi untuk jumlah yang sama. Proxy uji yang menyisipkan jeda 5 detik menghasilkan kuotasi dalam 5,3 detik. Proxy yang mengembalikan HTTP 503 pada percobaan pertama berhasil pada percobaan berikutnya. Respons dengan identitas cluster yang keliru ditolak.
+- API localhost dan alpha menghasilkan kuotasi dan menyiapkan transaksi jual untuk jumlah yang dilaporkan. Chromium dengan sesi fixture sampai ke layar Tinjau estimasi memakai kuotasi Devnet. Alur penjualan dengan tanda tangan Privy dan konfirmasi transaksi on-chain untuk wallet tersebut masih perlu diverifikasi.

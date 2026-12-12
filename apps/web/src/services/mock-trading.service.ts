@@ -1,3 +1,4 @@
+import type { TradeSide } from "@1stocks/shared";
 import { fetchJson } from "@/lib/http-client";
 import type { MockOrderReceipt, MockPortfolio } from "@/types/mock-trading.types";
 import endpoint from "./endpoint.constant";
@@ -9,13 +10,14 @@ export async function requestMockPortfolio(signal: AbortSignal): Promise<MockPor
 
 export async function requestMockOrder(
   quoteId: string,
+  side: TradeSide,
   signal: AbortSignal,
 ): Promise<MockOrderReceipt> {
   const place = () =>
     fetchJson<MockOrderReceipt>(`${endpoint.MOCK_TRADING}/orders`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ quoteId, side: "buy" }),
+      body: JSON.stringify({ quoteId, side }),
       signal,
     });
   // Cookie storage uses the latest browser cookie when the write starts.

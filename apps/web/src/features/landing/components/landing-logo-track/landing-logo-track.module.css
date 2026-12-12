@@ -1,0 +1,159 @@
+.marqueeSection {
+  padding-block: 48px;
+  text-align: center;
+  color: var(--gold-muted);
+}
+.marqueeSection > p:not(:global(.sr-only)) {
+  font-size: 14px;
+  line-height: 22px;
+}
+.marqueeMask {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 16.67%, #000 83.33%, transparent);
+  margin-top: 24px;
+  border-block: 1px solid var(--gold-line);
+  padding-block: 16px;
+}
+.marqueeTrack {
+  display: flex;
+  width: max-content;
+  animation: marquee-flow var(--marquee-duration, 33s) linear infinite;
+}
+.marqueeTrack[data-logo-track="partners"] {
+  --marquee-offset: -80px;
+  --marquee-copy-width: min(86.8vw, 1250px);
+  --marquee-gap: clamp(24px, 3vw, 48px);
+  --marquee-tile-width: clamp(68px, 6.1vw, 88px);
+  --marquee-tile-height: 32px;
+  --marquee-logo-height: 23px;
+}
+.marqueeLane {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-width: max(var(--marquee-copy-width, 0px), 100vw / 3);
+}
+.marqueeTile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--marquee-tile-width);
+  height: var(--marquee-tile-height);
+}
+.marqueeTrack[data-logo-track="partners"] .marqueeTile {
+  flex: 1 0 calc(var(--marquee-tile-width) + var(--marquee-gap));
+}
+.marqueeTrack[data-logo-track="partners"] .marqueeLogo {
+  max-width: var(--marquee-tile-width);
+}
+.marqueeLogo {
+  --marquee-logo-width: calc(var(--marquee-logo-height) * var(--marquee-logo-ratio));
+  display: grid;
+  place-items: center;
+  width: min(84%, var(--marquee-logo-width));
+}
+.marqueeLogo[data-light-background] {
+  --marquee-logo-inset: clamp(4px, 0.49vw, 7px);
+  width: min(84%, calc(var(--marquee-logo-width) + 2 * var(--marquee-logo-inset)));
+  padding: clamp(3px, 0.35vw, 5px) var(--marquee-logo-inset);
+  border-radius: 6px;
+  background: #f4f6f0;
+}
+.marqueeLogo img {
+  display: block;
+  width: 100%;
+  height: var(--marquee-logo-height);
+  object-fit: contain;
+}
+.integrationsBand {
+  width: min(1440px, 100%);
+  overflow: clip;
+  margin-inline: auto;
+  padding: 48px 0;
+}
+.integrationsBand > header {
+  max-width: 900px;
+  margin-bottom: clamp(44px, 6.5vw, 94px);
+  padding-inline: var(--gold-gutter);
+}
+.integrationsBand > header h2 {
+  font-size: clamp(36px, 5vw, 60px);
+}
+.ecosystem {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.ecosystemRows {
+  display: grid;
+  justify-items: start;
+  gap: clamp(8px, 1.11vw, 16px);
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+.ecosystemRows .marqueeTrack {
+  --marquee-gap: clamp(12px, 1.53vw, 22px);
+  --marquee-tile-width: clamp(62px, 6.8vw, 98px);
+  --marquee-tile-height: clamp(53px, 6.8vw, 98px);
+  --marquee-logo-height: clamp(17px, 1.95vw, 28px);
+  --marquee-duration: 60s;
+  animation-play-state: paused;
+}
+.ecosystem[data-ecosystem-visible="true"] .marqueeTrack {
+  animation-play-state: running;
+}
+.ecosystemRows .marqueeTrack[data-logo-track="markets"] {
+  --marquee-duration: 58s;
+  animation-direction: reverse;
+}
+.ecosystemRows .marqueeLane {
+  gap: var(--marquee-gap);
+  min-width: 0;
+  padding-inline-end: var(--marquee-gap);
+}
+.ecosystemRows .marqueeTile {
+  border: 1px solid #282e22;
+  border-radius: clamp(13px, 1.67vw, 24px);
+  background: linear-gradient(160deg, #171b14, #0f110d);
+}
+.integrationHub {
+  position: absolute;
+  width: clamp(128px, 17vw, 244px);
+  height: auto;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ecosystem[data-ecosystem-visible="true"] .integrationHub {
+    animation: hub-pulse 3s ease-in-out infinite;
+  }
+}
+@keyframes hub-pulse {
+  50% {
+    scale: 1.03;
+  }
+}
+@keyframes marquee-flow {
+  from {
+    transform: translateX(var(--marquee-offset, 0px));
+  }
+  to {
+    transform: translateX(calc(var(--marquee-offset, 0px) - 25%));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marqueeTrack {
+    animation: none;
+  }
+  .marqueeMask {
+    overflow-x: auto;
+    mask-image: none;
+  }
+  .marqueeLane:not(:first-child) {
+    display: none;
+  }
+  .marqueeLane {
+    min-width: 0;
+  }
+}

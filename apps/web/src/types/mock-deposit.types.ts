@@ -19,7 +19,8 @@ export type MockDeposit = {
 };
 
 export type MockDepositSettlement =
-  { status: "credited" } | { status: "submitted"; signature: string; lastValidBlockHeight: string };
+  | { status: "credited"; signature?: string }
+  | { status: "submitted"; signature: string; lastValidBlockHeight: string };
 
 export function mockDepositAmounts(amount: number, method: MockDepositMethod) {
   const gateway = method === "va" ? 4_440 : Math.round(amount * 0.007);

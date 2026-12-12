@@ -2,14 +2,14 @@ import "server-only";
 import type { NextRequest } from "next/server";
 import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
 import { readIdrxAmount, readShareAmount } from "@1stocks/core";
-import { isAddress } from "@solana/kit";
+import { isAddress, isSolanaError, SOLANA_ERROR__RPC__TRANSPORT_HTTP_ERROR } from "@solana/kit";
 
 import { stockQuoteService } from "@/server/stock-quotes";
 import { MIN_BUY_ATOMIC } from "@/server/mock-trading/ledger";
-import { mockStockQuotes } from "@/server/mock-trading/quote-adapter";
+import { mockStockQuotes, mockStockSellQuotes } from "@/server/mock-trading/quote-adapter";
 import { mockLedgerSession, mockResponse, mockTradingEnabled } from "@/server/mock-trading/session";
 import { mockDevnetEnabled } from "@/server/mock-trading/devnet-config";
-import { getMockDevnetQuotes } from "@/server/mock-trading/devnet-orders";
+import { getMockDevnetQuotes, getMockDevnetSale } from "@/server/mock-trading/devnet-orders";
 import { signAnalysisQuotes } from "@/server/quote-analysis-proof";
 
 export const runtime = "nodejs";
@@ -34,21 +34,37 @@ export async function GET(
   }
 
   if (stock.symbol === "AAPL" && mockDevnetEnabled()) {
-    if (selling) return mockResponse({ code: "SIDE_NOT_SUPPORTED" }, 400);
     const owner = url.searchParams.get("owner") ?? "";
-    if (!amount || !isAddress(owner)) return mockResponse({ code: "QUOTE_NOT_CONFIGURED" }, 503);
+    if (!isAddress(owner)) return mockResponse({ code: "QUOTE_NOT_CONFIGURED" }, 503);
+    const startedAt = Date.now();
     try {
-      return await getMockDevnetQuotes(amount, owner);
-    } catch {
+      return shares
+        ? await getMockDevnetSale(shares, owner)
+        : await getMockDevnetQuotes(amount ?? "", owner);
+    } catch (error) {
+      const reason = isSolanaError(error, SOLANA_ERROR__RPC__TRANSPORT_HTTP_ERROR)
+        ? `HTTP ${error.context.statusCode}`
+        : error instanceof Error
+          ? error.name
+          : "unknown";
+      console.warn(
+        `Devnet ${selling ? "sell" : "buy"} quote failed after ${Date.now() - startedAt}ms (${reason})`,
+      );
       return mockResponse({ code: "RPC_UNAVAILABLE" }, 503);
     }
   }
 
   if (stock.symbol === "AAPL" && mockTradingEnabled()) {
-    if (!amount) return mockResponse({ code: "SIDE_NOT_SUPPORTED" }, 400);
-    if (Number(amount) < MIN_BUY_ATOMIC) return mockResponse({ code: "INVALID_AMOUNT" }, 400);
     const session = mockLedgerSession(request);
     if (!session) return mockResponse({ code: "QUOTE_NOT_CONFIGURED" }, 503);
+    if (shares) {
+      const quotes = mockStockSellQuotes(shares, session.ledger, session.secret);
+      return quotes
+        ? mockResponse(quotes, 200, session)
+        : mockResponse({ code: "NO_ROUTE" }, 409, session);
+    }
+    if (!amount || Number(amount) < MIN_BUY_ATOMIC)
+      return mockResponse({ code: "INVALID_AMOUNT" }, 400);
     return mockResponse(mockStockQuotes(amount, session.ledger, session.secret), 200, session);
   }
 

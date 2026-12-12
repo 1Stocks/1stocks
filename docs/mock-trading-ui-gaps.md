@@ -153,3 +153,67 @@ Profil `ProfilePanel()` di `features/settings/components/profile-panel/profile-p
 | `features/home/home-page.tsx`, `HomePage()`; `features/deposit-withdraw/deposit-page.tsx`, `DepositPage()` | Kartu panduan tidak memakai maskot, dan tombol pembayaran nonaktif. | Tambahkan maskot di panduan deposit, lalu buat instruksi QRIS atau virtual account simulasi dan konfirmasi IDRX demo. | Pengguna dapat menyelesaikan deposit demo dan melihat saldo dari sumber yang juga dipakai untuk beli. |
 | `server/mock-trading/quote-provider.ts`, `mockQuoteProvider.market()` | Harga demo hanya berubah saat sesi pasar berganti. | Tambahkan gerakan harga kecil dari waktu server untuk kuotasi dan valuasi Devnet. | Perbandingan Devnet bisa memperlihatkan perubahan estimasi. Jumlah keluaran tetap mengikuti kuotasi yang ditandatangani. |
 | `features/deposit-withdraw/payment-instructions-page.tsx`, `PaymentInstructionsPage()`; `app/api/home/route.ts`, `GET()` | Instruksi selalu kosong dan Beranda tidak membaca saldo ledger demo. | Tampilkan instruksi simulasi dengan masa berlaku 45 detik di Devnet atau 30 detik di ledger. Gunakan RPC untuk konfirmasi Devnet dan baca saldo ledger untuk Beranda dalam mode ledger. | QRIS dan virtual account hanya referensi demo. Di Devnet wallet menandatangani mint token mock dan server membayar biaya SOL. |
+
+## Konfirmasi transaksi Web2 dan detail saham yang konsisten
+
+| File dan fungsi | Perilaku sebelumnya | Perubahan | Dampak ke flow |
+| --- | --- | --- | --- |
+| `features/account/privy-session-provider.tsx`, `AuthenticatedSession()` | Login dengan wallet eksternal memilih wallet tersebut untuk transaksi. | Saat mode signer Devnet aktif, gunakan embedded wallet Solana. Minta persetujuan Additional Signer lewat tombol di review atau instruksi deposit. | Akun tetap dapat masuk dengan Google, email, atau wallet. Setelah persetujuan awal, order demo memakai konfirmasi aplikasi. |
+| `features/buy-stock/use-buy-stock.ts`, `confirm()`; `features/buy-stock/components/order-review/order-review.tsx`, `OrderReview()` | Review Devnet meminta tanda tangan wallet pada setiap pembelian. | Tambahkan eksekusi backend di balik konfigurasi Devnet dan tampilkan rincian teknis dalam **Detail Tambahan**. | Urutan detail → compare → review → sukses, issuer pilihan, dan kedaluwarsa kuotasi tetap berlaku. |
+| `features/buy-stock/components/stock-detail/stock-detail.tsx`, `StockDetail()`; `features/simulation/demo-trading-page.tsx`, `DemoTradingPage()` | Saham Apple dan saham demo punya panel, kontrol pencarian, dan detail yang berbeda. | Gunakan panel dan pencarian saham yang sama di semua detail dengan harga referensi. Tambahkan pintasan Earn per simbol. | Chart Area/Candle dipakai di kedua jalur. Pembelian simulasi, termasuk Apple lewat `?demo=1`, memakai portofolio simulasi. |
+| `features/portfolio/portfolio-page.tsx`, `PortfolioPage()`; `features/history/components/transaction-history/transaction-history.tsx`, `TransactionHistory()` | Saldo dan holdings berada dalam dua kartu tanpa total gabungan. Tautan explorer langsung terlihat pada riwayat Devnet. | Tampilkan estimasi total, saldo tersedia, nilai saham, dan aksi funding. Tempatkan alamat serta hash dalam rincian yang tertutup saat dibuka. | Nilai dihitung dari satu sumber per mode. Explorer hanya tersedia untuk transaksi yang memiliki signature. |
+| `features/simulation/components/funding/funding.tsx`, `Withdraw()` | Simulasi menarik saldo langsung dari aksi kirim. | Tambahkan dialog review aplikasi di `/withdraw?demo=1` dengan tujuan, biaya, dan nominal diterima. | Saldo demo berubah setelah konfirmasi. Keluar dari mode demo kembali ke status ketersediaan layanan bank aplikasi. |
+
+## Akses mock dan konsistensi kontrol
+
+| File dan fungsi | Perilaku sebelumnya | Perubahan | Dampak ke flow |
+| --- | --- | --- | --- |
+| `app/api/quotes/[symbol]/route.ts`, `GET()`; `features/buy-stock/use-buy-stock.ts`, `confirm()` | Mode ledger menerima beli di rute saham biasa, sementara kuotasi jual berhenti sebelum eksekusi. | Gunakan adapter kuotasi jual yang sama untuk ledger dan Devnet. Kirim sisi order ke API saat konfirmasi. | Jual pada mode ledger mengurangi lot issuer yang dipilih, menambah saldo, dan menulis riwayat yang dibaca UI. |
+| `features/deposit-withdraw/components/funding-placeholder/funding-placeholder.tsx`, `FundingPage()`; `features/home/components/total-assets-card/total-assets-card.tsx`, `TotalAssetsCard()` | Tombol deposit di ringkasan berwarna sekunder. Pratinjau deposit hanya menampilkan aksi pembayaran yang nonaktif. | Gunakan warna primary di Beranda dan tambahkan akses ke simulasi deposit dari halaman pratinjau. | Pengguna bisa masuk ke simulasi dari halaman deposit. Mode ledger dan Devnet tetap lewat rute biasa. |
+| `components/common/back-link.tsx`, `BackLink()` | Tombol kembali memakai gaya tautan. | Gunakan ukuran padding dan varian ghost seperti review pembelian. | Kontrol kembali di halaman yang memakai komponen ini tampil konsisten. |
+
+## Navigasi utama dan instruksi deposit
+
+| File dan fungsi | Perilaku sebelumnya | Perubahan dan dampak ke flow |
+| --- | --- | --- |
+| `components/layout/app-header.tsx`, `AppHeader` dan `AvatarMenu` | Aset berisi daftar tautan, profil berisi wallet dan pemilih simulasi. | Menu Aset menampilkan total, saldo IDRX, portofolio, dan aksi pendanaan. Profil menggunakan grup ikon dan bahasa seperti prototype. Pengaturan dan tautan menu utama tetap dapat dibuka. |
+| `components/layout/notification-menu.tsx`, `NotificationMenu` | Menu meminta API notifikasi percobaan yang tidak aktif di alpha. | Menu memakai transaksi terkonfirmasi dari riwayat wallet Devnet dan menyimpan status baca per wallet di browser. Kategori keamanan dan rekening kosong sampai tersedia sumber peristiwa. |
+| `features/deposit-withdraw/components/deposit-form/deposit-form.tsx`, `DepositForm`, serta `features/deposit-withdraw/components/payment-instructions/payment-instructions.tsx`, `PaymentInstructions` | Pemilihan bank berupa dropdown. QRIS menggunakan ikon statis. | Pemilihan bank berbentuk kartu. QRIS memiliki pratinjau, countdown, dan animasi pindai. Instruksi bank menampilkan bank dan referensi. Panel proses dan sukses mengikuti status konfirmasi Devnet. UI QRIS dan bank tidak menagih uang. |
+| `app/(dashboard)/stocks/[symbol]/page.tsx`, `StockRoute`, serta `features/buy-stock/components/stock-detail/stock-detail.tsx`, `StockDetail` | Saham di luar Apple dan tautan demo masuk ke akun simulasi. | Seluruh saham katalog membuka profil standar. Order Devnet tersedia untuk mint yang sudah dikonfigurasi. Opsi grafik serta flow detail, bandingkan, tinjau, dan konfirmasi Apple tetap tersedia. |
+| `features/earn/earn-page.tsx`, `EarnPage` | Posisi dan APY berasal dari akun simulasi di browser. | Layar Earn memakai holdings wallet. Suku bunga dan penyetoran menunggu penyedia Earn. |
+
+Acuan tampilan adalah [main onestocks-prototype](https://github.com/1Stocks/onestocks-prototype/blob/f670f13722230385dfb820ebc0f7e0dbe3a7bcea/onestocks.html).
+
+## Penyesuaian Beranda, Pasar, Trade, Earn, dan Order
+
+| File dan fungsi | Perilaku sebelumnya | Perubahan dan dampak ke flow |
+| --- | --- | --- |
+| `features/home/home-page.tsx`, `HomePage`, dan `components/total-assets-card/total-assets-card.tsx`, `TotalAssetsCard` | Kartu Earn bergantung pada APY dashboard dan periode aset disembunyikan di Devnet. | Sapaan memakai nama depan saat tersedia. Kartu mengikuti hierarki prototype dan selalu menampilkan Earn. Grafik Devnet menggunakan snapshot per wallet yang diamati browser. |
+| `features/buy-stock/components/stock-detail/components/price-header/price-header.tsx`, `PriceHeader` | Seluruh judul menjadi pemicu dropdown. Issuer tersembunyi untuk saham yang bisa diperdagangkan. | Pemicu chevron berdiri sendiri dan chip issuer muncul di bawah nama. Header menampilkan referensi data pasar saat tersedia. Pemilihan issuer dan kuotasi eksekusi tetap ditentukan oleh flow order. |
+| `components/layout/app-header.tsx`, `MenuCardItem`, dan `features/history/history-page.tsx`, `HistoryPage` | Order menampilkan tautan teks dan riwayat trading hanya membuka pembelian. | Setiap baris menu punya ikon. Riwayat trading memuat beli dan jual, dengan filter dan baris transaksi mengikuti prototype. |
+| `features/earn/earn-page.tsx`, `EarnPage` | Earn hanya menampilkan status penyedia. | Layar memuat ringkasan, proyeksi, risiko, daftar saham, serta alur simpan dan tarik yang dapat dicoba melalui demo Earn. Posisi demo tersimpan di browser dan terpisah dari saldo, holdings, dan riwayat Devnet. |
+
+Deposit dan order Devnet memakai PrivySessionProvider yang sama. Provider kini mendaftarkan RPC HTTP dan WebSocket untuk solana:devnet, sesuai chain yang diminta saat wallet menandatangani transaksi.
+
+## Audit lanjutan prototype
+
+| Area | Sudah di aplikasi | Gap yang masih terbuka |
+| --- | --- | --- |
+| Beranda, Pasar, Trade | Sapaan, total aset, katalog, ticker, harga referensi Twelve Data, pilihan issuer, grafik area dan candle, bandingkan, review, dan konfirmasi. | Harga Twelve Data tampil sebagai referensi. Katalog di luar mint Devnet yang terdaftar masih bersifat informasional. Prototype juga mempunyai riwayat per saham yang lebih lengkap. |
+| Portofolio dan riwayat | Route portofolio menampilkan saldo, nilai Devnet, alokasi per issuer, kepemilikan, dan aksi. Riwayat Devnet membaca transaksi terkonfirmasi. | Modal dan P&L historis memerlukan basis biaya yang dapat direkonsiliasi. Grafik periode portofolio, riwayat Earn, dan dividen belum tersedia. |
+| Deposit dan Withdraw | Memilih QRIS atau bank, instruksi, status Devnet, dan kartu sukses dengan animasi ring, centang, dan partikel. | Gateway pembayaran dan payout bank belum tersambung. |
+| Earn | Daftar saham diambil dari token account wallet Devnet. Mode demo dihapus dari route utama. | Perlu reserve atau vault penyedia yang menerima mint Devnet 1Stocks sebelum simpan, tarik, APY, auto-invest, dan reward bisa diaktifkan. |
+| Login, onboarding, pengaturan, keamanan, bantuan, legal, ekspor | Route utama tersedia untuk layar terkait. | Verifikasi lokasi, KYC, dan status AS masih memerlukan penyedia. Status kepatuhan prototype tidak dipakai sebagai hasil verifikasi pengguna. |
+
+Acuan desain [prototype main](https://github.com/1Stocks/onestocks-prototype/blob/f670f13722230385dfb820ebc0f7e0dbe3a7bcea/onestocks.html).
+
+
+Marquee bawaan 1Stocks tetap menampilkan tujuh saham. Pasar, Beranda, dan Trade menampilkan penutupan terakhir, perubahan harian, dan tanggal sesi dari Twelve Data dengan cache server lima menit. Efek hijau dan merah mengikuti arah perubahan harga yang diterima dan menghormati preferensi pengurangan animasi. Mode Devnet memakai angka dari prototype Luthfi untuk setiap simbol yang belum memiliki harga penutupan. Sumber prototype tersedia saat angka disorot. Angka contoh bergerak tipis setiap empat detik, terpisah dari kuotasi order. Kuotasi order tetap dari Devnet. Grafik area dan candle mempertahankan integrasi TradingView milik Jodie. Kredensial Twelve Data untuk alpha perlu mencakup hak tayang eksternal. [Ketentuan Twelve Data](https://twelvedata.com/terms)
+
+Di Trade, tombol Maks untuk jual Devnet mengikuti posisi terbesar yang bisa dijual dari satu penerbit. Total kepemilikan tetap ditampilkan. Jika kuotasi gagal karena jumlah saham per penerbit, biaya, atau cadangan IDRX, formulir tetap tersedia agar pengguna bisa memperbaiki jumlah.
+
+Animasi sukses deposit menampilkan cincin, centang, kilau, partikel, dan angka yang bertambah hingga nominal IDRX terkonfirmasi. Preferensi reduced motion menampilkan nominal akhir langsung.
+
+Pemeriksaan read-only pada Devnet memastikan program Kamino Lending aktif dan menemukan nol reserve dengan liquidity mint AAPLx, AAPLon, atau AAPLB uji milik 1Stocks. [Program Kamino Lending](https://github.com/Kamino-Finance/klend) · [Struktur reserve resmi](https://github.com/Kamino-Finance/klend-sdk/blob/master/src/%40codegen/klend/accounts/Reserve.ts)
+
+Prioritas audit berikutnya adalah melengkapi grafik dan basis biaya Portofolio, pencatatan dividen, status webhook QRIS dan bank, serta pendanaan dan penarikan Earn melalui pool yang mendukung mint Devnet. Rekonsiliasi dan status ketersediaan setiap fitur memakai jalur backend masing-masing.

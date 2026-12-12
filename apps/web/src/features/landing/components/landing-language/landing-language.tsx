@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/u
 import { isLocale } from "@/i18n/config";
 import { setLocale } from "@/i18n/set-locale";
 import { useActiveLocale } from "@/i18n/use-locale";
-import styles from "../../landing.module.css";
+import styles from "../landing-footer/landing-footer.module.css";
 
 export function LandingLanguage() {
   const t = useTranslations("common");
@@ -25,10 +25,10 @@ export function LandingLanguage() {
       <Select value={locale} onValueChange={(value) => void changeLocale(value)}>
         <SelectTrigger aria-label={t("language")} className={styles.languageTrigger}>
           {locale === "id" ? (
-            <Image src="/landing/goldify/id-flag.svg" alt="" width={20} height={14} />
+            <Image src="/landing/id-flag.svg" alt="" width={20} height={14} />
           ) : null}
           {t(locale === "id" ? "localeId" : "localeEn")}
-          <Image src="/landing/goldify/chevron.svg" alt="" width={12} height={12} />
+          <Image src="/landing/chevron.svg" alt="" width={12} height={12} />
         </SelectTrigger>
         <SelectContent align="end" alignItemWithTrigger={false}>
           <SelectItem value="id">{t("localeIdLabel")}</SelectItem>

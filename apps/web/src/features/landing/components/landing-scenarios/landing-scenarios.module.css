@@ -1,0 +1,71 @@
+.scenarios {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: clamp(48px, 6vw, 80px) var(--gold-gutter);
+}
+.rows {
+  display: grid;
+  gap: 16px;
+  max-width: var(--gold-container);
+  margin-inline: auto;
+}
+.lane {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.lane[aria-hidden] {
+  display: none;
+}
+.lane article {
+  min-height: 140px;
+  border-radius: 16px;
+  background: #0d100c;
+}
+.lane h3 {
+  margin-top: 0;
+}
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .scenarios {
+    padding-inline: 0;
+  }
+  .rows {
+    max-width: none;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+  .track {
+    display: flex;
+    width: max-content;
+    animation: scenario-scroll 34s linear infinite;
+  }
+  .track:first-child {
+    animation-direction: reverse;
+  }
+  .track:hover {
+    animation-play-state: paused;
+  }
+  .lane,
+  .lane[aria-hidden] {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(3, 340px);
+    padding-inline-end: 16px;
+  }
+}
+@media (max-width: 680px) {
+  .lane {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .lane article {
+    min-height: 0;
+  }
+}
+@keyframes scenario-scroll {
+  to {
+    transform: translateX(-33.333333%);
+  }
+}

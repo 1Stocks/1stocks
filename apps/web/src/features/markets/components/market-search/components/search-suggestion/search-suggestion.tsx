@@ -4,16 +4,10 @@ import { useRouter } from "next/navigation";
 import { ExchangeLogo } from "@/components/common/exchange-logo";
 import { StockLogo } from "@/components/common/stock-logo";
 import { Button } from "@/components/ui/button";
-import { useActiveLocale } from "@/i18n/use-locale";
-import { formatNumber, formatRupiah } from "@/lib/formatters";
-import { cn } from "@/lib/utils";
 import type { MarketStockItem } from "@/types/markets.types";
 
 export function SearchSuggestion({ stock }: { stock: MarketStockItem }) {
   const router = useRouter();
-  const locale = useActiveLocale();
-  const change = stock.change24hPct;
-  const up = (change ?? 0) >= 0;
 
   return (
     <li>
@@ -37,26 +31,6 @@ export function SearchSuggestion({ stock }: { stock: MarketStockItem }) {
               {stock.exchange}: {stock.ticker}
             </span>
           </span>
-        </span>
-        <span className="shrink-0 text-right">
-          <span className="block text-sm leading-[15px] text-foreground">
-            {stock.priceIdr === null ? "—" : formatRupiah(stock.priceIdr, locale)}
-          </span>
-          {change !== null ? (
-            <span
-              className={cn(
-                "block text-xs leading-[13px]",
-                up ? "text-success" : "text-destructive",
-              )}
-            >
-              {up ? "+" : "−"}
-              {formatNumber(Math.abs(change), locale, {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
-              %
-            </span>
-          ) : null}
         </span>
       </Button>
     </li>

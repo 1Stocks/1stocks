@@ -6,12 +6,13 @@ import { ArrowLeft, Info } from "lucide-react";
 import { issuerProfiles, tokenRegistry, type QuoteFee } from "@1stocks/shared";
 import { useTranslations } from "next-intl";
 import { formatCountdown } from "@/components/common/countdown";
+import { DevnetConsentButton } from "@/components/common/devnet-consent-button";
 import { ExternalLink } from "@/components/common/external-link";
 import { IssuerLogo } from "@/components/common/issuer-logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { TransactionDetails } from "@/components/common/transaction-details";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Locale } from "@/i18n/config";
 import { useActiveLocale } from "@/i18n/use-locale";
@@ -44,6 +45,8 @@ export function OrderReview({
   onBack,
   onRefresh,
   onConfirm,
+  owner,
+  managed,
 }: {
   demo: DemoBuyConfig | null;
   name: string;
@@ -55,8 +58,11 @@ export function OrderReview({
   onBack: () => void;
   onRefresh: () => void;
   onConfirm: (sign?: MockDevnetSigner) => void;
+  owner?: string;
+  managed?: boolean;
 }) {
   const t = useTranslations("buyStock");
+  const details = useTranslations("tradeDetails");
   const errors = useTranslations("errors");
   const d = useTranslations("demoBuy");
   const locale = useActiveLocale();
@@ -121,7 +127,11 @@ export function OrderReview({
               {t("reviewTitle", { name })}
             </h1>
           </CardTitle>
-          {devnet && <p className="text-sm text-muted-foreground">{d("mockReviewIntro")}</p>}
+          {devnet && (
+            <p className="text-sm text-muted-foreground">
+              {managed || !isBuy ? details("reviewDevnet") : d("mockReviewIntro")}
+            </p>
+          )}
           {review.refreshed && !expired && (
             <p className="text-sm text-muted-foreground" role="status">
               {t("issuerComparison.requote")}
@@ -202,7 +212,43 @@ export function OrderReview({
                 {includedTotal(fees, locale) ?? t("feesNotItemized")}
               </span>
             </div>
+          </div>
 
+          {devnet ? (
+            <p className="text-sm text-muted-foreground">
+              {details("gas")} · {details("sponsored")}
+            </p>
+          ) : quote.token !== "AAPLB" ? (
+            <div className="rounded-lg bg-secondary px-3 py-2.5 text-sm">
+              <p className="font-medium">{t("riskTitle")}</p>
+              <p className="mt-1 text-muted-foreground">{reviewRisk(quote.token, t)}</p>
+              <ExternalLink href={issuerProfiles[quote.token].documentUrl} className="mt-2">
+                {t("issuerDocument")}
+              </ExternalLink>
+            </div>
+          ) : null}
+          <TransactionDetails>
+            <dl>
+              <ReviewRow
+                label={details("network")}
+                value={devnet ? "Solana Devnet" : ledger ? details("demoNetwork") : "Solana"}
+              />
+              {owner && (
+                <ReviewRow
+                  label={details("wallet")}
+                  value={<span className="break-all">{owner}</span>}
+                  mono
+                />
+              )}
+              {quote.estimatedSlippageBps != null && (
+                <ReviewRow
+                  label={details("slippage")}
+                  value={`${formatDecimalPoint(String(quote.estimatedSlippageBps / 100), locale)}%`}
+                  mono
+                />
+              )}
+              {devnet && <ReviewRow label={details("gas")} value={details("sponsored")} />}
+            </dl>
             {fees.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("feesNotItemized")}</p>
             ) : (
@@ -224,32 +270,13 @@ export function OrderReview({
                 </div>
               ))
             )}
-          </div>
-
-          {devnet ? (
-            <p className="text-sm text-muted-foreground">{d("sponsored")}</p>
-          ) : quote.token !== "AAPLB" ? (
-            <div className="rounded-lg bg-secondary px-3 py-2.5 text-sm">
-              <p className="font-medium">{t("riskTitle")}</p>
-              <p className="mt-1 text-muted-foreground">{reviewRisk(quote.token, t)}</p>
-              <ExternalLink href={issuerProfiles[quote.token].documentUrl} className="mt-2">
-                {t("issuerDocument")}
-              </ExternalLink>
-            </div>
-          ) : null}
-          <Collapsible>
-            <CollapsibleTrigger className="text-sm text-muted-foreground">
-              {t("sourceDetails")}
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <p className="pt-2 text-sm text-muted-foreground">
-                {t("routeDetail", {
-                  route,
-                  input: formatQuantity(review.set.data.input, locale),
-                })}
-              </p>
-            </CollapsibleContent>
-          </Collapsible>
+            <p className="text-muted-foreground">
+              {t("routeDetail", {
+                route,
+                input: quote.spent ? formatQuantity(quote.spent, locale) : paid,
+              })}
+            </p>
+          </TransactionDetails>
           {!devnet && !ledger && <p className="text-sm text-muted-foreground">{t("orderNote")}</p>}
           {!isCurrent ? (
             <p className="text-sm text-destructive" role="alert">
@@ -269,9 +296,17 @@ export function OrderReview({
         </CardContent>
       </Card>
       <div className="sticky bottom-0 z-10 -mx-4 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pt-0 sm:pb-0">
-        {devnet && !expired ? (
+        {devnet && managed && !expired ? (
+          <DevnetConsentButton disabled={isRequesting} confirm={() => onConfirm()}>
+            {isRequesting ? d("preparing") : details(isBuy ? "confirmBuy" : "confirmSell")}
+          </DevnetConsentButton>
+        ) : devnet && !expired ? (
           <MockDevnetConfirm disabled={isRequesting} confirm={onConfirm}>
-            {isRequesting ? d("preparing") : d("mockAuthorize", { name })}
+            {isRequesting
+              ? d("preparing")
+              : isBuy
+                ? d("mockAuthorize", { name })
+                : details("confirmSell")}
           </MockDevnetConfirm>
         ) : (
           <Button
@@ -287,7 +322,7 @@ export function OrderReview({
               : expired
                 ? t("refreshEstimate")
                 : ledger
-                  ? t("issuerComparison.mockReview")
+                  ? t(isBuy ? "issuerComparison.mockReview" : "issuerComparison.mockSellReview")
                   : t("finishPreview")}
           </Button>
         )}

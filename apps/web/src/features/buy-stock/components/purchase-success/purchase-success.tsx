@@ -17,7 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { TransactionDetails } from "@/components/common/transaction-details";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatDecimalPoint } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -45,6 +45,7 @@ export function PurchaseSuccess({
 }) {
   const t = useTranslations("buyStock");
   const demo = useTranslations("demoBuy");
+  const details = useTranslations("tradeDetails");
   const locale = useActiveLocale();
   const quote = review.quote;
   const issuer = tokenRegistry[quote.token].issuer;
@@ -69,7 +70,9 @@ export function PurchaseSuccess({
               className="text-xl font-semibold tracking-tight outline-none sm:text-2xl"
             >
               {devnetSignature
-                ? demo("mockBought", { name })
+                ? review.set.side === "sell"
+                  ? demo("mockSold", { name })
+                  : demo("mockBought", { name })
                 : ledger
                   ? t("issuerComparison.mockBought")
                   : review.set.side === "sell"
@@ -119,15 +122,26 @@ export function PurchaseSuccess({
             />
           </dl>
 
-          <Collapsible className="w-full">
-            <CollapsibleTrigger className="w-fit text-sm text-muted-foreground">
-              {t("feeDetails")}
-            </CollapsibleTrigger>
-            <CollapsibleContent className="grid gap-3 pt-3">
-              <FeeBreakdown title={t("routeFees")} costs={quote.feeCosts} />
-              <FeeBreakdown title={t("networkFees")} costs={quote.gasCosts} />
-            </CollapsibleContent>
-          </Collapsible>
+          <TransactionDetails>
+            <FeeBreakdown title={t("routeFees")} costs={quote.feeCosts} />
+            <FeeBreakdown title={t("networkFees")} costs={quote.gasCosts} />
+            {devnetSignature && (
+              <>
+                <dl>
+                  <SummaryRow
+                    label={details("hash")}
+                    value={<span className="break-all select-all">{devnetSignature}</span>}
+                    mono
+                  />
+                </dl>
+                <ExternalLink
+                  href={`https://explorer.solana.com/tx/${devnetSignature}?cluster=devnet`}
+                >
+                  {demo("explorer")}
+                </ExternalLink>
+              </>
+            )}
+          </TransactionDetails>
         </CardContent>
 
         <CardFooter className="flex-col gap-3">
@@ -139,15 +153,15 @@ export function PurchaseSuccess({
               {t("backToStock")}
             </Button>
           </div>
-          {devnetSignature ? (
-            <ExternalLink href={`https://explorer.solana.com/tx/${devnetSignature}?cluster=devnet`}>
-              {demo("explorer")}
-            </ExternalLink>
-          ) : ledger ? (
+          {devnetSignature || ledger ? (
             <Button
               variant="link"
               nativeButton={false}
-              render={<Link href="/history?jenis=beli" />}
+              render={
+                <Link
+                  href={review.set.side === "sell" ? "/history?jenis=jual" : "/history?jenis=beli"}
+                />
+              }
             >
               {t("issuerComparison.history")}
             </Button>

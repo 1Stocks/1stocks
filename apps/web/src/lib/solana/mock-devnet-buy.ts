@@ -25,6 +25,7 @@ import {
 export const TOKEN_2022_PROGRAM = address("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");
 
 export async function buildMockDevnetPurchase(input: {
+  side?: "buy" | "sell";
   owner: Address;
   operator: Address;
   idrx: Address;
@@ -46,10 +47,19 @@ export async function buildMockDevnetPurchase(input: {
   ) {
     throw new Error("Invalid mock purchase");
   }
-  const [cashFrom, cashTo, stockTo] = await Promise.all([
-    findAssociatedTokenPda({ owner, mint: idrx, tokenProgram: TOKEN_2022_PROGRAM }),
-    findAssociatedTokenPda({ owner: operator, mint: idrx, tokenProgram: TOKEN_2022_PROGRAM }),
+  const sell = input.side === "sell";
+  const cashSender = sell ? operator : owner;
+  const cashReceiver = sell ? owner : operator;
+  const stockReceiver = sell ? operator : owner;
+  const [cashFrom, cashTo, stockFrom, stockTo] = await Promise.all([
+    findAssociatedTokenPda({ owner: cashSender, mint: idrx, tokenProgram: TOKEN_2022_PROGRAM }),
+    findAssociatedTokenPda({ owner: cashReceiver, mint: idrx, tokenProgram: TOKEN_2022_PROGRAM }),
     findAssociatedTokenPda({ owner, mint: stock.mint, tokenProgram: TOKEN_PROGRAM_ADDRESS }),
+    findAssociatedTokenPda({
+      owner: stockReceiver,
+      mint: stock.mint,
+      tokenProgram: TOKEN_PROGRAM_ADDRESS,
+    }),
   ]);
   const payer = createNoopSigner(operator);
   const message = setTransactionMessageLifetimeUsingBlockhash(
@@ -62,14 +72,14 @@ export async function buildMockDevnetPurchase(input: {
         getCreateAssociatedTokenIdempotentInstruction({
           payer,
           ata: cashTo[0],
-          owner: operator,
+          owner: cashReceiver,
           mint: idrx,
           tokenProgram: TOKEN_2022_PROGRAM,
         }),
         getCreateAssociatedTokenIdempotentInstruction({
           payer,
           ata: stockTo[0],
-          owner,
+          owner: stockReceiver,
           mint: stock.mint,
         }),
         getTransferCheckedInstruction(
@@ -77,20 +87,29 @@ export async function buildMockDevnetPurchase(input: {
             source: cashFrom[0],
             destination: cashTo[0],
             mint: idrx,
-            authority: createNoopSigner(owner),
+            authority: createNoopSigner(cashSender),
             amount: payment,
             decimals: 2,
           },
           { programAddress: TOKEN_2022_PROGRAM },
         ),
-        getMintToCheckedInstruction({
-          mint: stock.mint,
-          token: stockTo[0],
-          mintAuthority: payer,
-          amount: output,
-          decimals: stock.decimals,
-        }),
-        getAddMemoInstruction({ memo: `1Stocks devnet ${input.id}` }),
+        sell
+          ? getTransferCheckedInstruction({
+              source: stockFrom[0],
+              destination: stockTo[0],
+              mint: stock.mint,
+              authority: createNoopSigner(owner),
+              amount: output,
+              decimals: stock.decimals,
+            })
+          : getMintToCheckedInstruction({
+              mint: stock.mint,
+              token: stockTo[0],
+              mintAuthority: payer,
+              amount: output,
+              decimals: stock.decimals,
+            }),
+        getAddMemoInstruction({ memo: `1Stocks devnet ${sell ? "sell " : ""}${input.id}` }),
       ],
       message,
     ),

@@ -1,0 +1,6 @@
+.surface {
+  --background: #000;
+  --card: #121a10;
+  --popover: var(--card);
+  --secondary: #192417;
+}

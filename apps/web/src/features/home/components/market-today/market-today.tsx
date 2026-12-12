@@ -3,27 +3,38 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { StockLogo } from "@/components/common/stock-logo";
+import { MarketPriceSource } from "@/components/common/market-price-source";
+import { MarketPriceValue } from "@/components/common/market-price-value";
 import { Button } from "@/components/ui/button";
 import { useActiveLocale } from "@/i18n/use-locale";
-import { formatNumber, formatRupiah } from "@/lib/formatters";
+import { formatNumber } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import market from "@/mocks/luthfi-market-snapshot.json";
+import { useMarketPrices } from "@/hooks/use-market-prices";
+import type { MarketPrice } from "@/types/markets.types";
+import market from "@/mocks/market-catalog-snapshot.json";
 import styles from "../../home.module.css";
 
-const rows = market
+const stocks = market
   .filter(({ symbol }) => symbol !== "AAPL")
-  .map(({ symbol, name, usd, previous }) => ({
+  .map(({ symbol, name }) => ({
     symbol,
     name,
-    priceIdr: Math.round(usd * 18417),
-    changePct: (usd / previous - 1) * 100,
     href: `/stocks/${symbol.toLowerCase()}`,
-  }))
-  .sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct))
-  .slice(0, 4);
+  }));
+const fallbackSymbols = new Set(["TSLA", "NVDA", "MSFT", "GOOGL"]);
 
 export function MarketToday() {
   const t = useTranslations("home");
+  const priceFor = useMarketPrices();
+  const rows = stocks
+    .map((row) => ({ row, price: priceFor(row.symbol) }))
+    .filter(({ row, price }) => price || fallbackSymbols.has(row.symbol))
+    .sort(
+      (a, b) =>
+        (b.price ? Math.abs(b.price.changePct ?? 0) : -1) -
+        (a.price ? Math.abs(a.price.changePct ?? 0) : -1),
+    )
+    .slice(0, 4);
 
   return (
     <section
@@ -45,9 +56,9 @@ export function MarketToday() {
         </Button>
       </div>
       <ul className={`grid ${styles.marketRows}`}>
-        {rows.map((row) => (
+        {rows.map(({ row, price }) => (
           <li key={row.symbol}>
-            <MarketRow row={row} />
+            <MarketRow row={row} price={price} />
           </li>
         ))}
       </ul>
@@ -55,17 +66,17 @@ export function MarketToday() {
   );
 }
 
-function MarketRow({
-  row,
-}: {
-  row: { symbol: string; name: string; priceIdr: number; changePct: number; href: string };
-}) {
+function MarketRow({ row, price }: { row: (typeof stocks)[number]; price: MarketPrice | null }) {
   const locale = useActiveLocale();
-  const up = row.changePct >= 0;
-  const change = `${up ? "+" : "−"}${formatNumber(Math.abs(row.changePct), locale, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}%`;
+  const up = (price?.changePct ?? 0) >= 0;
+  const change =
+    price?.changePct == null
+      ? null
+      : `${formatNumber(price.changePct, locale, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+          signDisplay: "exceptZero",
+        })}%`;
   return (
     <Button
       variant="ghost"
@@ -83,17 +94,24 @@ function MarketRow({
         </span>
       </span>
       <span className="flex items-center gap-2">
-        <span className="text-[13px] text-foreground tabular-nums">
-          {formatRupiah(row.priceIdr, locale)}
-        </span>
-        <span
-          className={cn(
-            "rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
-            up ? "bg-alert-success text-success" : "bg-alert-destructive text-destructive",
+        <span className="grid justify-items-end text-[13px] text-foreground tabular-nums">
+          <MarketPriceValue price={price} />
+          {price && price.source !== "demo" && (
+            <span className="text-[10px] text-muted-foreground">
+              <MarketPriceSource price={price} />
+            </span>
           )}
-        >
-          {change}
         </span>
+        {change && (
+          <span
+            className={cn(
+              "rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
+              up ? "bg-alert-success text-success" : "bg-alert-destructive text-destructive",
+            )}
+          >
+            {change}
+          </span>
+        )}
       </span>
     </Button>
   );

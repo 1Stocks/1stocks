@@ -4,6 +4,7 @@ import { Instrument_Serif, Inter, JetBrains_Mono, Sora } from "next/font/google"
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { Providers } from "@/app/providers";
+import { delegatedDevnetEnabled, devnetSignerConsent } from "@/server/privy-devnet-signer";
 import "./globals.css";
 
 const inter = Inter({
@@ -51,7 +52,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     >
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <Providers>{children}</Providers>
+          <Providers
+            preferEmbedded={delegatedDevnetEnabled()}
+            devnetConsent={devnetSignerConsent()}
+          >
+            {children}
+          </Providers>
         </NextIntlClientProvider>
       </body>
     </html>

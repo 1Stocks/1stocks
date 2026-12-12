@@ -11,6 +11,7 @@ export type TradeIssue =
   | "insufficient-balance"
   | "no-holdings"
   | "exceeds-holdings"
+  | "exceeds-single-issuer"
   | "not-tradable"
   | "market-closed"
   | "account-restricted";
@@ -26,6 +27,7 @@ export type TradeContext = {
   minOrderIdr: number;
   balanceIdr: number;
   holdingsShares: string;
+  maxSellShares?: string;
   priceIdr: number | null;
 };
 
@@ -71,12 +73,16 @@ function microToShares(micro: bigint): string {
   return fraction ? `${whole.toString()}.${fraction}` : whole.toString();
 }
 
-export function sharesToIdr(shares: string, priceIdr: number): number | null {
+export function sharesToIdr(
+  shares: string,
+  priceIdr: number,
+  rounding: "nearest" | "down" = "nearest",
+): number | null {
   if (!Number.isInteger(priceIdr) || priceIdr <= 0) return null;
   const micro = sharesToMicro(shares);
   if (micro === null) return null;
-  const idr =
-    (micro * BigInt(priceIdr) + 10n ** BigInt(SHARE_SCALE - 1)) / 10n ** BigInt(SHARE_SCALE);
+  const scale = 10n ** BigInt(SHARE_SCALE);
+  const idr = (micro * BigInt(priceIdr) + (rounding === "nearest" ? scale / 2n : 0n)) / scale;
   if (idr <= 0n || idr > BigInt(Number.MAX_SAFE_INTEGER)) return null;
   return Number(idr);
 }
@@ -127,6 +133,13 @@ export function assessTrade(context: TradeContext): TradeDraft {
   if (context.side === "sell" && requested > owned) {
     return { issue: "exceeds-holdings", idr, shares, shortfallIdr: null };
   }
+  if (
+    context.side === "sell" &&
+    context.maxSellShares !== undefined &&
+    requested > holdingsMicro(context.maxSellShares)
+  ) {
+    return { issue: "exceeds-single-issuer", idr, shares, shortfallIdr: null };
+  }
   if (context.side === "buy" && idr > context.balanceIdr) {
     return {
       issue: "insufficient-balance",
@@ -147,12 +160,13 @@ export function sliderMax(context: TradeContext): { unit: TradeUnit; amount: num
       ? { unit: "idr", amount: context.balanceIdr }
       : { unit: "shares", amount: context.balanceIdr / price };
   }
-  const owned = holdingsMicro(context.holdingsShares);
+  const limit = context.maxSellShares ?? context.holdingsShares;
+  const owned = holdingsMicro(limit);
   if (owned === 0n) return { unit: context.unit, amount: 0 };
   if (context.unit === "shares") {
     return { unit: "shares", amount: Number(owned) / 10 ** SHARE_SCALE };
   }
-  const value = sharesToIdr(context.holdingsShares, price);
+  const value = sharesToIdr(limit, price, "down");
   return { unit: "idr", amount: value ?? 0 };
 }
 

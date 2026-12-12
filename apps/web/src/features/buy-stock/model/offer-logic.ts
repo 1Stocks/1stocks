@@ -48,6 +48,16 @@ export function quoteErrorMessage(code: QuoteErrorCode): OfferMessage {
 
 export function requestErrorMessage(problem: QuoteProblem): OfferMessage {
   switch (problem) {
+    case "NO_ROUTE":
+      return quoteErrorMessage(problem);
+    case "SELL_POSITION_LIMIT":
+      return errorMessage("sellPositionLimit");
+    case "SELL_TOO_SMALL":
+      return errorMessage("sellTooSmall");
+    case "SELL_RESERVE_LOW":
+      return errorMessage("sellReserveLow");
+    case "RPC_UNAVAILABLE":
+      return errorMessage("devnetQuoteUnavailable");
     case "ORDER_PENDING":
       return errorMessage("devnetOrderPending");
     case "ORDER_ALREADY_SETTLED":
@@ -147,7 +157,11 @@ export function describeDecision(
     case "recommended":
       return {
         title: buy("decisions.recommendedTitle"),
-        detail: buy("decisions.recommendedDetail"),
+        detail: buy(
+          decision.reason === "HIGHEST_PROCEEDS"
+            ? "decisions.highestProceeds"
+            : "decisions.recommendedDetail",
+        ),
       };
     case "only_quotable":
       return { title: buy("decisions.onlyTitle"), detail: buy("decisions.onlyDetail") };

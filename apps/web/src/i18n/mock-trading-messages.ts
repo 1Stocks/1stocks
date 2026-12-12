@@ -1,10 +1,11 @@
+import type { TradeSide } from "@1stocks/shared";
 import type { Locale } from "./config";
 
 type MockTradingMessages = {
   checks: { reserves: string; liquidity: string; tradability: string; dividends: string };
   reasons: { allFail: string; lowestCost: string; qualityTieBreak: string };
   pending: string;
-  completed: (shares: string, name: string) => string;
+  completed: (side: TradeSide, shares: string, name: string) => string;
 };
 
 export const mockTradingMessages = {
@@ -21,7 +22,8 @@ export const mockTradingMessages = {
       qualityTieBreak: "Kualitas tertinggi dalam selisih harga 0,05%",
     },
     pending: "Order dikirim. Menunggu konfirmasi…",
-    completed: (shares, name) => `Beli ${shares} saham ${name} berhasil`,
+    completed: (side, shares, name) =>
+      `${side === "sell" ? "Jual" : "Beli"} ${shares} saham ${name} berhasil`,
   },
   en: {
     checks: {
@@ -36,6 +38,7 @@ export const mockTradingMessages = {
       qualityTieBreak: "Highest quality within a 0.05% price difference",
     },
     pending: "Order sent. Waiting for confirmation…",
-    completed: (shares, name) => `Bought ${shares} shares of ${name}`,
+    completed: (side, shares, name) =>
+      `${side === "sell" ? "Sold" : "Bought"} ${shares} shares of ${name}`,
   },
 } satisfies Record<Locale, MockTradingMessages>;

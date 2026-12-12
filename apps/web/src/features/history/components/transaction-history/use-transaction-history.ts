@@ -43,9 +43,9 @@ async function readDevnetHistory(
     ...buys.map((receipt) => ({
       id: receipt.signature,
       signature: receipt.signature,
-      type: "buy" as const,
+      type: receipt.side ?? "buy",
       token: receipt.token,
-      amount: Number(receipt.amount),
+      amount: Number(receipt.amount) / (receipt.side === "sell" ? 100 : 1),
       timestamp: receipt.timestamp,
       status: chainStatus(receipt.status),
     })),
@@ -63,16 +63,23 @@ async function readDevnetHistory(
   return [...merged.values()].sort((left, right) => right.timestamp - left.timestamp);
 }
 
-export function useTransactionHistory(source: HistorySource, legacyBuyer?: string) {
+export function useTransactionHistory(
+  source?: HistorySource,
+  legacyBuyer?: string,
+  enabled = true,
+) {
   const session = useWalletSession();
   const wallet = walletSolanaAddress(session);
-  const owner = source === "mock-devnet" || wallet === legacyBuyer ? wallet : undefined;
-  const ledger = useMockPortfolio(source === "ledger");
+  const owner =
+    source === "mock-devnet" || (source === "legacy-devnet" && wallet === legacyBuyer)
+      ? wallet
+      : undefined;
+  const ledger = useMockPortfolio(enabled && source === "ledger");
   const devnet = useQuery({
     queryKey: ["devnet-buy-history", source, owner],
-    enabled: source !== "ledger" && Boolean(owner),
+    enabled: enabled && source !== "ledger" && Boolean(owner),
     queryFn: ({ signal }) =>
-      source !== "ledger" && owner ? readDevnetHistory(owner, source, signal) : [],
+      source && source !== "ledger" && owner ? readDevnetHistory(owner, source, signal) : [],
     refetchInterval: ({ state }) =>
       state.data?.some(({ status }) => status === "pending") ? 8_000 : false,
     refetchOnMount: "always",
@@ -93,7 +100,12 @@ export function useTransactionHistory(source: HistorySource, legacyBuyer?: strin
   const entries = ledger.data?.history.map<HistoryEntry>((entry) => ({
     id: entry.id,
     type: entry.type,
-    token: entry.type === "buy" ? entry.token : undefined,
+    token:
+      entry.type === "buy"
+        ? entry.token
+        : entry.type === "sell"
+          ? Object.keys(entry.lots).join(", ")
+          : undefined,
     timestamp: entry.createdAt,
     amount: entry.amountAtomic / 100,
     status: entry.status,

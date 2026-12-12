@@ -14,7 +14,8 @@ export async function readMockDevnetHistory(owner: Address): Promise<MockDevnetH
   const entries = signatures
     .filter(
       ({ err, memo }) =>
-        !err && /^(?:\[\d+\] )?1Stocks (?:devnet|deposit demo) [a-f0-9-]{36}$/.test(memo ?? ""),
+        !err &&
+        /^(?:\[\d+\] )?1Stocks (?:devnet(?: sell)?|deposit demo) [a-f0-9-]{36}$/.test(memo ?? ""),
     )
     .slice(0, 10);
   const rows = await Promise.all(
@@ -49,18 +50,19 @@ export async function readMockDevnetHistory(owner: Address): Promise<MockDevnetH
       const cash = delta(assets.idrx);
       const timestamp = Number(tx.blockTime) * 1_000;
       const deposit = memo?.includes("1Stocks deposit demo ");
-      const token = (Object.keys(assets.stocks) as (keyof typeof assets.stocks)[]).find(
-        (issuer) => delta(assets.stocks[issuer].mint) > 0n,
+      const sell = memo?.includes("1Stocks devnet sell ");
+      const token = (Object.keys(assets.stocks) as (keyof typeof assets.stocks)[]).find((issuer) =>
+        sell ? delta(assets.stocks[issuer].mint) < 0n : delta(assets.stocks[issuer].mint) > 0n,
       );
-      if (deposit ? cash <= 0n || token : cash >= 0n || !token) return [];
+      if (deposit ? cash <= 0n || token : !token || (sell ? cash <= 0n : cash >= 0n)) return [];
       return [
         {
           id: signature,
           signature,
-          type: deposit ? ("deposit" as const) : ("buy" as const),
+          type: deposit ? ("deposit" as const) : sell ? ("sell" as const) : ("buy" as const),
           token: deposit ? undefined : token,
           timestamp,
-          amount: Number(deposit ? cash : -cash) / 100,
+          amount: Number(deposit || sell ? cash : -cash) / 100,
           status: "filled" as const,
         },
       ];

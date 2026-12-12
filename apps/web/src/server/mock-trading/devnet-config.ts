@@ -8,7 +8,9 @@ export const mockDevnetRpc = createSolanaRpc(
   process.env.SOLANA_DEVNET_RPC_URL || "https://api.devnet.solana.com",
 );
 
-export const rpcOptions = () => ({ abortSignal: AbortSignal.timeout(8_000) });
+export const rpcOptions = (timeoutMs = 8_000) => ({
+  abortSignal: AbortSignal.timeout(timeoutMs),
+});
 
 export function mockDevnetEnabled() {
   return process.env.SOLANA_MOCK_DEVNET === "true";
@@ -43,7 +45,7 @@ export function mockDevnetAssets() {
   };
 }
 
-export async function assertMockDevnet() {
-  const genesis = await mockDevnetRpc.getGenesisHash().send(rpcOptions());
+export async function assertMockDevnet(options = rpcOptions()) {
+  const genesis = await mockDevnetRpc.getGenesisHash().send(options);
   if (genesis !== DEVNET_GENESIS) throw new Error("Unexpected Solana cluster");
 }

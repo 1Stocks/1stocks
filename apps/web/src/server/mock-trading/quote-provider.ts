@@ -97,7 +97,7 @@ export const mockQuoteProvider: QuoteProvider = {
   },
 };
 
-function feeFor(amountAtomic: number) {
+export function feeFor(amountAtomic: number) {
   return Math.max(250_000, Math.round(amountAtomic * 0.003));
 }
 
@@ -117,6 +117,17 @@ export function priceBuy(market: Market, amountAtomic: number) {
       feeAtomic,
     };
   });
+}
+
+export function priceIssuerSale(market: Market, issuer: IssuerMarket, shares: number) {
+  const tokenAtomic = Math.floor((shares / issuer.multiplier) * TOKEN_SCALE);
+  if (!Number.isSafeInteger(tokenAtomic) || tokenAtomic <= 0) return undefined;
+  const notional = (tokenAtomic / TOKEN_SCALE) * issuer.bid;
+  const slippage = (notional / issuer.depth) * 0.25;
+  if (slippage >= 1) return undefined;
+  const gross = Math.round(notional * (1 - slippage) * market.fx * (1 - SWAP_SPREAD) * 100);
+  const feeAtomic = feeFor(gross);
+  return { tokenAtomic, slippage, feeAtomic, amountAtomic: gross - feeAtomic };
 }
 
 export function priceSell(market: Market, ledger: Ledger, shares: number) {

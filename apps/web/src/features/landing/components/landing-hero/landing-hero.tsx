@@ -1,53 +1,48 @@
-import Image from "next/image";
-import Link from "next/link";
+import { LandingActionLabel } from "../landing-action-label";
+import { ArrowUpRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { LandingEntry } from "../landing-entry";
 import { HeroShowcase } from "./components/hero-showcase";
 import { DashboardPreview } from "./components/dashboard-preview";
-import { LandingNavigation } from "./components/landing-navigation";
-import styles from "../../landing.module.css";
-
-const navigation = [
-  ["about", "#tentang"],
-  ["features", "#fitur"],
-  ["price", "#harga"],
-  ["education", "#edukasi"],
-  ["faq", "#faq"],
-] as const;
+import styles from "./landing-hero.module.css";
+import layout from "../../landing.module.css";
 
 export async function LandingHero() {
   const t = await getTranslations("landing.goldify");
   return (
     <section className={styles.hero} aria-labelledby="landing-title">
       <div className={styles.heroBeams} aria-hidden="true" />
-      <header className={`${styles.navbar} relative z-10`}>
-        <Link href="/" aria-label="1stocks">
-          <Image src="/brand/logo-dark.svg" width={99} height={28} alt="" priority />
-        </Link>
-        <LandingNavigation
-          label={t("nav.label")}
-          startLabel={t("start")}
-          items={navigation.map(([key, href]) => ({ href, label: t(`nav.${key}`) }))}
-        />
-      </header>
-      <div className={styles.heroCopy} id="mulai">
-        <span className={styles.kicker}>{t("hero.badge")}</span>
+      <div className={styles.heroCopy}>
+        <span className={layout.kicker}>{t("hero.badge")}</span>
         <h1 id="landing-title" className={styles.heroTitle}>
-          {t("hero.title")}
-          <br />
-          {t("hero.accent")}
+          {[t("hero.title"), t("hero.accent")].map((line, lineIndex) => (
+            <Fragment key={line}>
+              {lineIndex > 0 ? <br /> : null}
+              {line.split(" ").map((word, index) => (
+                <Fragment key={index}>
+                  {index > 0 ? " " : null}
+                  <span
+                    style={{ "--word-delay": lineIndex * 130 + index * 52 + "ms" } as CSSProperties}
+                  >
+                    {word}
+                  </span>
+                </Fragment>
+              ))}
+            </Fragment>
+          ))}
         </h1>
         <p className={styles.heroIntro}>{t("hero.intro")}</p>
-        <div className="mt-5 flex min-h-[50px] flex-wrap items-center justify-center gap-3">
+        <div id="masuk" className={styles.heroActions}>
           <LandingEntry />
           <Button
             variant="outline"
-            className={styles.secondaryCta}
+            className={layout.secondaryCta}
             nativeButton={false}
             render={<a href="#cara-kerja" />}
           >
-            {t("hero.how")} <span aria-hidden="true">↗</span>
+            <LandingActionLabel>{t("hero.how")}</LandingActionLabel>{" "}
+            <ArrowUpRight aria-hidden="true" data-icon="inline-end" />
           </Button>
         </div>
       </div>
@@ -56,3 +51,4 @@ export async function LandingHero() {
     </section>
   );
 }
+import { Fragment, type CSSProperties } from "react";

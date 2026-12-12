@@ -1,39 +1,48 @@
-import { Landmark, ShieldAlert, TrendingUp } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NotificationItem as Notification } from "@/types/notifications.types";
 
-function CategoryIcon({ category }: { category: Notification["category"] }) {
-  switch (category) {
-    case "security":
-      return <ShieldAlert className="size-3.5 text-warning" />;
-    case "bank":
-      return <Landmark className="size-3.5 text-info" />;
-    case "transaction":
-    default:
-      return <TrendingUp className="size-3.5 text-primary" />;
-  }
-}
-
-export function NotificationItem({ item }: { item: Notification }) {
+export function NotificationItem({
+  item,
+  selected,
+  label,
+  onSelect,
+  onOpen,
+}: {
+  item: Notification;
+  selected: boolean;
+  label: string;
+  onSelect: (checked: boolean) => void;
+  onOpen: () => void;
+}) {
   return (
-    <div className="flex items-center gap-3 rounded-[10px] px-2 py-2.5 hover:bg-secondary">
-      <div className="grid size-[30px] shrink-0 place-items-center rounded-lg bg-primary/10">
-        <CategoryIcon category={item.category} />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p
-          className={cn(
-            "text-[13px] leading-4 font-semibold",
-            item.read ? "text-foreground" : "text-success",
-          )}
-        >
-          {item.title}
-        </p>
-        <p className="mt-0.5 text-[11.5px] text-muted-foreground">{item.timestamp}</p>
-      </div>
-      {!item.read ? (
-        <span className="size-[7px] shrink-0 rounded-full bg-primary" aria-hidden="true" />
-      ) : null}
+    <div className="flex items-center gap-2 rounded-lg px-1.5 py-1.5 hover:bg-secondary">
+      <input
+        type="checkbox"
+        className="size-3.5 shrink-0 accent-primary"
+        checked={selected && !item.read}
+        disabled={item.read}
+        aria-label={`${label}: ${item.title}`}
+        onChange={(event) => onSelect(event.target.checked)}
+      />
+      <Link
+        href="/history"
+        onClick={onOpen}
+        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10">
+          <TrendingUp aria-hidden className="size-4 text-primary" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className={cn("block text-[13px] font-semibold", !item.read && "text-primary")}>
+            {item.title} · {item.body}
+          </span>
+          <span className="block text-xs text-muted-foreground">{item.timestamp}</span>
+        </span>
+        {!item.read && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-primary" />}
+        <ChevronRight aria-hidden className="size-3.5 text-muted-foreground" />
+      </Link>
     </div>
   );
 }

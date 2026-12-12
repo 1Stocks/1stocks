@@ -57,3 +57,15 @@ test("getMockMarkets filters by category, exchange, and query", () => {
   assert.equal(meli?.name, "MercadoLibre");
   assert.ok(getMockMarkets({ q: "MELI" }).items.some((item) => item.name === "MercadoLibre"));
 });
+
+test("seven-day graphs prefer Twelve Data per stock and use prototype values in demo mode", () => {
+  const actual = [100, 98, 102, 106, 107, 105, 109];
+  const response = getMockMarkets({ demoTrend: true, trends: { AAPL: actual }, pageSize: 50 });
+  const apple = response.items.find(({ ticker }) => ticker === "AAPL");
+  const tesla = response.items.find(({ ticker }) => ticker === "TSLA");
+  assert.deepEqual(apple?.sparkline, actual);
+  assert.equal(apple?.sparklineSource, "twelve-data");
+  assert.equal(tesla?.sparkline.length, 7);
+  assert.equal(tesla?.sparklineSource, "prototype");
+  assert.deepEqual(getMockMarkets({ q: "apple" }).items[0]?.sparkline, []);
+});

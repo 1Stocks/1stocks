@@ -3,8 +3,24 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { type ReactNode, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import type { ReactNode } from "react";
+import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  Bell,
+  ChartNoAxesColumnIncreasing,
+  ChevronDown,
+  CircleHelp,
+  CircleUserRound,
+  History,
+  Landmark,
+  LogOut,
+  Monitor,
+  Settings2,
+  ShieldCheck,
+  ScrollText,
+  type LucideIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { AssetMenuSummary } from "@/components/layout/asset-menu-summary";
 import { MobileAppMenu } from "@/components/layout/mobile-app-nav";
@@ -16,14 +32,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { EARN_APY } from "@/features/earn";
 import { MarketSearch } from "@/features/markets/components/market-search";
 import { SignInButton } from "@/features/account/components/sign-in-button";
-import { WalletDetails } from "@/features/account/components/wallet-details";
 import { useWalletSession } from "@/features/account/model/use-wallet-session";
 import { setLocale } from "@/i18n/set-locale";
 import { useActiveLocale } from "@/i18n/use-locale";
 import type { Locale } from "@/i18n/config";
-import { intlTag } from "@/lib/formatters";
+import { formatNumber, intlTag } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 const AVATAR_CLASS =
@@ -33,6 +49,7 @@ type MenuItem = {
   href: string;
   title: string;
   description?: string;
+  icon?: LucideIcon;
 };
 
 function currentFor(pathname: string, href: string) {
@@ -73,13 +90,20 @@ const menuCardClass =
 function MenuCardItem({ item }: { item: MenuItem }) {
   return (
     <DropdownMenuItem
-      className="h-[53px] flex-col items-start justify-center gap-0.5 rounded-[10px] px-3 py-0 focus:bg-secondary data-highlighted:bg-secondary"
+      className="h-auto min-h-13 justify-start gap-2.5 rounded-[10px] px-2 py-1.5 focus:bg-secondary data-highlighted:bg-secondary"
       render={<Link href={item.href} />}
     >
-      <span className="text-sm leading-4 font-semibold text-foreground">{item.title}</span>
-      {item.description ? (
-        <span className="text-xs leading-[15px] text-muted-foreground">{item.description}</span>
-      ) : null}
+      {item.icon && (
+        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary text-primary">
+          <item.icon aria-hidden className="size-4" />
+        </span>
+      )}
+      <span className="grid gap-0.5">
+        <span className="text-sm leading-4 font-semibold text-foreground">{item.title}</span>
+        {item.description && (
+          <span className="text-xs leading-4 text-muted-foreground">{item.description}</span>
+        )}
+      </span>
     </DropdownMenuItem>
   );
 }
@@ -88,19 +112,21 @@ function NavDropdown({
   label,
   active,
   items,
-  asset = false,
+  align = "start",
   summary,
+  openOnHover = true,
 }: {
   label: string;
   active: boolean;
-  items: readonly MenuItem[];
-  asset?: boolean;
+  items?: readonly MenuItem[];
+  align?: "start" | "end";
   summary?: ReactNode;
+  openOnHover?: boolean;
 }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        openOnHover
+        openOnHover={openOnHover}
         closeDelay={150}
         className={cn(
           "relative inline-flex h-10 items-center gap-1 px-2.5 text-sm whitespace-nowrap",
@@ -114,17 +140,17 @@ function NavDropdown({
         ) : null}
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        align={asset ? "end" : "start"}
+        align={align}
         sideOffset={10}
         className={cn(
           menuCardClass,
-          asset
+          align === "end"
             ? "w-[min(320px,calc(100vw-1.5rem))] rounded-[14px] border border-white/8 p-[11px]"
             : "w-[300px]",
         )}
       >
         {summary}
-        {items.map((item) => (
+        {items?.map((item) => (
           <MenuCardItem key={item.href + item.title} item={item} />
         ))}
       </DropdownMenuContent>
@@ -144,7 +170,7 @@ function AccountLanguage() {
   }
 
   return (
-    <div className="grid gap-2 px-3 py-2">
+    <div className="my-1 grid gap-2 border-y border-border px-3 py-2">
       <span className="text-xs text-muted-foreground">{t("language")}</span>
       <div className="grid grid-cols-2 gap-1 rounded-lg bg-background p-1">
         {(
@@ -172,13 +198,12 @@ function AccountLanguage() {
   );
 }
 
-function AvatarMenu({ mockDevnet, ledger }: { mockDevnet: boolean; ledger: boolean }) {
+function AvatarMenu() {
   const t = useTranslations("navigation");
   const account = useTranslations("account");
   const locale = useActiveLocale();
   const router = useRouter();
   const session = useWalletSession();
-  const [open, setOpen] = useState(false);
   const signedIn = session.status === "signed-in";
   const email = signedIn ? session.email || session.google?.email : undefined;
   const label = signedIn
@@ -187,17 +212,16 @@ function AvatarMenu({ mockDevnet, ledger }: { mockDevnet: boolean; ledger: boole
   const detail = signedIn ? email || account("activeSession") : account("purchasePreview");
   const initial = label.slice(0, 1).toLocaleUpperCase(intlTag(locale));
   const beforeLanguage: MenuItem[] = [
-    { href: "/settings", title: t("profile") },
-    { href: "/settings/security", title: t("security") },
-    { href: "/settings/accounts", title: t("payoutAccounts") },
-    { href: "/settings/notifications", title: t("notificationSettings") },
-    { href: "/settings/appearance", title: t("appearance") },
-    { href: "/settings/advanced", title: t("advanced") },
+    { href: "/settings", title: t("profile"), icon: CircleUserRound },
+    { href: "/settings/security", title: t("security"), icon: ShieldCheck },
+    { href: "/settings/accounts", title: t("payoutAccounts"), icon: Landmark },
+    { href: "/settings/notifications", title: t("notificationSettings"), icon: Bell },
+    { href: "/settings/appearance", title: t("appearance"), icon: Monitor },
+    { href: "/settings/advanced", title: t("advanced"), icon: Settings2 },
   ];
   const afterLanguage: MenuItem[] = [
-    { href: "/help", title: t("help") },
-    { href: "/disclaimer", title: t("disclaimer") },
-    { href: "/home?state=0", title: t("simulation") },
+    { href: "/help", title: t("help"), icon: CircleHelp },
+    { href: "/disclaimer", title: t("disclaimer"), icon: ScrollText },
   ];
 
   function signOut() {
@@ -206,7 +230,7 @@ function AvatarMenu({ mockDevnet, ledger }: { mockDevnet: boolean; ledger: boole
   }
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
+    <DropdownMenu>
       <DropdownMenuTrigger
         openOnHover
         closeDelay={150}
@@ -216,29 +240,20 @@ function AvatarMenu({ mockDevnet, ledger }: { mockDevnet: boolean; ledger: boole
         {initial}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={10} className={cn(menuCardClass, "w-[276px]")}>
-        <div className="flex items-center gap-2 px-3 py-2">
+        <div className="mb-1 flex items-center gap-2.5 border-b border-border px-3 py-3">
           <span className={AVATAR_CLASS}>{initial}</span>
           <span className="min-w-0">
             <span className="block truncate text-sm font-medium">{label}</span>
             <span className="block truncate text-xs text-muted-foreground">{detail}</span>
           </span>
         </div>
-        {signedIn ? (
-          <div className="grid gap-2 px-3 py-2">
-            <WalletDetails
-              wallet={session.wallet}
-              showBalance={open && !ledger}
-              mockDevnet={mockDevnet}
-              size="sm"
-            />
-          </div>
-        ) : null}
         {beforeLanguage.map((item) => (
           <DropdownMenuItem
             key={item.title}
-            className="rounded-lg px-3 py-2"
+            className="gap-2.5 rounded-lg px-3 py-2 font-medium"
             render={<Link href={item.href} />}
           >
+            {item.icon && <item.icon className="size-4 text-muted-foreground" />}
             {item.title}
           </DropdownMenuItem>
         ))}
@@ -246,9 +261,10 @@ function AvatarMenu({ mockDevnet, ledger }: { mockDevnet: boolean; ledger: boole
         {afterLanguage.map((item) => (
           <DropdownMenuItem
             key={item.title}
-            className="rounded-lg px-3 py-2"
+            className="gap-2.5 rounded-lg px-3 py-2 font-medium"
             render={<Link href={item.href} />}
           >
+            {item.icon && <item.icon className="size-4 text-muted-foreground" />}
             {item.title}
           </DropdownMenuItem>
         ))}
@@ -257,11 +273,12 @@ function AvatarMenu({ mockDevnet, ledger }: { mockDevnet: boolean; ledger: boole
             <Button
               variant="ghost"
               size="sm"
-              className="w-full justify-start"
+              className="w-full justify-start text-destructive"
               type="button"
               disabled={session.pending}
               onClick={signOut}
             >
+              <LogOut data-icon="inline-start" />
               {session.pending ? account("signingOut") : account("signOut")}
             </Button>
           ) : (
@@ -276,6 +293,7 @@ function AvatarMenu({ mockDevnet, ledger }: { mockDevnet: boolean; ledger: boole
 export function AppHeader({ mockDevnet, ledger }: { mockDevnet: boolean; ledger: boolean }) {
   const t = useTranslations("navigation");
   const pathname = usePathname() ?? "";
+  const locale = useActiveLocale();
   const orderActive = pathname.startsWith("/history");
   const assetsActive = ["/portfolio", "/deposit", "/withdraw"].some(
     (href) => pathname === href || pathname.startsWith(`${href}/`),
@@ -284,14 +302,15 @@ export function AppHeader({ mockDevnet, ledger }: { mockDevnet: boolean; ledger:
   return (
     <header className="sticky top-0 z-40 flex h-[60px] w-full min-w-0 items-center gap-1.5 border-b border-border bg-background/90 px-3 backdrop-blur-md sm:px-6 lg:gap-4">
       <MobileAppMenu />
-      <Link href="/home" aria-label={t("homeLink")} className="shrink-0">
-        <Image
-          src="/brand/logo-dark.svg"
-          alt=""
-          width={99}
-          height={28}
-          className="h-7 w-auto max-[360px]:w-7 max-[360px]:object-cover max-[360px]:object-left"
-        />
+      <Link
+        href="/home"
+        aria-label={t("homeLink")}
+        className="inline-flex shrink-0 items-center gap-1.5 text-lg font-bold tracking-tight"
+      >
+        <Image src="/brand/icon.svg" alt="" width={24} height={24} />
+        <span className="max-[360px]:hidden">
+          <span className="text-primary">1</span>stocks
+        </span>
       </Link>
 
       <nav aria-label={t("app")} className="hidden items-center md:flex">
@@ -309,26 +328,41 @@ export function AppHeader({ mockDevnet, ledger }: { mockDevnet: boolean; ledger:
         </NavLink>
         <NavLink href="/earn" active={currentFor(pathname, "/earn") !== undefined}>
           {t("earn")}
+          <span
+            aria-hidden
+            className="hidden rounded bg-success/10 px-1 font-mono text-[10px] text-success xl:inline"
+          >
+            APY{" "}
+            {formatNumber(EARN_APY / 100, locale, { style: "percent", minimumFractionDigits: 2 })}
+          </span>
         </NavLink>
         <NavDropdown
           label={t("orders")}
           active={orderActive}
           items={[
             {
-              href: "/history?jenis=beli",
+              href: "/history?jenis=trading",
               title: t("tradeHistory"),
               description: t("tradeHistoryHint"),
+              icon: ChartNoAxesColumnIncreasing,
             },
-            { href: "/history", title: t("allActivity"), description: t("allActivityHint") },
+            {
+              href: "/history",
+              title: t("allActivity"),
+              description: t("allActivityHint"),
+              icon: History,
+            },
             {
               href: "/history?jenis=deposit",
               title: t("depositHistory"),
               description: t("depositHistoryHint"),
+              icon: ArrowDownToLine,
             },
             {
               href: "/history?jenis=withdraw",
               title: t("withdrawHistory"),
               description: t("withdrawHistoryHint"),
+              icon: ArrowUpFromLine,
             },
           ]}
         />
@@ -339,25 +373,21 @@ export function AppHeader({ mockDevnet, ledger }: { mockDevnet: boolean; ledger:
       <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-2 lg:ml-0">
         <Button
           size="sm"
-          className="bg-foreground px-2 text-background hover:bg-foreground/90 sm:px-3"
+          className="px-2 sm:px-3"
           nativeButton={false}
           render={<Link href="/deposit" />}
         >
           {t("deposit")}
         </Button>
         <NavDropdown
-          asset
+          align="end"
           summary={<AssetMenuSummary mockDevnet={mockDevnet} ledger={ledger} />}
           label={t("assets")}
           active={assetsActive}
-          items={[
-            { href: "/portfolio", title: t("assetSummary"), description: t("assetSummaryHint") },
-            { href: "/deposit", title: t("deposit"), description: t("depositHint") },
-            { href: "/withdraw", title: t("withdraw"), description: t("withdrawHint") },
-          ]}
+          openOnHover={false}
         />
-        <NotificationMenu />
-        <AvatarMenu mockDevnet={mockDevnet} ledger={ledger} />
+        <NotificationMenu mockDevnet={mockDevnet} />
+        <AvatarMenu />
       </div>
     </header>
   );

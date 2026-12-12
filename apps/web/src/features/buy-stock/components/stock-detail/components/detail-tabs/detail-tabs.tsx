@@ -12,10 +12,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { HistoryPanel, HoldingsPanel } from "../activity-tables";
 import { useActiveLocale } from "@/i18n/use-locale";
-import { displayQuote } from "@/features/buy-stock/model/display-quote";
 import { ExchangeLogo } from "@/components/common/exchange-logo";
-import { useDisplayCurrency } from "@/features/settings/model/display-currency";
-import { formatRupiah, formatUsd } from "@/lib/formatters";
+import { formatUsd } from "@/lib/formatters";
 import type { Fundamentals, TradingProfile } from "@/types/trading-profile.types";
 
 export function DetailTabs({
@@ -56,7 +54,7 @@ export function DetailTabs({
       </TabsContent>
       <TabsContent value="data" className="pt-4">
         {profile.fundamentals ? (
-          <DataGrid values={profile.fundamentals} rupiahPerUsd={profile.rupiahPerUsd} />
+          <DataGrid values={profile.fundamentals} />
         ) : (
           <Empty>
             <EmptyHeader>
@@ -78,32 +76,13 @@ export function DetailTabs({
 
 function Summary({ profile }: { profile: TradingProfile }) {
   const t = useTranslations("buyStock");
-  const locale = useActiveLocale();
-  const currency = useDisplayCurrency();
-  const money = (usd: number | null, idr: number | null) =>
-    displayQuote(currency, locale, usd, idr, profile.rupiahPerUsd) ?? t("trade.priceUnavailable");
   const rows = [
-    {
-      label: t("trade.summary.reference"),
-      value: money(profile.referencePriceUsd, profile.referencePriceIdr),
-    },
-    {
-      label: t("trade.summary.previousClose"),
-      value: money(profile.previousCloseUsd, null),
-    },
     {
       label: t("trade.summary.marketStatus"),
       value: profile.marketOpen ? t("trade.summary.open") : t("trade.marketClosedSummary"),
     },
     { label: t("trade.summary.hours"), value: t("trade.marketHours") },
     { label: t("trade.summary.availability"), value: t("trade.summary.always") },
-    {
-      label: t("trade.summary.fx"),
-      value:
-        profile.rupiahPerUsd === null
-          ? t("trade.priceUnavailable")
-          : t("trade.summary.fxValue", { rate: formatRupiah(profile.rupiahPerUsd, locale) }),
-    },
   ];
   return (
     <dl className="divide-y divide-border/60">
@@ -287,34 +266,10 @@ function industryLabel(
   }
 }
 
-function DataGrid({ values, rupiahPerUsd }: { values: Fundamentals; rupiahPerUsd: number | null }) {
+function DataGrid({ values }: { values: Fundamentals }) {
   const t = useTranslations("buyStock");
   const locale = useActiveLocale();
-  const currency = useDisplayCurrency();
-  const money = (usd: number, options?: Intl.NumberFormatOptions) =>
-    displayQuote(currency, locale, usd, null, rupiahPerUsd, options) ?? t("trade.priceUnavailable");
-  const range = (lowUsd: number, highUsd: number) => {
-    const low = displayQuote(currency, locale, lowUsd, null, rupiahPerUsd);
-    const high = displayQuote(currency, locale, highUsd, null, rupiahPerUsd);
-    return low && high ? `${low} – ${high}` : t("trade.priceUnavailable");
-  };
   const rows: { label: string; value: ReactNode }[] = [
-    {
-      label: t("trade.fields.marketCap"),
-      value: money(values.marketCapUsd, { notation: "compact", maximumFractionDigits: 2 }),
-    },
-    { label: t("trade.fields.open"), value: money(values.openUsd) },
-    { label: t("trade.fields.previousClose"), value: money(values.previousCloseUsd) },
-    {
-      label: t("trade.fields.dayRange"),
-      value: range(values.dayLowUsd, values.dayHighUsd),
-    },
-    {
-      label: t("trade.fields.week52"),
-      value: range(values.week52LowUsd, values.week52HighUsd),
-    },
-    { label: t("trade.fields.volume"), value: values.averageVolume },
-    { label: t("trade.fields.pe"), value: values.pe },
     { label: t("trade.fields.eps"), value: formatUsd(values.epsUsd, locale) },
     { label: t("trade.fields.dividend"), value: values.dividend },
     { label: t("trade.fields.beta"), value: values.beta },

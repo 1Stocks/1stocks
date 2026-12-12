@@ -1,0 +1,395 @@
+{
+  "AAPL": {
+    "src": "/landing/brands/apple.svg",
+    "background": "#e9efe7"
+  },
+  "TSLA": {
+    "src": "/stock-logos/tickers/tsla.svg"
+  },
+  "NVDA": {
+    "src": "/stock-logos/tickers/nvda.svg"
+  },
+  "MSFT": {
+    "src": "/stock-logos/microsoft.svg"
+  },
+  "GOOGL": {
+    "src": "/stock-logos/tickers/googl.svg"
+  },
+  "AMZN": {
+    "src": "/stock-logos/tickers/amzn.svg"
+  },
+  "META": {
+    "src": "/stock-logos/tickers/meta.svg"
+  },
+  "NFLX": {
+    "src": "/stock-logos/tickers/nflx.svg",
+    "background": "#000000"
+  },
+  "AMD": {
+    "src": "/stock-logos/tickers/amd.svg",
+    "background": "#000000"
+  },
+  "INTC": {
+    "src": "/stock-logos/tickers/intc.svg"
+  },
+  "COIN": {
+    "src": "/stock-logos/tickers/coin.svg",
+    "full": true
+  },
+  "V": {
+    "src": "/stock-logos/tickers/v.svg"
+  },
+  "MA": {
+    "src": "/stock-logos/tickers/ma.svg"
+  },
+  "PYPL": {
+    "src": "/stock-logos/tickers/pypl.svg"
+  },
+  "UBER": {
+    "src": "/stock-logos/tickers/uber.svg",
+    "background": "#000000"
+  },
+  "ABNB": {
+    "src": "/stock-logos/tickers/abnb.svg"
+  },
+  "SHOP": {
+    "src": "/stock-logos/tickers/shop.svg"
+  },
+  "NKE": {
+    "src": "/stock-logos/tickers/nke.svg"
+  },
+  "SBUX": {
+    "src": "/stock-logos/tickers/sbux.svg"
+  },
+  "MCD": {
+    "src": "/stock-logos/tickers/mcd.svg",
+    "background": "#DA291C"
+  },
+  "SPOT": {
+    "src": "/stock-logos/tickers/spot.svg",
+    "background": "#1DB954"
+  },
+  "TSM": {
+    "src": "/stock-logos/tickers/tsm.webp",
+    "full": true
+  },
+  "AVGO": {
+    "src": "/stock-logos/tickers/avgo.svg"
+  },
+  "LLY": {
+    "src": "/stock-logos/tickers/lly.webp",
+    "full": true
+  },
+  "WMT": {
+    "src": "/stock-logos/tickers/wmt.svg"
+  },
+  "SKHY": {
+    "src": "/stock-logos/tickers/skhy.webp",
+    "full": true
+  },
+  "JPM": {
+    "src": "/stock-logos/tickers/jpm.webp",
+    "full": true
+  },
+  "MU": {
+    "src": "/stock-logos/tickers/mu.webp",
+    "full": true
+  },
+  "XOM": {
+    "src": "/stock-logos/tickers/xom.webp",
+    "full": true
+  },
+  "JNJ": {
+    "src": "/stock-logos/tickers/jnj.webp",
+    "full": true
+  },
+  "ABBV": {
+    "src": "/stock-logos/tickers/abbv.svg"
+  },
+  "ASML": {
+    "src": "/stock-logos/tickers/asml.webp",
+    "full": true
+  },
+  "CSCO": {
+    "src": "/stock-logos/tickers/csco.svg"
+  },
+  "CVX": {
+    "src": "/stock-logos/tickers/cvx.webp",
+    "full": true
+  },
+  "KO": {
+    "src": "/stock-logos/tickers/ko.svg"
+  },
+  "PLTR": {
+    "src": "/stock-logos/tickers/pltr.svg"
+  },
+  "PG": {
+    "src": "/stock-logos/tickers/pg.webp",
+    "full": true
+  },
+  "PANW": {
+    "src": "/stock-logos/tickers/panw.svg"
+  },
+  "MRK": {
+    "src": "/stock-logos/tickers/mrk.svg"
+  },
+  "HD": {
+    "src": "/stock-logos/tickers/hd.webp",
+    "full": true
+  },
+  "UNH": {
+    "src": "/stock-logos/tickers/unh.webp",
+    "full": true
+  },
+  "BAC": {
+    "src": "/stock-logos/tickers/bac.svg"
+  },
+  "ORCL": {
+    "src": "/stock-logos/tickers/orcl.svg"
+  },
+  "CRWD": {
+    "src": "/stock-logos/tickers/crwd.webp",
+    "full": true
+  },
+  "TMO": {
+    "src": "/stock-logos/tickers/tmo.webp",
+    "full": true
+  },
+  "IBM": {
+    "src": "/stock-logos/tickers/ibm.svg"
+  },
+  "AMAT": {
+    "src": "/stock-logos/tickers/amat.webp",
+    "full": true
+  },
+  "LIN": {
+    "src": "/stock-logos/tickers/lin.webp",
+    "full": true
+  },
+  "GS": {
+    "src": "/stock-logos/tickers/gs.svg"
+  },
+  "GEV": {
+    "src": "/stock-logos/tickers/gev.webp",
+    "full": true
+  },
+  "PEP": {
+    "src": "/stock-logos/tickers/pep.svg"
+  },
+  "ABT": {
+    "src": "/stock-logos/tickers/abt.svg"
+  },
+  "QCOM": {
+    "src": "/stock-logos/tickers/qcom.svg"
+  },
+  "ARM": {
+    "src": "/stock-logos/tickers/arm.svg"
+  },
+  "PFE": {
+    "src": "/stock-logos/tickers/pfe.webp",
+    "full": true
+  },
+  "ACN": {
+    "src": "/stock-logos/tickers/acn.svg"
+  },
+  "CRM": {
+    "src": "/stock-logos/tickers/crm.svg"
+  },
+  "NVO": {
+    "src": "/stock-logos/tickers/nvo.webp",
+    "full": true
+  },
+  "MRVL": {
+    "src": "/stock-logos/tickers/mrvl.webp",
+    "full": true
+  },
+  "STX": {
+    "src": "/stock-logos/tickers/stx.svg"
+  },
+  "PDD": {
+    "src": "/stock-logos/tickers/pdd.webp",
+    "full": true
+  },
+  "WDC": {
+    "src": "/stock-logos/tickers/wdc.svg"
+  },
+  "APP": {
+    "src": "/stock-logos/tickers/app.webp",
+    "full": true
+  },
+  "SNDK": {
+    "src": "/stock-logos/tickers/sndk.svg"
+  },
+  "DELL": {
+    "src": "/stock-logos/tickers/dell.svg"
+  },
+  "MRNA": {
+    "src": "/stock-logos/tickers/mrna.webp",
+    "full": true
+  },
+  "GLW": {
+    "src": "/stock-logos/tickers/glw.webp",
+    "full": true
+  },
+  "CEG": {
+    "src": "/stock-logos/tickers/ceg.webp",
+    "full": true
+  },
+  "ADBE": {
+    "src": "/stock-logos/tickers/adbe.svg"
+  },
+  "MELI": {
+    "src": "/stock-logos/tickers/meli.webp",
+    "full": true
+  },
+  "BE": {
+    "src": "/stock-logos/tickers/be.webp",
+    "full": true
+  },
+  "HPE": {
+    "src": "/stock-logos/tickers/hpe.webp",
+    "full": true
+  },
+  "HOOD": {
+    "src": "/stock-logos/tickers/hood.svg"
+  },
+  "LITE": {
+    "src": "/stock-logos/tickers/lite.webp",
+    "full": true
+  },
+  "COHR": {
+    "src": "/stock-logos/tickers/cohr.webp",
+    "full": true
+  },
+  "NOK": {
+    "src": "/stock-logos/tickers/nok.svg"
+  },
+  "VST": {
+    "src": "/stock-logos/tickers/vst.webp",
+    "full": true
+  },
+  "TTWO": {
+    "src": "/stock-logos/tickers/ttwo.svg"
+  },
+  "RKLB": {
+    "src": "/stock-logos/tickers/rklb.webp",
+    "full": true
+  },
+  "ALAB": {
+    "src": "/stock-logos/tickers/alab.webp",
+    "full": true
+  },
+  "NBIS": {
+    "src": "/stock-logos/tickers/nbis.webp",
+    "full": true
+  },
+  "MSTR": {
+    "src": "/stock-logos/tickers/mstr.svg"
+  },
+  "CRWV": {
+    "src": "/stock-logos/tickers/crwv.webp",
+    "full": true
+  },
+  "CRDO": {
+    "src": "/stock-logos/tickers/crdo.webp",
+    "full": true
+  },
+  "CBRS": {
+    "src": "/stock-logos/tickers/cbrs.webp",
+    "full": true
+  },
+  "SMCI": {
+    "src": "/stock-logos/tickers/smci.svg"
+  },
+  "RDDT": {
+    "src": "/stock-logos/tickers/rddt.svg"
+  },
+  "GME": {
+    "src": "/stock-logos/tickers/gme.webp",
+    "full": true
+  },
+  "CRCL": {
+    "src": "/stock-logos/tickers/crcl.webp",
+    "full": true
+  },
+  "ASTS": {
+    "src": "/stock-logos/tickers/asts.webp",
+    "full": true
+  },
+  "BMNR": {
+    "src": "/stock-logos/tickers/bmnr.webp",
+    "full": true
+  },
+  "RIOT": {
+    "src": "/stock-logos/tickers/riot.webp",
+    "full": true
+  },
+  "IREN": {
+    "src": "/stock-logos/tickers/iren.webp",
+    "full": true
+  },
+  "WULF": {
+    "src": "/stock-logos/tickers/wulf.webp",
+    "full": true
+  },
+  "OKLO": {
+    "src": "/stock-logos/tickers/oklo.webp",
+    "full": true
+  },
+  "AAOI": {
+    "src": "/stock-logos/tickers/aaoi.webp",
+    "full": true
+  },
+  "HIMS": {
+    "src": "/stock-logos/tickers/hims.webp",
+    "full": true
+  },
+  "AMC": {
+    "src": "/stock-logos/tickers/amc.webp",
+    "full": true
+  },
+  "USAR": {
+    "src": "/stock-logos/tickers/usar.webp",
+    "full": true
+  },
+  "PENG": {
+    "src": "/stock-logos/tickers/peng.webp",
+    "full": true
+  },
+  "AXTI": {
+    "src": "/stock-logos/tickers/axti.webp",
+    "full": true
+  },
+  "GLXY": {
+    "src": "/stock-logos/tickers/glxy.webp",
+    "full": true
+  },
+  "MARA": {
+    "src": "/stock-logos/tickers/mara.webp",
+    "full": true
+  },
+  "WEN": {
+    "src": "/stock-logos/tickers/wen.webp",
+    "full": true
+  },
+  "OPEN": {
+    "src": "/stock-logos/tickers/open.webp",
+    "full": true
+  },
+  "SBET": {
+    "src": "/stock-logos/tickers/sbet.webp",
+    "full": true
+  },
+  "FLNC": {
+    "src": "/stock-logos/tickers/flnc.webp",
+    "full": true
+  },
+  "BOT": {
+    "src": "/stock-logos/tickers/bot.webp",
+    "full": true
+  },
+  "BTGO": {
+    "src": "/stock-logos/tickers/btgo.webp",
+    "full": true
+  }
+}

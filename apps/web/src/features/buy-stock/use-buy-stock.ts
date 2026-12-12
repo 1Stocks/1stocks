@@ -28,7 +28,11 @@ export type TradeOrder =
 
 export type PriceChange = { set: QuoteSet; quotedPerShare: string };
 
-export function useBuyStock(symbol: string, owner?: string) {
+export function useBuyStock(
+  symbol: string,
+  owner?: string,
+  getAccessToken?: () => Promise<string | null>,
+) {
   const queryClient = useQueryClient();
   const locale = useActiveLocale();
   const [step, dispatch] = useReducer(buyFlowReducer, initialStep);
@@ -202,19 +206,24 @@ export function useBuyStock(symbol: string, owner?: string) {
       return;
     }
     if (devnet) {
-      if (!sign || !owner) return;
+      if ((!sign && !getAccessToken) || !owner) return;
       const controller = new AbortController();
       request.current = controller;
       setRequestError(null);
       setIsRequesting(true);
       try {
-        const signature = await confirmDevnetOrder(owner, step.review, sign, controller.signal);
+        const proof = getAccessToken ? await getAccessToken() : sign;
+        if (!proof) throw new HttpError(401, "UNAUTHORIZED", null);
+        const signature = await confirmDevnetOrder(owner, step.review, proof, controller.signal);
         if (request.current !== controller) return;
         setDevnetSignature(signature);
         dispatch({ type: "confirm", now: clickedAt });
       } catch (error) {
         if (request.current !== controller) return;
         const code = error instanceof HttpError ? error.code : undefined;
+        if (code === "SIGNER_REQUIRED") {
+          void queryClient.invalidateQueries({ queryKey: ["devnet-signer"] });
+        }
         if (code === "QUOTE_EXPIRED") {
           markNow(Math.max(Date.now(), Date.parse(step.review.quote.expiresAt)));
         } else if (code === "DEVNET_SIGNATURE_REQUIRED" || code === "INVALID_SIGNATURE") {
@@ -235,17 +244,18 @@ export function useBuyStock(symbol: string, owner?: string) {
       }
       return;
     }
-    if (
-      step.review.set.data.cluster === "mock-ledger" &&
-      step.review.set.side === "buy" &&
-      step.review.quote.quoteId.startsWith("mock.")
-    ) {
+    if (step.review.set.data.cluster === "mock-ledger") {
+      if (!step.review.quote.quoteId.startsWith("mock.")) {
+        setRequestError("SELECTED_QUOTE_UNAVAILABLE");
+        return;
+      }
+      const side = step.review.set.side;
       const controller = new AbortController();
       request.current = controller;
       setRequestError(null);
       setIsRequesting(true);
       try {
-        const order = await requestMockOrder(step.review.quote.quoteId, controller.signal);
+        const order = await requestMockOrder(step.review.quote.quoteId, side, controller.signal);
         if (request.current !== controller) return;
         const refreshLedger = () => {
           void queryClient.invalidateQueries({ queryKey: ["trading-profile"] });
@@ -258,7 +268,7 @@ export function useBuyStock(symbol: string, owner?: string) {
           maximumFractionDigits: 4,
         });
         const complete = () => {
-          toast.success(messages.completed(shares, "Apple"), { id: order.id });
+          toast.success(messages.completed(side, shares, "Apple"), { id: order.id });
           refreshLedger();
         };
         if (order.state === "pending") {

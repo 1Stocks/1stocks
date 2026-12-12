@@ -15,7 +15,7 @@ Buka [beranda](http://localhost:3000) atau [halaman Apple](http://localhost:3000
 
 ## Login Privy lokal
 
-Isi `NEXT_PUBLIC_PRIVY_APP_ID` untuk app development di `apps/web/.env.local` sesuai [template env](.env.example), lalu mulai ulang server. App Client ID bersifat opsional. Jika App ID kosong, halaman Apple menyediakan pratinjau tamu.
+Isi `NEXT_PUBLIC_PRIVY_APP_ID` untuk app development di `apps/web/.env` sesuai [template env](.env.example), lalu mulai ulang server. App Client ID bersifat opsional. Jika App ID kosong, halaman Apple menyediakan pratinjau tamu.
 
 - Aktifkan **Google**, **Email**, dan **Wallet** pada pengaturan metode masuk untuk App ID dan App Client yang dipakai. Modal Privy mendeteksi wallet browser Solana dan Ethereum, termasuk Rabby bila ekstensi mengumumkan dirinya ke browser. [Dokumentasi wallet Privy](https://docs.privy.io/authentication/user-authentication/login-methods/wallet)
 - Login wallet menggunakan alamat eksternal terverifikasi yang paling baru dipakai. Akun dengan wallet eksternal tidak otomatis mendapat wallet tambahan. Google dan email menyiapkan embedded wallet Solana jika akun belum memiliki wallet. Transfer demo menggunakan embedded wallet Solana yang sudah tersedia.
@@ -23,6 +23,12 @@ Isi `NEXT_PUBLIC_PRIVY_APP_ID` untuk app development di `apps/web/.env.local` se
 - Privy kembali ke halaman tempat login dimulai, yaitu `http://localhost:3000/` atau `http://localhost:3000/stocks/aapl`. Gunakan app development dengan **Allowed OAuth redirect URLs** kosong untuk HTTP lokal. Pengaturan daftar redirect terpisah dari allowed origins dan didokumentasikan untuk URL HTTPS. Pertahankan pengaturan redirect HTTPS pada app produksi. [Dokumentasi allowed OAuth redirects](https://docs.privy.io/recipes/react/allowed-oauth-redirects)
 
 `http://127.0.0.1:3000` adalah origin browser yang berbeda. Pengujian standar memakai `http://localhost:3000`, jadi origin IP loopback tidak perlu didaftarkan. Jika alur lain sengaja menjalankan OAuth melalui IP loopback, konfigurasi origin itu secara terpisah jika didukung dashboard.
+
+## Alpha dan konfigurasi Devnet lokal
+
+Gunakan satu file `apps/web/.env` untuk localhost. Next.js memberi prioritas lebih tinggi pada `.env.local` jika file itu ada. Rahasia RPC atau otoritas mint tetap di lingkungan server.
+
+Untuk memakai wallet dan data yang sama di [alpha](https://1stocks-web-alpha.vercel.app), cocokkan konfigurasi `SOLANA_MOCK_DEVNET`, URL RPC Devnet, registry mint, mint IDRX, operator, dan pengaturan Privy. Profil, saldo, dan riwayat Devnet dibaca melalui API aplikasi pada kedua origin. Konfigurasi alpha terpasang pada deployment alpha.
 
 ## Verifikasi
 
@@ -128,3 +134,7 @@ Catatan dependency: instalasi ESLint 10 mengeluarkan peer warning dari plugin ba
 Usulan judul PR: `feat(web): bootstrap frontend 1Stocks (#GER-14)`.
 
 Deskripsi PR harus menyertakan tiket GER-14, ADR 0001, daftar perubahan di atas, hasil verifikasi, peer warning ESLint, dan status commit dasar GER-5. Tidak ada keputusan backend/database/wallet/RPC baru dalam perubahan ini.
+
+## Harga pasar
+
+Ticker Tape TradingView tampil di navigasi Pasar dan dashboard. Single Ticker mengikuti saham yang dipilih di Trade. Keduanya menampilkan harga referensi USD dengan label tertunda dan atribusi bawaan. Pencarian dan katalog saham tetap dikelola 1Stocks. Kuotasi transaksi dibuat oleh backend Devnet. [Cakupan TradingView](https://www.tradingview.com/widget-docs/markets/north-america/)

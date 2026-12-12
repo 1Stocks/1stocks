@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { MascotStatus } from "@/components/common/mascot-status";
 import { useTranslations } from "next-intl";
+import { useWalletSession } from "@/features/account/model/use-wallet-session";
+import { WalletDetails } from "@/features/account/components/wallet-details";
 import { SignInButton } from "@/features/account/components/sign-in-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -45,6 +47,7 @@ function formatEstimateShares(value: string, locale: "id" | "en") {
 export function TradePanel({
   profile,
   initialSide,
+  initialAmount,
   canQuote,
   isRequesting,
   requestError,
@@ -55,6 +58,7 @@ export function TradePanel({
 }: {
   profile: TradingProfile;
   initialSide: TradeSide;
+  initialAmount?: string;
   canQuote: boolean;
   isRequesting: boolean;
   requestError: QuoteProblem | null;
@@ -63,12 +67,13 @@ export function TradePanel({
   onAcceptPrice: () => void;
   onRetry: () => void;
 }) {
+  const session = useWalletSession();
   const t = useTranslations("buyStock");
   const errors = useTranslations("errors");
   const locale = useActiveLocale();
   const [side, setSide] = useState<TradeSide>(initialSide);
   const [unit, setUnit] = useState<TradeUnit>(initialSide === "sell" ? "shares" : "idr");
-  const [rawAmount, setRawAmount] = useState("");
+  const [rawAmount, setRawAmount] = useState(initialAmount ?? "");
   const [depositOpen, setDepositOpen] = useState(false);
 
   const context = {
@@ -79,9 +84,10 @@ export function TradePanel({
     tradable: profile.tradable,
     marketOpen: profile.marketOpen,
     accountRestricted: profile.accountRestricted,
-    minOrderIdr: profile.minOrderIdr,
+    minOrderIdr: side === "sell" && profile.mockDevnet ? 1 : profile.minOrderIdr,
     balanceIdr: profile.balanceIdr,
     holdingsShares: profile.holdingsShares,
+    maxSellShares: profile.maxSellShares,
     priceIdr: profile.referencePriceIdr,
   };
   const draft = assessTrade(context);
@@ -95,6 +101,7 @@ export function TradePanel({
     draft.issue === "below-minimum" ||
     draft.issue === "no-holdings" ||
     draft.issue === "exceeds-holdings" ||
+    draft.issue === "exceeds-single-issuer" ||
     draft.issue === "not-tradable" ||
     draft.issue === "account-restricted" ||
     draft.issue === "insufficient-balance" ||
@@ -117,7 +124,7 @@ export function TradePanel({
     );
   }
 
-  if (requestError) {
+  if (requestError && !sell) {
     return (
       <section
         className="grid content-center justify-items-center gap-3.5 rounded-2xl border border-border-card bg-card px-6 py-12 text-center"
@@ -166,6 +173,7 @@ export function TradePanel({
         onValueChange={(group) => {
           const next = group.at(-1);
           if (next !== "buy" && next !== "sell") return;
+          onRetry();
           setSide(next);
           setUnit(next === "sell" ? "shares" : "idr");
           setRawAmount("");
@@ -221,7 +229,11 @@ export function TradePanel({
           </div>
           <InputGroup
             className="h-[62px] rounded-xl border-0 bg-background px-[15px]"
-            aria-invalid={draft.issue === "invalid" || draft.issue === "exceeds-holdings"}
+            aria-invalid={
+              draft.issue === "invalid" ||
+              draft.issue === "exceeds-holdings" ||
+              draft.issue === "exceeds-single-issuer"
+            }
           >
             {unit === "idr" ? (
               <InputGroupAddon align="inline-start">
@@ -242,6 +254,7 @@ export function TradePanel({
                   : rawAmount
               }
               onChange={(event) => {
+                if (requestError) onRetry();
                 setRawAmount(
                   unit === "idr" ? event.target.value.replace(/\D/g, "") : event.target.value,
                 );
@@ -251,6 +264,7 @@ export function TradePanel({
               <InputGroupButton
                 aria-label={unit === "idr" ? t("trade.unitShares") : t("trade.unitIdr")}
                 onClick={() => {
+                  if (requestError) onRetry();
                   setUnit(unit === "idr" ? "shares" : "idr");
                   setRawAmount("");
                 }}
@@ -274,6 +288,7 @@ export function TradePanel({
               disabled={!profile.tradable}
               aria-label={t("trade.slider")}
               onValueChange={(next) => {
+                if (requestError) onRetry();
                 const value = Array.isArray(next) ? next[0] : next;
                 const amount = amountForPercent(value ?? 0, context);
                 setRawAmount(unit === "shares" && amount ? formatShares(amount, locale) : amount);
@@ -298,6 +313,7 @@ export function TradePanel({
                   percent === value ? "bg-secondary text-foreground" : "text-muted-foreground"
                 }`}
                 onClick={() => {
+                  if (requestError) onRetry();
                   const amount = amountForPercent(value, context);
                   setRawAmount(unit === "shares" && amount ? formatShares(amount, locale) : amount);
                 }}
@@ -323,6 +339,15 @@ export function TradePanel({
               </dd>
             </div>
           </dl>
+          {sell &&
+            profile.maxSellShares &&
+            Number(profile.maxSellShares) < Number(profile.holdingsShares) && (
+              <p className="text-xs text-muted-foreground">
+                {t("trade.singleIssuerLimit", {
+                  max: formatShares(profile.maxSellShares, locale),
+                })}
+              </p>
+            )}
           {estimate ? (
             <div
               className={`grid gap-3 rounded-[10px] bg-background px-[13px] py-[13px] ${sell ? "min-h-20" : "min-h-[106px]"}`}
@@ -339,13 +364,6 @@ export function TradePanel({
                 <p className="text-[12.5px] leading-[18.75px] text-muted-foreground">
                   {t("trade.includedFees")}
                 </p>
-              ) : profile.referencePriceIdr ? (
-                <div className="flex justify-between gap-3 text-[13px] leading-[19.5px]">
-                  <span className="text-muted-foreground">{t("trade.sharePrice")}</span>
-                  <span className="font-mono tabular-nums">
-                    {formatRupiah(profile.referencePriceIdr, locale)}
-                  </span>
-                </div>
               ) : null}
             </div>
           ) : (
@@ -398,6 +416,10 @@ export function TradePanel({
                 </Button>
               ) : null}
             </>
+          ) : session.status === "signed-in" &&
+            session.managedDevnet &&
+            session.wallet.status !== "ready" ? (
+            <WalletDetails wallet={session.wallet} />
           ) : (
             <SignInButton variant="default" shape="pill" className="w-full" />
           )}
@@ -511,12 +533,12 @@ function Status({
       </p>
     );
   }
-  if (issue === "exceeds-holdings") {
+  if (issue === "exceeds-holdings" || issue === "exceeds-single-issuer") {
     return (
       <p className="rounded-[10px] bg-compliance px-[15px] py-[15px] text-[13.5px] leading-[20.25px] text-compliance-foreground">
-        {t("trade.exceedsHoldings", {
-          owned: formatShares(profile.holdingsShares, locale),
-        })}
+        {issue === "exceeds-single-issuer"
+          ? t("trade.sellSeparately")
+          : t("trade.exceedsHoldings", { owned: formatShares(profile.holdingsShares, locale) })}
       </p>
     );
   }

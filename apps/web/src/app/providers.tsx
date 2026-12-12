@@ -7,7 +7,14 @@ import { Toaster } from "@/components/ui/sonner";
 import { PrivySessionProvider } from "@/features/account/session-provider";
 import { hydrateDisplayCurrency } from "@/features/settings/model/display-currency";
 
-export function Providers({ children }: { children: ReactNode }) {
+export function Providers({
+  children,
+  ...options
+}: {
+  children: ReactNode;
+  preferEmbedded?: boolean;
+  devnetConsent?: { signerId: string; policyId: string };
+}) {
   useEffect(() => {
     hydrateDisplayCurrency();
   }, []);
@@ -19,7 +26,7 @@ export function Providers({ children }: { children: ReactNode }) {
   );
   return (
     <QueryClientProvider client={queryClient}>
-      <PrivySessionProvider>{children}</PrivySessionProvider>
+      <PrivySessionProvider {...options}>{children}</PrivySessionProvider>
       <Toaster />
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>

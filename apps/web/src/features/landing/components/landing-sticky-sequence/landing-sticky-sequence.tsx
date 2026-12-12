@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { useMotionValueEvent, useScroll } from "motion/react";
-import styles from "../../landing.module.css";
+import styles from "./landing-sticky-sequence.module.css";
 
 export function LandingStickySequence({
   id,
@@ -33,6 +33,7 @@ export function LandingStickySequence({
           <li
             key={index}
             className={styles.stickyCard}
+            data-content={id === "edukasi" ? "article" : undefined}
             data-active={index === active}
             aria-current={index === active ? "step" : undefined}
           >

@@ -28,6 +28,12 @@ import {
   type MockDeposit,
 } from "@/types/mock-deposit.types";
 
+import {
+  delegatedDevnetEnabled,
+  DevnetSignerError,
+  signDevnetForUser,
+} from "@/server/privy-devnet-signer";
+
 export const runtime = "nodejs";
 
 const appId = process.env.NEXT_PUBLIC_PRIVY_APP_ID || "";
@@ -131,19 +137,31 @@ export async function POST(request: NextRequest) {
     const ticket = readMockValue<Ticket>(input.ticket, secret, "mock-deposit");
     if (!ticket) return mockResponse({ code: "INVALID_DEPOSIT" }, 409);
     if (ticket.devnet) {
+      const delegated = delegatedDevnetEnabled();
+      if (!devnet || delegated === Boolean(input.signed))
+        return mockResponse({ code: "INVALID_SIGNATURE" }, 400);
       if (ticket.userId !== userId) return mockResponse({ code: "UNAUTHORIZED" }, 401);
       if (Date.now() >= ticket.expiresAt) return mockResponse({ code: "DEPOSIT_EXPIRED" }, 409);
       if (
         !assets ||
         ticket.devnet.idrx !== assets.idrx ||
         ticket.devnet.operator !== assets.operator ||
-        !input.signed
+        ticket.devnet.amountIdr < minMockDeposit ||
+        ticket.devnet.amountIdr > maxMockDeposit
       ) {
         return mockResponse({ code: "INVALID_SIGNATURE" }, 400);
       }
+      const signed =
+        input.signed ??
+        (await signDevnetForUser({
+          authorization: request.headers.get("authorization"),
+          owner: ticket.devnet.owner,
+          transaction: getBase64EncodedWireTransaction(await depositWireTransaction(ticket.devnet)),
+          expiresAt: ticket.expiresAt,
+        }));
       const receipt = await submitDepositTransaction(
         ticket.devnet,
-        input.signed,
+        signed,
         secret,
         ticket.expiresAt,
       );
@@ -165,7 +183,12 @@ export async function POST(request: NextRequest) {
           { code: credited.code === "QUOTE_EXPIRED" ? "DEPOSIT_EXPIRED" : credited.code },
           409,
         );
-  } catch {
+  } catch (error) {
+    if (error instanceof DevnetSignerError)
+      return mockResponse(
+        { code: error.code },
+        error.code === "UNAUTHORIZED" ? 401 : error.code === "SIGNER_REQUIRED" ? 403 : 503,
+      );
     return mockResponse({ code: "DEPOSIT_UNAVAILABLE" }, 503);
   }
 }

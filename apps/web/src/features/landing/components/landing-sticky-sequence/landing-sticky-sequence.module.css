@@ -1,0 +1,200 @@
+.stickyAside h2 {
+  font-family: var(--font-instrument-serif), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+.stickyAside h2 {
+  margin-top: 14px;
+  font-size: clamp(36px, 5vw, 52px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.stickyAside p {
+  margin-top: 10px;
+  color: var(--gold-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.sequenceArticle h3 {
+  margin-top: 9px;
+  font-family: var(--font-sora), sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.sequenceArticle p {
+  margin-top: 10px;
+  color: var(--gold-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.stickySection {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  align-items: start;
+  gap: clamp(26px, 4vw, 48px);
+  width: min(var(--gold-container), calc(100% - 2 * var(--gold-gutter)));
+  margin-inline: auto;
+  padding-block: clamp(48px, 6vw, 80px);
+}
+.stickySection[id="cara-kerja"] {
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+}
+.stickySection[id="cara-kerja"] .stickyCard {
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+.stickySection[id="cara-kerja"] .stickyCard[data-active="true"] .processPreview {
+  border-color: #637e39;
+}
+.stickyAside {
+  position: sticky;
+  top: 96px;
+}
+.stickyAside > :global([data-slot="button"]) {
+  margin-top: 18px;
+}
+.processAside {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 26px 22px;
+  border: 1px solid #303920;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at bottom, #b3dc6220, transparent 70%),
+    linear-gradient(#0e130b, #080b07);
+  text-align: center;
+}
+.processAside h2 {
+  font:
+    650 25px/1.16 var(--font-sora),
+    sans-serif;
+  letter-spacing: -0.015em;
+}
+.processAside p {
+  margin: 0;
+}
+.processAside img {
+  width: min(100%, 208px);
+  height: auto;
+  border: 1px solid #b3dc623d;
+  border-radius: 16px;
+  background: radial-gradient(circle at 32% 78%, #b3dc624d, #0f1b08 55%, #070a05);
+  box-shadow: 0 12px 36px #b3dc6229;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .processAside img {
+    transition:
+      translate 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 320ms ease;
+  }
+  .processAside:hover img {
+    translate: 0 -6px;
+    box-shadow: 0 18px 46px #b3dc6250;
+  }
+}
+.stickyCards {
+  position: relative;
+  display: grid;
+  gap: 22px;
+  padding: 0;
+  list-style: none;
+}
+.stickyCard {
+  overflow: hidden;
+  border: 1px solid #262c1e;
+  border-radius: 18px;
+  background: #0b0e0a;
+  opacity: 0.76;
+  transform: scale(0.985);
+  transition:
+    border-color 200ms ease,
+    opacity 360ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.stickyCard[data-active="true"] {
+  border-color: #637e39;
+  opacity: 1;
+  transform: scale(1);
+}
+.sequenceHeading {
+  margin-bottom: 24px;
+}
+.sequenceArticle {
+  padding: 0;
+}
+.processPreview {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 16px;
+  min-height: 174px;
+  margin-top: 12px;
+  padding: 26px;
+  border: 1px solid var(--gold-line);
+  border-radius: 18px;
+  background: #0b0e0a;
+  text-align: center;
+  transition: border-color 200ms ease;
+}
+.processPreviewContent {
+  display: grid;
+  width: min(100%, 380px);
+  justify-items: start;
+  gap: 14px;
+  padding: clamp(14px, 2.25vw, 26px);
+  border: 1px solid #293522;
+  border-radius: 16px;
+  background: #11170e;
+  text-align: left;
+}
+.processPreview strong {
+  font-size: clamp(17px, 2vw, 26px);
+  line-height: 1.2;
+}
+.stickyCard:focus-within,
+.processPreview:focus-within {
+  border-color: #637e39;
+}
+@media (hover: hover) {
+  .stickyCard[data-content="article"]:hover {
+    border-color: #637e39;
+    box-shadow: 0 0 18px #b6df6118;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stickyCard {
+    transition: none;
+  }
+  .stickyCard {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+@media (max-width: 900px) {
+  .stickySection[id="cara-kerja"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  }
+}
+@media (max-width: 680px) {
+  .stickySection,
+  .stickySection[id="cara-kerja"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stickyAside {
+    position: static;
+  }
+  .stickyCard {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (hover: hover) {
+  .processPreview:hover {
+    border-color: #637e39;
+    box-shadow: 0 0 18px #b6df6118;
+  }
+}

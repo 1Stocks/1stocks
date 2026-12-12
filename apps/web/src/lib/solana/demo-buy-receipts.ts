@@ -12,6 +12,7 @@ const shape = z.object({
   timestamp: z.number().int(),
   status: z.enum(["pending", "confirmed", "failed"]),
   source: z.literal("mock-devnet").optional(),
+  side: z.enum(["buy", "sell"]).optional(),
 });
 export type DemoBuyReceipt = z.infer<typeof shape>;
 const prefix = (buyer: string) => `1stocks:devnet-buy:v1:${buyer}:`;

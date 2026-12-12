@@ -1,86 +1,53 @@
+import { LandingActionLabel } from "../landing-action-label";
 import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { LandingEntry } from "../landing-entry";
-import { LandingReveal } from "../landing-reveal";
+import { Button } from "@/components/ui/button";
 import { LandingStickySequence } from "../landing-sticky-sequence";
-import styles from "../../landing.module.css";
+import styles from "./landing-resources.module.css";
+import layout from "../../landing.module.css";
 
 const resources = [
-  { key: "outlook", href: "/stocks/aapl", image: "/landing/goldify/figma/learn-outlook.png" },
-  { key: "issuers", href: "/stocks/aapl/why", image: "/landing/goldify/figma/learn-issuers.png" },
-  { key: "strategy", href: "/markets", image: "/landing/goldify/figma/learn-strategy.png" },
+  { key: "outlook", href: "/stocks/aapl", image: "/landing/illustrations/apple-mascot.webp" },
+  { key: "issuers", href: "/stocks/aapl/why", image: "/landing/illustrations/issuer-mascot.webp" },
+  { key: "strategy", href: "/markets", image: "/landing/illustrations/market-mascot.webp" },
 ] as const;
 
 export async function LandingResources() {
   const t = await getTranslations("landing.goldify");
   return (
-    <>
-      <LandingStickySequence
-        id="edukasi"
-        aside={
-          <>
-            <span className={styles.kicker}>{t("blogs.badge")}</span>
-            <h2 id="edukasi-title" className={styles.display}>
-              {t("blogs.title")}
-            </h2>
-            <p>{t("blogs.intro")}</p>
-            <Button
-              nativeButton={false}
-              render={<Link href="/help" />}
-              className={styles.primaryCta}
-            >
-              {t("blogs.cta")}
-            </Button>
-          </>
-        }
-        cards={resources.map(({ key, href, image }) => (
-          <article key={key} className={styles.blogArticle}>
-            <div>
-              <h3>
-                <Link href={href}>{t(`blogs.cards.${key}.title`)}</Link>
-              </h3>
-              <p>{t(`blogs.cards.${key}.body`)}</p>
-              <span className={styles.kicker}>{t(`blogs.cards.${key}.category`)}</span>
-            </div>
-            <Image
-              src={image}
-              alt=""
-              width={1280}
-              height={960}
-              sizes="(max-width: 680px) 135px, 260px"
-            />
-          </article>
-        ))}
-      />
-      <section className={styles.endCta} aria-labelledby="landing-cta-title">
-        <LandingReveal className={styles.endCtaCopy}>
-          <span className={styles.kicker}>{t("cta.badge")}</span>
-          <h2 id="landing-cta-title" className={styles.display}>
-            <span>{t("cta.title")}</span>
+    <LandingStickySequence
+      id="edukasi"
+      aside={
+        <>
+          <span className={layout.kicker}>{t("blogs.badge")}</span>
+          <h2 id="edukasi-title" className={layout.display}>
+            {t("blogs.title")}
           </h2>
-          <p className={styles.endCtaIntro}>{t("cta.intro")}</p>
-          <div className={styles.endCtaActions}>
-            <LandingEntry label={t("cta.action")} icon={<span aria-hidden="true">✦</span>} />
-            <a
-              href="#fitur"
-              className={buttonVariants({ variant: "outline", className: styles.secondaryCta })}
-            >
-              {t("cta.viewFeatures")} <span aria-hidden="true">↗</span>
-            </a>
+          <p>{t("blogs.intro")}</p>
+          <Button nativeButton={false} render={<Link href="/help" />} className={layout.primaryCta}>
+            <LandingActionLabel>{t("blogs.cta")}</LandingActionLabel>
+          </Button>
+        </>
+      }
+      cards={resources.map(({ key, href, image }) => (
+        <article key={key} className={styles.blogArticle}>
+          <div>
+            <h3>
+              <Link href={href}>{t(`blogs.cards.${key}.title`)}</Link>
+            </h3>
+            <p>{t(`blogs.cards.${key}.body`)}</p>
+            <span className={styles.category}>{t(`blogs.cards.${key}.category`)}</span>
           </div>
-        </LandingReveal>
-        <div className={styles.endCoin} aria-hidden="true">
           <Image
-            src="/landing/goldify/figma/cta-coin.png"
+            src={image}
             alt=""
-            width={1040}
-            height={540}
-            sizes="(max-width: 568px) calc(100vw - 48px), 520px"
+            width={520}
+            height={392}
+            sizes="(max-width: 480px) calc(100vw - 64px), 200px"
           />
-        </div>
-      </section>
-    </>
+        </article>
+      ))}
+    />
   );
 }

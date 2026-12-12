@@ -16,7 +16,7 @@ export type OnboardingStep = "location" | "setup" | "identity" | "profile" | "us
 
 export async function OnboardingPage({ step }: { step: OnboardingStep }) {
   const t = await getTranslations("product");
-  const copy = await getTranslations("simulation");
+  const copy = await getTranslations("flowCopy");
   const data = {
     location: { title: t("locationTitle"), previous: "/onboarding/us-status" },
     setup: {

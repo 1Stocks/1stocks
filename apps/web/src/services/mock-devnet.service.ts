@@ -22,12 +22,28 @@ export function requestMockDevnetHistory(owner: string, signal: AbortSignal) {
   });
 }
 
-function orderRequest<T>(data: { quoteId: string; transaction?: string }, signal: AbortSignal) {
+export function requestDevnetSigner(owner: string, token: string, signal: AbortSignal) {
+  const query = new URLSearchParams({ owner });
+  return fetchJson<{ authorized: boolean }>(`${endpoint.MOCK_TRADING}/devnet/signer?${query}`, {
+    cache: "no-store",
+    headers: { Authorization: `Bearer ${token}` },
+    signal,
+  });
+}
+
+function orderRequest<T>(
+  data: { quoteId: string; transaction?: string },
+  signal: AbortSignal,
+  token?: string,
+) {
   return fetchJson<T>(`${endpoint.MOCK_TRADING}/devnet/orders`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
     body: JSON.stringify(data),
-    timeoutMs: 20_000,
+    timeoutMs: 30_000,
     signal,
   });
 }
@@ -38,4 +54,8 @@ export function prepareMockDevnetOrder(quoteId: string, signal: AbortSignal) {
 
 export function submitMockDevnetOrder(quoteId: string, transaction: string, signal: AbortSignal) {
   return orderRequest<MockDevnetSubmission>({ quoteId, transaction }, signal);
+}
+
+export function submitDelegatedDevnetOrder(quoteId: string, token: string, signal: AbortSignal) {
+  return orderRequest<MockDevnetSubmission>({ quoteId }, signal, token);
 }

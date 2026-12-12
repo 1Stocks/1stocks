@@ -10,7 +10,8 @@ import { useWalletSession } from "@/features/account/model/use-wallet-session";
 export function AccountGreeting() {
   const t = useTranslations("account");
   const session = useWalletSession();
-  const name = session.status === "signed-in" ? session.google?.name : undefined;
+  const name =
+    session.status === "signed-in" ? session.google?.name?.trim().split(/\s+/)[0] : undefined;
   return name ? t("greeting", { name }) : t("welcome");
 }
 

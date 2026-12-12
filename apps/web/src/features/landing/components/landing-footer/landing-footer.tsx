@@ -3,7 +3,8 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LandingLanguage } from "../landing-language";
 import { LandingReveal } from "../landing-reveal";
-import styles from "../../landing.module.css";
+import styles from "./landing-footer.module.css";
+import layout from "../../landing.module.css";
 
 const navigation = [
   {
@@ -49,17 +50,17 @@ export async function LandingFooter() {
       <div className={styles.footerInner}>
         <LandingReveal className={styles.footerIntro}>
           <Link className={styles.footerBrand} href="/" aria-label="1stocks">
-            <Image src="/landing/goldify/figma/footer-brand.svg" alt="" width={423} height={120} />
+            <Image src="/landing/illustrations/footer-brand.svg" alt="" width={423} height={120} />
           </Link>
           <div>
-            <h2 className={styles.display}>{t("footer.title")}</h2>
+            <h2>{t("footer.title")}</h2>
             <p id="footer-risk">{t("footer.disclaimer")}</p>
           </div>
         </LandingReveal>
         <div className={styles.footerLinks}>
           <LandingReveal className={styles.footerUpdates}>
             <h3>{t(signupUrl ? "footer.newsletter.title" : "footer.newsletter.fallbackTitle")}</h3>
-            <a href={signupUrl ?? "#edukasi"} className={styles.secondaryCta}>
+            <a href={signupUrl ?? "#edukasi"} className={layout.secondaryCta}>
               {t(signupUrl ? "footer.newsletter.subscribe" : "footer.newsletter.fallbackLink")}
             </a>
           </LandingReveal>

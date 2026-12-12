@@ -10,7 +10,7 @@ type BackLinkProps = {
 } & ({ href: string; onClick?: never } | { href?: undefined; onClick: () => void });
 
 export function BackLink(props: BackLinkProps) {
-  const className = cn("w-fit justify-self-start px-0", props.className);
+  const className = cn("w-fit justify-self-start px-2", props.className);
   const content = (
     <>
       <ArrowLeft />
@@ -20,7 +20,7 @@ export function BackLink(props: BackLinkProps) {
   if ("href" in props && props.href !== undefined) {
     return (
       <Button
-        variant="link"
+        variant="ghost"
         className={className}
         nativeButton={false}
         render={<Link href={props.href} />}
@@ -30,7 +30,7 @@ export function BackLink(props: BackLinkProps) {
     );
   }
   return (
-    <Button variant="link" className={className} type="button" onClick={props.onClick}>
+    <Button variant="ghost" className={className} type="button" onClick={props.onClick}>
       {content}
     </Button>
   );
