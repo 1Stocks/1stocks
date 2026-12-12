@@ -1,5 +1,6 @@
 import { isAddress } from "@solana/kit";
 import { readIdrxAmount } from "@1stocks/core";
+import { MAX_SPL_TOKEN_AMOUNT } from "@/lib/solana/mock-devnet-buy";
 import { createPrivySessionVerifier } from "@/server/privy-session";
 import { prepareDemoBuy } from "@/server/devnet-buy";
 
@@ -25,10 +26,10 @@ export async function POST(request: Request) {
     !isAddress(buyer) ||
     (token !== "AAPLx" && token !== "AAPLon") ||
     !amount ||
-    BigInt(amount) > 500000000n ||
     !id ||
     id.length > 256 ||
-    !/^[1-9]\d{0,19}$/.test(output)
+    !/^[1-9]\d{0,19}$/.test(output) ||
+    BigInt(output) > MAX_SPL_TOKEN_AMOUNT
   )
     return Response.json({ code: "INVALID_ORDER" }, { status: 400 });
   try {

@@ -21,8 +21,7 @@ import { mint, QUOTE_TTL_MS } from "@/server/mock-trading/ledger";
 import { readMockValue, signMockValue } from "@/server/mock-trading/ledger-store";
 import { mockLedgerSession, mockResponse, mockTradingEnabled } from "@/server/mock-trading/session";
 import {
-  maxMockDeposit,
-  minMockDeposit,
+  isMockDepositAmount,
   mockDepositBanks,
   mockDepositMethods,
   type MockDeposit,
@@ -42,7 +41,7 @@ const verifyIdentity = /^[a-z0-9]{25}$/i.test(appId) ? createPrivyIdentityVerifi
 const requestSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("create"),
-    amountIdr: z.number().int().min(minMockDeposit).max(maxMockDeposit),
+    amountIdr: z.number().refine(isMockDepositAmount),
     method: z.enum(mockDepositMethods),
     bank: z.enum(mockDepositBanks).optional(),
     owner: z.string().refine(isAddress).transform(address).optional(),
@@ -146,8 +145,7 @@ export async function POST(request: NextRequest) {
         !assets ||
         ticket.devnet.idrx !== assets.idrx ||
         ticket.devnet.operator !== assets.operator ||
-        ticket.devnet.amountIdr < minMockDeposit ||
-        ticket.devnet.amountIdr > maxMockDeposit
+        !isMockDepositAmount(ticket.devnet.amountIdr)
       ) {
         return mockResponse({ code: "INVALID_SIGNATURE" }, 400);
       }

@@ -155,10 +155,11 @@ export function sliderMax(context: TradeContext): { unit: TradeUnit; amount: num
   const price = context.priceIdr;
   if (price === null || price <= 0) return null;
   if (context.side === "buy") {
-    if (context.balanceIdr <= 0) return { unit: "idr", amount: 0 };
+    const balance = Math.floor(context.balanceIdr);
+    if (balance <= 0) return { unit: "idr", amount: 0 };
     return context.unit === "idr"
-      ? { unit: "idr", amount: context.balanceIdr }
-      : { unit: "shares", amount: context.balanceIdr / price };
+      ? { unit: "idr", amount: balance }
+      : { unit: "shares", amount: balance / price };
   }
   const limit = context.maxSellShares ?? context.holdingsShares;
   const owned = holdingsMicro(limit);

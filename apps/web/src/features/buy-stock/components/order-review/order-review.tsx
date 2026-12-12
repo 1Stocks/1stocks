@@ -284,12 +284,12 @@ export function OrderReview({
             </p>
           ) : null}
           {isBuy && !devnet && !ledger ? (
-            demo && BigInt(review.set.amount) <= 5_000_000n ? (
+            demo ? (
               <Button disabled={!isCurrent || isRequesting} onClick={() => setBuying(true)}>
                 {d("title")}
               </Button>
             ) : (
-              <p className="text-sm text-muted-foreground">{d(demo ? "limit" : "disabled")}</p>
+              <p className="text-sm text-muted-foreground">{d("disabled")}</p>
             )
           ) : null}
           <RequestError problem={requestError} />

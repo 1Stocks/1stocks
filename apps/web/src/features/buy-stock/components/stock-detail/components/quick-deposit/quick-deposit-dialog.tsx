@@ -20,10 +20,9 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatRupiah } from "@/lib/formatters";
+import { isMockDepositAmount, minMockDeposit } from "@/types/mock-deposit.types";
 
 const PRESETS = [100_000, 500_000, 1_000_000, 5_000_000] as const;
-const MIN_IDR = 50_000;
-const MAX_IDR = 100_000_000;
 const FEE_BPS = 100;
 
 export function QuickDepositDialog({
@@ -42,7 +41,7 @@ export function QuickDepositDialog({
   );
   const [method, setMethod] = useState<"va" | "qris">("va");
   const fee = useMemo(() => Math.round((nominal * FEE_BPS) / 10_000), [nominal]);
-  const valid = nominal >= MIN_IDR && nominal <= MAX_IDR;
+  const valid = isMockDepositAmount(nominal);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -60,8 +59,7 @@ export function QuickDepositDialog({
             <p className="text-[13.5px] font-semibold">{t("trade.deposit.amount")}</p>
             <p className="text-[11.5px] text-muted-foreground">
               {t("trade.deposit.limits", {
-                min: formatRupiah(MIN_IDR, locale),
-                max: formatRupiah(MAX_IDR, locale),
+                min: formatRupiah(minMockDeposit, locale),
               })}
             </p>
           </div>

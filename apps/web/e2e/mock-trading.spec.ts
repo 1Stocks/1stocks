@@ -128,6 +128,39 @@ test("quotes all three issuers in the mock API and replays an AAPLB order once",
   });
 });
 
+test("credits a Rp50 million demo deposit and quotes trading above the old limits", async ({
+  request,
+}) => {
+  const headers = { "sec-fetch-site": "same-origin" };
+  const draft = await request.post("/api/mock/deposits", {
+    headers,
+    data: { action: "create", amountIdr: 50_000_000, method: "va", bank: "BCA" },
+  });
+  expect(draft.ok()).toBe(true);
+  const { ticket } = await draft.json();
+  const settlement = await request.post("/api/mock/deposits", {
+    headers,
+    data: { action: "confirm", ticket },
+  });
+  expect(settlement.ok()).toBe(true);
+  const buy = await request.get("/api/quotes/AAPL?amountIdrx=50000000");
+  expect(buy.ok()).toBe(true);
+  const { input, quotes } = await buy.json();
+  expect(input.amountAtomic).toBe("5000000000");
+  const apple = quotes.find((quote: { token: string }) => quote.token === "AAPLx");
+  expect(apple?.status).toBe("quoted");
+  const purchase = await request.post("/api/mock/orders", {
+    data: { quoteId: apple.quoteId, side: "buy" },
+  });
+  expect(purchase.ok()).toBe(true);
+  const sell = await request.get("/api/quotes/AAPL?side=sell&amountShares=3");
+  expect(sell.ok()).toBe(true);
+  const sale = (await sell.json()).quotes.find(
+    (quote: { token: string }) => quote.token === "AAPLx",
+  );
+  expect(Number(sale.output.amountAtomic)).toBeGreaterThan(1_000_000_000);
+});
+
 test("shows bank instructions for the selected virtual account without requesting a payment", async ({
   page,
 }) => {

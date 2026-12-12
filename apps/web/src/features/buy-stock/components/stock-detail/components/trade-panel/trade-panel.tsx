@@ -116,7 +116,7 @@ export function TradePanel({
     );
   }
 
-  if (requestError && !sell) {
+  if (requestError && !sell && requestError !== "INVALID_AMOUNT") {
     return (
       <section
         className="grid content-center justify-items-center gap-3.5 rounded-2xl border border-border-card bg-card px-6 py-12 text-center"

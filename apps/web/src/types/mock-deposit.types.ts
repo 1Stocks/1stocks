@@ -1,7 +1,12 @@
 export const mockDepositMethods = ["qris", "va"] as const;
 export const mockDepositBanks = ["BCA", "BNI", "BRI", "Mandiri"] as const;
 export const minMockDeposit = 20_000;
-export const maxMockDeposit = 5_000_000;
+
+export function isMockDepositAmount(amount: number) {
+  return (
+    Number.isSafeInteger(amount) && amount >= minMockDeposit && Number.isSafeInteger(amount * 100)
+  );
+}
 
 export type MockDepositMethod = (typeof mockDepositMethods)[number];
 export type MockDepositBank = (typeof mockDepositBanks)[number];

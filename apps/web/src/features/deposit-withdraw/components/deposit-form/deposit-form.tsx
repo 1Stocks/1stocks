@@ -16,12 +16,7 @@ import { SignInButton } from "@/features/account/components/sign-in-button";
 import { useActiveLocale } from "@/i18n/use-locale";
 import { formatRupiah } from "@/lib/formatters";
 import { HttpError } from "@/lib/http-client";
-import {
-  maxMockDeposit,
-  minMockDeposit,
-  mockDepositBanks,
-  type MockDepositMode,
-} from "@/types/mock-deposit.types";
+import { minMockDeposit, mockDepositBanks, type MockDepositMode } from "@/types/mock-deposit.types";
 
 import { useDepositForm } from "./use-deposit-form";
 
@@ -53,7 +48,6 @@ export function DepositForm({
     changeBank,
   } = useDepositForm(mode, initialAmount);
   const rp = (value: number) => formatRupiah(value, locale);
-  const limit = { min: rp(minMockDeposit), max: rp(maxMockDeposit) };
   const methodPicker = [
     { value: "va", label: t("virtualAccount"), Icon: Landmark },
     { value: "qris", label: "QRIS", Icon: QrCode },
@@ -70,7 +64,9 @@ export function DepositForm({
               label={funding("amount")}
               value={amountIdr}
               set={changeAmount}
-              warning={amountIdr > 0 && !valid ? t("limits", limit) : undefined}
+              warning={
+                amountIdr > 0 && !valid ? t("limits", { min: rp(minMockDeposit) }) : undefined
+              }
               presets={[100_000, 500_000, 1_000_000, 5_000_000].map((value) => ({
                 value,
                 label: rp(value),

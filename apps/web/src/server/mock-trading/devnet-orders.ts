@@ -14,7 +14,12 @@ import {
   type Address,
   type Blockhash,
 } from "@solana/kit";
-import { buildMockDevnetPurchase, verifyMockDevnetBuyer } from "@/lib/solana/mock-devnet-buy";
+import { fetchAllMaybeMint, TOKEN_PROGRAM_ADDRESS } from "@solana-program/token";
+import {
+  buildMockDevnetPurchase,
+  MAX_SPL_TOKEN_AMOUNT,
+  verifyMockDevnetBuyer,
+} from "@/lib/solana/mock-devnet-buy";
 import { assessIssuers } from "./assessment";
 import { MIN_BUY_ATOMIC, QUOTE_TTL_MS } from "./ledger";
 import { readMockValue, signMockValue } from "./ledger-store";
@@ -45,27 +50,40 @@ type Ticket = {
   lastValidBlockHeight: string;
 };
 
-// At this budget even the 18-decimal AAPLB mint fits in an SPL u64.
-const MAX_ORDER_ATOMIC = 1_000_000_000;
-
 export async function getMockDevnetQuotes(amount: string, owner: Address) {
   const assets = mockDevnetAssets();
   const secret = process.env.SOLANA_MOCK_MINT_AUTHORITY_KEYPAIR;
   if (!assets || !secret) return mockResponse({ code: "QUOTE_NOT_CONFIGURED" }, 503);
-  if (
-    Number(amount) < MIN_BUY_ATOMIC ||
-    Number(amount) > MAX_ORDER_ATOMIC ||
-    owner === assets.operator
-  ) {
+  if (Number(amount) < MIN_BUY_ATOMIC || owner === assets.operator) {
     return mockResponse({ code: "INVALID_AMOUNT" }, 400);
   }
   await assertMockDevnet();
-  const { value: lifetime } = await mockDevnetRpc
-    .getLatestBlockhash({ commitment: "confirmed" })
-    .send(rpcOptions());
+  const [{ value: lifetime }, mints] = await Promise.all([
+    mockDevnetRpc.getLatestBlockhash({ commitment: "confirmed" }).send(rpcOptions()),
+    fetchAllMaybeMint(
+      mockDevnetRpc,
+      Object.values(assets.stocks).map(({ mint }) => mint),
+      { commitment: "confirmed", ...rpcOptions() },
+    ),
+  ]);
   const fetchedAt = Date.now();
   const expiresAt = fetchedAt + QUOTE_TTL_MS;
-  const priced = priceBuy(mockQuoteProvider.market(new Date(fetchedAt), true), Number(amount));
+  const priced = priceBuy(
+    mockQuoteProvider.market(new Date(fetchedAt), true),
+    Number(amount),
+  ).filter(({ token, tokenAtomic }) => {
+    const stock = assets.stocks[token];
+    const mint = mints.find((account) => account.address === stock.mint);
+    return (
+      mint?.exists &&
+      mint.programAddress === TOKEN_PROGRAM_ADDRESS &&
+      mint.data.decimals === stock.decimals &&
+      Number.isSafeInteger(tokenAtomic) &&
+      tokenAtomic > 0 &&
+      mint.data.supply + BigInt(stockOutputAtomic(tokenAtomic, stock.decimals)) <=
+        MAX_SPL_TOKEN_AMOUNT
+    );
+  });
   const offers = priced.map((offer) => {
     const stock = assets.stocks[offer.token];
     const order: Ticket = {
@@ -150,14 +168,13 @@ export async function getMockDevnetSale(shares: string, owner: Address) {
 
   const sales = eligibleIssuers.flatMap(({ issuer, position }) => {
     const sale = priceIssuerSale(market, issuer, requestedShares);
-    return sale && sale.amountAtomic > 0 ? [{ token: issuer.token, sale, position }] : [];
+    return sale && Number.isSafeInteger(sale.amountAtomic) && sale.amountAtomic > 0
+      ? [{ token: issuer.token, sale, position }]
+      : [];
   });
   if (!sales.length) return mockResponse({ code: "SELL_TOO_SMALL" }, 400);
 
-  const withinLimit = sales.filter(({ sale }) => sale.amountAtomic <= MAX_ORDER_ATOMIC);
-  if (!withinLimit.length) return mockResponse({ code: "INVALID_AMOUNT" }, 400);
-
-  const covered = withinLimit.flatMap(({ token, sale, position }) => {
+  const covered = sales.flatMap(({ token, sale, position }) => {
     const asset = assets.stocks[token];
     const amountAtomic = stockOutputAtomic(sale.tokenAtomic, asset.decimals);
     return BigInt(amountAtomic) <= BigInt(position.amountAtomic)
@@ -206,8 +223,7 @@ export async function mockDevnetOrder(
     order.operator !== assets.operator ||
     order.idrx !== assets.idrx ||
     order.mint !== assets.stocks[order.token]?.mint ||
-    Number(order.payment) < (order.side === "sell" ? 1 : MIN_BUY_ATOMIC) ||
-    Number(order.payment) > MAX_ORDER_ATOMIC
+    Number(order.payment) < (order.side === "sell" ? 1 : MIN_BUY_ATOMIC)
   ) {
     return mockResponse({ code: "INVALID_QUOTE" }, 400);
   }
