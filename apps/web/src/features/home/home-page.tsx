@@ -9,6 +9,9 @@ import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AccountGreeting } from "@/features/account/components/account-details";
+import { EARN_APY } from "@/features/earn";
+import { useActiveLocale } from "@/i18n/use-locale";
+import { formatNumber } from "@/lib/formatters";
 import type { HomeDashboardData } from "@/types/home.types";
 import { FeaturedStockCard } from "./components/featured-stock-card";
 import { MarketToday } from "./components/market-today";
@@ -16,8 +19,6 @@ import { TotalAssetsCard } from "./components/total-assets-card";
 import { homeView } from "./model/home-view";
 import { useHome } from "./use-home";
 import styles from "./home.module.css";
-import { useActiveLocale } from "@/i18n/use-locale";
-import { formatNumber } from "@/lib/formatters";
 
 function HomeLoadingSkeleton() {
   return (
@@ -37,22 +38,24 @@ function HomeLoadingSkeleton() {
   );
 }
 
-function EarnPromo({ apy }: { apy: number }) {
+function EarnPromo() {
   const t = useTranslations("home");
   const locale = useActiveLocale();
-  const label = `${formatNumber(apy, locale, { maximumFractionDigits: 2 })}% APY`;
   return (
-    <section className="grid gap-4 rounded-2xl border border-border bg-card p-5">
+    <section
+      className="grid gap-3 rounded-[14px] border border-success/25 bg-card bg-[linear-gradient(135deg,color-mix(in_srgb,var(--success)_7%,transparent),transparent_60%)] p-[18px]"
+      aria-label={t("earnTitle")}
+    >
       <div className="flex items-center gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-primary">
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-success/12 text-success">
           <Sprout className="size-5" />
         </span>
         <div className="mr-auto grid gap-0.5">
-          <h2 className="font-semibold">{t("earnTitle")}</h2>
+          <h2 className="font-serif text-xl">{t("earnTitle")}</h2>
           <p className="text-xs text-muted-foreground">{t("earnSubtitle")}</p>
         </div>
-        <span className="text-sm font-medium whitespace-nowrap text-success tabular-nums">
-          {label}
+        <span className="font-mono text-success">
+          {formatNumber(EARN_APY / 100, locale, { style: "percent", minimumFractionDigits: 2 })}
         </span>
       </div>
       <Button variant="outline" nativeButton={false} render={<Link href="/earn" />}>
@@ -62,12 +65,12 @@ function EarnPromo({ apy }: { apy: number }) {
   );
 }
 
-function RightColumn({ data, earn }: { data: HomeDashboardData; earn?: boolean }) {
+function RightColumn({ data }: { data: HomeDashboardData }) {
   return (
     <div className={`grid content-start gap-4 ${styles.reveal}`}>
       <FeaturedStockCard stock={data.featuredStock} />
       <MarketToday />
-      {earn ? <EarnPromo apy={data.earnApyPct} /> : null}
+      <EarnPromo />
     </div>
   );
 }
@@ -179,7 +182,7 @@ export function HomePage({ mockDevnet = false }: { mockDevnet?: boolean }) {
     <div className={`grid gap-4.5 ${styles.reveal}`}>
       <header>
         <h1 className="sr-only">{t("title")}</h1>
-        <p className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+        <p className="text-xl font-semibold tracking-tight sm:text-2xl">
           <AccountGreeting />
         </p>
       </header>
@@ -221,7 +224,7 @@ export function HomePage({ mockDevnet = false }: { mockDevnet?: boolean }) {
             }
           />
         )}
-        <RightColumn data={data} earn={view === "portfolio" && data.earnApyPct > 0} />
+        <RightColumn data={data} />
       </div>
     </div>
   );

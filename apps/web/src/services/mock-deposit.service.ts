@@ -15,7 +15,7 @@ async function request<T>(body: object, accessToken?: string | null): Promise<T>
         "Content-Type": "application/json",
         ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       },
-      timeoutMs: 20_000,
+      timeoutMs: 30_000,
       body: JSON.stringify(body),
     });
   return accessToken ? post() : (navigator.locks?.request("1stocks-mock-ledger", post) ?? post());

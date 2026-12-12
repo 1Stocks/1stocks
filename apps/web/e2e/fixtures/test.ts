@@ -4,7 +4,7 @@ import { tradingProfileFixture } from "./trading-profile";
 const externalService =
   /https?:\/\/(?:[^/]+\.)?(?:privy\.io|li\.fi|li\.quest|openai\.com|solana\.com|helius\.dev|helius-rpc\.com|quiknode\.pro|alchemy\.com|ankr\.com)(?:\/|$)/i;
 
-const tradingView = /https?:\/\/(?:[^/]+\.)?tradingview\.com\//i;
+const tradingView = /https?:\/\/(?:[^/]+\.)?(?:tradingview|tradingview-widget)\.com\//i;
 
 export const test = base.extend({
   page: async ({ page }, expose) => {

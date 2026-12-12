@@ -6,11 +6,12 @@ import {
   ledgerStatus,
   QUOTE_TTL_MS,
   SETTLEMENT_MS,
+  TOKEN_SCALE,
   type Ledger,
   type LedgerCommand,
 } from "./ledger";
 import { readMockValue, signMockValue } from "./ledger-store";
-import { mockQuoteProvider, priceBuy, priceSell } from "./quote-provider";
+import { mockQuoteProvider, priceBuy, priceIssuerSale, priceSell } from "./quote-provider";
 import type { MockOrderReceipt } from "@/types/mock-trading.types";
 
 type Ticket = { owner: string; order: LedgerCommand };
@@ -60,6 +61,28 @@ export function mockSellQuote(shares: string, ledger: Ledger, secret: string, no
   const expiresAt = now + QUOTE_TTL_MS;
   const command = { ...sale, id: randomUUID(), type: "sell", expiresAt } as const;
   return { ...sale, quoteId: signQuote(command, ledger, secret), expiresAt };
+}
+
+export function mockIssuerSellQuotes(shares: string, ledger: Ledger, secret: string, now: number) {
+  const market = mockQuoteProvider.market(new Date(now));
+  const expiresAt = now + QUOTE_TTL_MS;
+  return market.issuers.flatMap((issuer) => {
+    const { token } = issuer;
+    const position = ledger.positions[token];
+    if (!position) return [];
+    const sale = priceIssuerSale(market, issuer, Number(shares));
+    if (!sale || sale.amountAtomic <= 0 || sale.tokenAtomic > position.tokenAtomic) return [];
+    const order: LedgerCommand = {
+      id: randomUUID(),
+      type: "sell",
+      amountAtomic: sale.amountAtomic,
+      feeAtomic: sale.feeAtomic,
+      shares: (sale.tokenAtomic / TOKEN_SCALE) * issuer.multiplier,
+      lots: { [token]: sale.tokenAtomic },
+      expiresAt,
+    };
+    return [{ ...sale, token, quoteId: signQuote(order, ledger, secret) }];
+  });
 }
 
 export function executeMockQuote(

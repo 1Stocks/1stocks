@@ -75,7 +75,13 @@ function BuyStockFlow({
   canQuote: boolean;
   owner?: string;
 }) {
-  const flow = useBuyStock(symbol, owner);
+  const session = useWalletSession();
+  const managed = session.status === "signed-in" && Boolean(session.managedDevnet);
+  const flow = useBuyStock(
+    symbol,
+    owner,
+    managed && session.status === "signed-in" ? session.getAccessToken : undefined,
+  );
   const step = flow.step;
   switch (step.name) {
     case "detail":
@@ -114,6 +120,8 @@ function BuyStockFlow({
           onBack={flow.backToCompare}
           onRefresh={() => flow.reloadQuotes("review")}
           onConfirm={flow.confirm}
+          owner={owner}
+          managed={managed}
         />
       );
     case "result":

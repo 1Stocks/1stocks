@@ -206,6 +206,12 @@
 #privy-dialog {
   font-family: var(--font-inter), system-ui, sans-serif;
 }
+
+/* Privy 3.52.1 gives the transaction receipt icon the same color as its background. */
+#privy-dialog svg[stroke="var(--privy-color-success)"] {
+  stroke: var(--privy-color-icon-success);
+}
+
 [hidden] {
   display: none !important;
 }
@@ -321,7 +327,7 @@
     transform: translateX(0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translateX(calc(-100% / var(--ticker-copies, 2)));
   }
 }
 

@@ -17,7 +17,7 @@ const risks = [
 ] as const;
 
 export function RiskAcknowledgment() {
-  const t = useTranslations("simulation");
+  const t = useTranslations("flowCopy");
   const p = useTranslations("product");
   const session = useWalletSession();
   const router = useRouter();

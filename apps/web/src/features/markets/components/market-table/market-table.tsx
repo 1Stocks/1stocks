@@ -5,10 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { SparklineSvg } from "@/components/common/sparkline-svg";
+import { MarketPriceSource } from "@/components/common/market-price-source";
+import { MarketPriceValue } from "@/components/common/market-price-value";
 import { ExchangeLogo } from "@/components/common/exchange-logo";
 import { StockLogo } from "@/components/common/stock-logo";
-import { Badge } from "@/components/ui/badge";
+import { SparklineSvg } from "@/components/common/sparkline-svg";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -35,10 +36,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useActiveLocale } from "@/i18n/use-locale";
-import { formatNumber, formatRupiah } from "@/lib/formatters";
+import { formatNumber } from "@/lib/formatters";
 import styles from "../../markets.module.css";
 import { cn } from "@/lib/utils";
-import type { MarketSortDir, MarketSortField, MarketStockItem } from "@/types/markets.types";
+import type {
+  MarketSortDir,
+  MarketSortField,
+  MarketStockItem,
+  MarketPrice,
+} from "@/types/markets.types";
 
 function SortHeaderButton({
   label,
@@ -75,8 +81,62 @@ function SortHeaderButton({
   );
 }
 
+function MarketActions({ stock }: { stock: MarketStockItem }) {
+  const t = useTranslations("markets");
+
+  return (
+    <div className="inline-flex items-center justify-end gap-2">
+      <Button
+        size="sm"
+        className="h-8 px-4 font-semibold"
+        nativeButton={false}
+        render={<Link href={stock.href} aria-label={`${t("buyAction")} ${stock.ticker}`} />}
+      >
+        {t("buyAction")}
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        className="h-8 px-4"
+        nativeButton={false}
+        render={
+          <Link
+            href={`${stock.href}?side=sell`}
+            aria-label={`${t("sellAction")} ${stock.ticker}`}
+          />
+        }
+      >
+        {t("sellAction")}
+      </Button>
+    </div>
+  );
+}
+
+function MarketTrend({ stock, compact = false }: { stock: MarketStockItem; compact?: boolean }) {
+  const t = useTranslations("markets");
+  const { sparkline, sparklineSource } = stock;
+  if (sparkline.length < 2) return null;
+
+  const positive = sparkline[sparkline.length - 1] >= sparkline[0];
+  return (
+    <span
+      role="img"
+      aria-label={t("sevenDayTrend", { ticker: stock.ticker })}
+      title={sparklineSource === "prototype" ? t("prototypePrice") : "Twelve Data"}
+    >
+      <SparklineSvg
+        values={sparkline}
+        positive={positive}
+        width={compact ? 68 : 96}
+        height={compact ? 18 : 28}
+      />
+    </span>
+  );
+}
+
 export function MarketTable({
   items,
+  priceFor,
   total,
   sort,
   dir,
@@ -87,6 +147,7 @@ export function MarketTable({
   onResetFilters,
 }: {
   items: MarketStockItem[];
+  priceFor: (symbol: string) => MarketPrice | null;
   total: number;
   sort: MarketSortField | null;
   dir: MarketSortDir;
@@ -175,7 +236,9 @@ export function MarketTable({
                 </TableHeader>
                 <TableBody className={styles.rows}>
                   {items.map((stock) => {
-                    const isPositive = (stock.change24hPct ?? 0) >= 0;
+                    const price = priceFor(stock.ticker);
+                    const change = price?.changePct ?? null;
+                    const isPositive = (change ?? 0) >= 0;
                     return (
                       <TableRow
                         key={stock.id}
@@ -199,18 +262,16 @@ export function MarketTable({
                               <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                                 {stock.ticker} <ExchangeLogo code={stock.exchange} size={12} />{" "}
                                 {stock.exchange}
-                                {stock.demo && (
-                                  <Badge variant="outline" className="h-4 px-1 text-[10px]">
-                                    {t("demoBadge")}
-                                  </Badge>
-                                )}
                               </span>
                             </div>
                           </Link>
                         </TableCell>
-                        <TableCell className="text-right font-mono font-medium tabular-nums">
-                          {stock.priceIdr !== null ? (
-                            formatRupiah(stock.priceIdr, locale)
+                        <TableCell
+                          className="text-right font-mono font-medium tabular-nums"
+                          data-reference-price={stock.ticker}
+                        >
+                          {price ? (
+                            <MarketPriceValue price={price} />
                           ) : (
                             <span
                               className="text-muted-foreground"
@@ -219,9 +280,14 @@ export function MarketTable({
                               —
                             </span>
                           )}
+                          {price && price.source !== "demo" && (
+                            <span className="mt-0.5 block font-sans text-[10px] font-normal text-muted-foreground">
+                              <MarketPriceSource price={price} />
+                            </span>
+                          )}
                         </TableCell>
                         <TableCell className="text-right font-mono font-medium tabular-nums">
-                          {stock.change24hPct !== null ? (
+                          {change !== null ? (
                             <span
                               className={cn(
                                 "rounded-md px-1.5 py-0.5",
@@ -231,7 +297,7 @@ export function MarketTable({
                               )}
                             >
                               {isPositive ? "+" : "-"}
-                              {formatNumber(Math.abs(stock.change24hPct), locale, {
+                              {formatNumber(Math.abs(change), locale, {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2,
                               })}
@@ -251,43 +317,13 @@ export function MarketTable({
                         </TableCell>
                         <TableCell>
                           {stock.sparkline.length > 1 ? (
-                            <SparklineSvg
-                              values={stock.sparkline}
-                              width={96}
-                              height={28}
-                              positive={isPositive}
-                            />
-                          ) : null}
+                            <MarketTrend stock={stock} />
+                          ) : (
+                            <span className="text-muted-foreground">—</span>
+                          )}
                         </TableCell>
                         <TableCell className="pr-6 text-right">
-                          {stock.available ? (
-                            <div className="inline-flex items-center justify-end gap-2">
-                              <Button
-                                size="sm"
-                                className="h-8 px-4 font-semibold"
-                                nativeButton={false}
-                                render={<Link href={stock.href} />}
-                              >
-                                {t("buyAction")}
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="h-8 px-4"
-                                nativeButton={false}
-                                render={<Link href={`${stock.href}?side=sell`} />}
-                              >
-                                {t("sellAction")}
-                              </Button>
-                            </div>
-                          ) : (
-                            <Badge
-                              variant="outline"
-                              className="border-border text-muted-foreground"
-                            >
-                              {t("detailsAction")}
-                            </Badge>
-                          )}
+                          <MarketActions stock={stock} />
                         </TableCell>
                       </TableRow>
                     );
@@ -297,43 +333,55 @@ export function MarketTable({
             </div>
 
             <ItemGroup className={cn("gap-0 md:hidden", styles.rows)}>
-              {items.map((stock) => (
-                <Item
-                  key={stock.id}
-                  variant="default"
-                  className="rounded-none border-0 border-b border-border/60 px-3 py-3.5 sm:px-4"
-                  role="listitem"
-                  render={<Link href={stock.href} />}
-                >
-                  <ItemMedia>
-                    <StockLogo symbol={stock.ticker} src={stock.demo ? null : stock.logoUrl} />
-                  </ItemMedia>
-                  <ItemContent>
-                    <ItemTitle>{stock.name}</ItemTitle>
-                    <ItemDescription>
-                      {stock.ticker} <ExchangeLogo code={stock.exchange} size={12} />{" "}
-                      {stock.exchange}
-                      {stock.demo && ` · ${t("demoBadge")}`}
-                    </ItemDescription>
-                  </ItemContent>
-                  <div className="grid shrink-0 justify-items-end gap-1">
-                    <span className="font-mono text-xs tabular-nums">
-                      {stock.priceIdr === null ? "—" : formatRupiah(stock.priceIdr, locale)}
-                    </span>
-                    {stock.change24hPct !== null && (
-                      <span
-                        className={cn(
-                          "font-mono text-xs tabular-nums",
-                          stock.change24hPct < 0 ? "text-destructive" : "text-success",
+              {items.map((stock) => {
+                const price = priceFor(stock.ticker);
+                const change = price?.changePct ?? null;
+                return (
+                  <div key={stock.id} role="listitem" className="border-b border-border/60">
+                    <Item
+                      variant="default"
+                      className="rounded-none border-0 px-3 py-3.5 sm:px-4"
+                      render={<Link href={stock.href} />}
+                    >
+                      <ItemMedia>
+                        <StockLogo symbol={stock.ticker} src={stock.demo ? null : stock.logoUrl} />
+                      </ItemMedia>
+                      <ItemContent>
+                        <ItemTitle>{stock.name}</ItemTitle>
+                        <ItemDescription>
+                          {stock.ticker} <ExchangeLogo code={stock.exchange} size={12} />{" "}
+                          {stock.exchange}
+                        </ItemDescription>
+                      </ItemContent>
+                      <div className="grid shrink-0 justify-items-end gap-1">
+                        <span className="font-mono text-xs tabular-nums">
+                          <MarketPriceValue price={price} />
+                        </span>
+                        {price && price.source !== "demo" && (
+                          <span className="text-[10px] text-muted-foreground">
+                            <MarketPriceSource price={price} />
+                          </span>
                         )}
-                      >
-                        {stock.change24hPct >= 0 ? "+" : ""}
-                        {formatNumber(stock.change24hPct, locale, { maximumFractionDigits: 2 })}%
-                      </span>
-                    )}
+                        {change !== null && (
+                          <span
+                            className={cn(
+                              "font-mono text-xs tabular-nums",
+                              change < 0 ? "text-destructive" : "text-success",
+                            )}
+                          >
+                            {change >= 0 ? "+" : ""}
+                            {formatNumber(change, locale, { maximumFractionDigits: 2 })}%
+                          </span>
+                        )}
+                        <MarketTrend stock={stock} compact />
+                      </div>
+                    </Item>
+                    <div className="flex justify-end px-3 pb-3 sm:px-4">
+                      <MarketActions stock={stock} />
+                    </div>
                   </div>
-                </Item>
-              ))}
+                );
+              })}
             </ItemGroup>
 
             <div

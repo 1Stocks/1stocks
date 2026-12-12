@@ -4,6 +4,7 @@ import type { QuotedToken } from "./quote-display";
 export type BuyStockOfferKey =
   | "decisions.recommendedTitle"
   | "decisions.recommendedDetail"
+  | "decisions.highestProceeds"
   | "decisions.onlyTitle"
   | "decisions.onlyDetail"
   | "decisions.noRoutesTitle"
@@ -39,6 +40,10 @@ export type ErrorOfferKey =
   | "devnetOrderAlreadySettled"
   | "devnetSignatureRequired"
   | "devnetOrderFailed"
+  | "sellPositionLimit"
+  | "sellTooSmall"
+  | "sellReserveLow"
+  | "devnetQuoteUnavailable"
   | "quote.noRoute"
   | "quote.timeout"
   | "quote.rateLimited"

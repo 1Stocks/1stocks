@@ -1,6 +1,7 @@
 import { fetchJson } from "@/lib/http-client";
 import type {
   MarketCategory,
+  MarketPrices,
   MarketExchange,
   MarketSortDir,
   MarketSortField,
@@ -42,4 +43,7 @@ export async function getMarkets({
     cache: "no-store",
     timeoutMs: 8_000,
   });
+}
+export function getMarketPrices(signal?: AbortSignal) {
+  return fetchJson<MarketPrices>(`${endpoint.MARKETS}/prices`, { signal, cache: "no-store" });
 }

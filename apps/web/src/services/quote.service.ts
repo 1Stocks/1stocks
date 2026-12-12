@@ -3,6 +3,7 @@ import type { QuoteProblem, TradingQuotes } from "@/types/quote.types";
 import endpoint from "./endpoint.constant";
 
 const QUOTE_TIMEOUT_MS = 12_000;
+const SALE_QUOTE_TIMEOUT_MS = 20_000;
 
 export class QuoteRequestError extends Error {
   readonly code: QuoteProblem;
@@ -24,6 +25,11 @@ function isTimeout(error: unknown) {
 
 function problemCode(error: HttpError): QuoteProblem {
   switch (error.code) {
+    case "NO_ROUTE":
+    case "SELL_POSITION_LIMIT":
+    case "SELL_TOO_SMALL":
+    case "SELL_RESERVE_LOW":
+    case "RPC_UNAVAILABLE":
     case "QUOTE_NOT_CONFIGURED":
     case "SIDE_NOT_SUPPORTED":
     case "INVALID_AMOUNT":
@@ -58,7 +64,7 @@ export async function requestQuotes({
     return await fetchJson<TradingQuotes>(`${endpoint.QUOTES}/${symbol}?${query}`, {
       signal,
       cache: "no-store",
-      timeoutMs: QUOTE_TIMEOUT_MS,
+      timeoutMs: side === "sell" ? SALE_QUOTE_TIMEOUT_MS : QUOTE_TIMEOUT_MS,
     });
   } catch (error) {
     if (isQuoteAbort(error)) throw error;

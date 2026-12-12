@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { SparklineSvg } from "@/components/common/sparkline-svg";
-import styles from "../../home.module.css";
+import { MarketPriceSource } from "@/components/common/market-price-source";
+import { MarketPriceValue } from "@/components/common/market-price-value";
 import { ExchangeLogo } from "@/components/common/exchange-logo";
 import { StockLogo } from "@/components/common/stock-logo";
 import { Button } from "@/components/ui/button";
+import { useMarketPrices } from "@/hooks/use-market-prices";
 import { useActiveLocale } from "@/i18n/use-locale";
-import { formatNumber, formatRupiah } from "@/lib/formatters";
+import { formatNumber } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { FeaturedStock } from "@/types/home.types";
 
@@ -17,11 +18,17 @@ const card = "rounded-2xl border border-border bg-card p-6";
 export function FeaturedStockCard({ stock }: { stock: FeaturedStock }) {
   const t = useTranslations("home");
   const locale = useActiveLocale();
-  const up = stock.change24hPct >= 0;
-  const change = `${up ? "+" : "−"}${formatNumber(Math.abs(stock.change24hPct), locale, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}%`;
+  const priceFor = useMarketPrices();
+  const price = priceFor(stock.symbol);
+  const up = (price?.changePct ?? 0) >= 0;
+  const change =
+    price?.changePct == null
+      ? null
+      : `${formatNumber(price.changePct, locale, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+          signDisplay: "exceptZero",
+        })}%`;
 
   return (
     <section className={cn(card, "grid gap-3")} aria-labelledby="featured-stock-heading">
@@ -41,21 +48,27 @@ export function FeaturedStockCard({ stock }: { stock: FeaturedStock }) {
             </p>
           </div>
         </div>
-        <SparklineSvg values={stock.sparkline} positive={up} className={styles.sparkline} />
       </div>
       <div className="flex items-center justify-between gap-3">
         <p className="text-[28px] leading-none font-semibold tracking-tight text-foreground tabular-nums">
-          {formatRupiah(stock.priceIdr, locale)}
+          <MarketPriceValue price={price} />
         </p>
-        <span
-          className={cn(
-            "rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
-            up ? "bg-alert-success text-success" : "bg-alert-destructive text-destructive",
-          )}
-        >
-          {change}
-        </span>
+        {change && (
+          <span
+            className={cn(
+              "rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
+              up ? "bg-alert-success text-success" : "bg-alert-destructive text-destructive",
+            )}
+          >
+            {change}
+          </span>
+        )}
       </div>
+      {price && price.source !== "demo" && (
+        <p className="text-[11px] text-muted-foreground">
+          <MarketPriceSource price={price} />
+        </p>
+      )}
       <Button
         nativeButton={false}
         render={<Link href={stock.href} />}

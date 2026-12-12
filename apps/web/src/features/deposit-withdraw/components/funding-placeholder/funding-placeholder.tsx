@@ -24,7 +24,7 @@ export function FundingPage({
 }) {
   const t = useTranslations("depositWithdraw");
   const product = useTranslations("product");
-  const copy = useTranslations("simulation");
+  const copy = useTranslations("flowCopy");
   const locale = useActiveLocale();
   const session = useWalletSession();
   const owner = mockDevnet ? walletSolanaAddress(session) : undefined;
@@ -97,22 +97,26 @@ export function FundingPage({
               <AlertDescription>{detail}</AlertDescription>
             </Alert>
             {withdrawal ? (
-              <Button
-                nativeButton={false}
-                variant="outline"
-                render={<Link href="/settings/accounts" />}
-              >
-                <Landmark data-icon="inline-start" />
-                {product("payoutAccounts")}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  nativeButton={false}
+                  variant="outline"
+                  render={<Link href="/settings/accounts" />}
+                >
+                  <Landmark data-icon="inline-start" />
+                  {product("payoutAccounts")}
+                </Button>
+              </div>
             ) : (
-              <Button
-                nativeButton={false}
-                variant="outline"
-                render={<Link href="/history?jenis=deposit" />}
-              >
-                {product("depositHistory")}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  nativeButton={false}
+                  variant="outline"
+                  render={<Link href="/history?jenis=deposit" />}
+                >
+                  {product("depositHistory")}
+                </Button>
+              </div>
             )}
           </Panel>
           {owner && (

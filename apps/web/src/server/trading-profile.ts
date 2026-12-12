@@ -15,7 +15,7 @@ import {
 import { readMockLiveActivityEnabled } from "@/features/buy-stock/model/live-activity-flag";
 import { xstocksLogoForProducts } from "@/features/buy-stock/model/stock-logo-url";
 import { isUsEquitySessionOpen } from "@/features/buy-stock/model/market-session";
-import { stockMarketMeta } from "@/mocks/markets.mock";
+import { stockMarketExchange, stockMarketMeta } from "@/mocks/markets.mock";
 import type { TradingIssuer, TradingProfile } from "@/types/trading-profile.types";
 
 const DEFAULT_MIN_ORDER_IDR = 50_000;
@@ -49,7 +49,7 @@ export function buildTradingProfile(symbol: string, now = new Date()): TradingPr
     referencePriceIdr !== null && referencePriceUsd !== null && referencePriceUsd > 0
       ? Math.round(referencePriceIdr / referencePriceUsd)
       : null;
-  const exchange = meta?.exchange ?? null;
+  const exchange = stockMarketExchange(instrument.ticker);
 
   return {
     ticker: instrument.ticker,

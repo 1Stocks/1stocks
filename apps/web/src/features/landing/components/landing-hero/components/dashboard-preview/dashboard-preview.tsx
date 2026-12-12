@@ -1,73 +1,150 @@
+"use client";
+
+import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  ChartNoAxesCombined,
+  History,
+  House,
+} from "lucide-react";
 import Image from "next/image";
-import type { CSSProperties } from "react";
-import { getTranslations } from "next-intl/server";
-import styles from "../../../../landing.module.css";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+} from "@/components/ui/select";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { useActiveLocale } from "@/i18n/use-locale";
+import { formatNumber, formatRupiah } from "@/lib/formatters";
+import { SampleChart } from "../../../sample-chart";
+import { demoSides, demoStocks } from "./dashboard-preview.constants";
+import styles from "./dashboard-preview.module.css";
+import { useDashboardPreview } from "./use-dashboard-preview";
 
-const chartBars = [
-  18, 24, 15, 22, 34, 24, 31, 23, 34, 39, 24, 43, 48, 30, 40, 51, 39, 60, 52, 73, 58, 75, 64, 80,
-];
-const metrics = [
-  ["apple", "Rp5.857.470"],
-  ["capital", "Rp52.480 T"],
-  ["volume", "Rp142,8 M"],
-  ["change", "+0,91%"],
+const sidebar = [
+  { key: "home", Icon: House },
+  { key: "funding", Icon: ArrowDownToLine },
+  { key: "markets", Icon: ChartNoAxesCombined },
+  { key: "history", Icon: History },
+  { key: "earn", Icon: ArrowUpFromLine },
 ] as const;
-const sidebar = ["home", "funding", "markets", "history", "earn"] as const;
 
-export async function DashboardPreview() {
-  const t = await getTranslations("landing.goldify.preview");
+export function DashboardPreview() {
+  const locale = useActiveLocale();
+  const t = useTranslations("landing.goldify.preview");
+  const { stock, variation, setSymbol, side, setSide, amount, changeAmount } =
+    useDashboardPreview();
+  const metrics = [
+    { label: stock.symbol + " / IDR", value: formatRupiah(stock.price, locale) },
+    {
+      label: t("metrics.capital"),
+      value: formatRupiah(stock.cap, locale, { notation: "compact" }),
+    },
+    {
+      label: t("metrics.volume"),
+      value: formatRupiah(stock.volume, locale, { notation: "compact" }),
+    },
+    {
+      label: t("metrics.change"),
+      value: formatNumber(stock.change, locale, {
+        style: "percent",
+        signDisplay: "always",
+        maximumFractionDigits: 2,
+      }),
+    },
+  ];
+  const shares = formatNumber(amount / stock.price, locale, { maximumFractionDigits: 4 });
+
   return (
-    <figure className={styles.dashboard}>
-      <figcaption className="sr-only">{t("label")}</figcaption>
-      <div className={styles.dashboardContents} aria-hidden="true">
-        <aside className={styles.dashboardSide}>
-          <Image src="/brand/logo-dark.svg" width={99} height={28} alt="" />
-          <span>AAPL / IDR</span>
-          {sidebar.map((key) => (
-            <p key={key}>{t(`nav.${key}`)}</p>
-          ))}
-        </aside>
-        <div className={styles.dashboardMain}>
-          <div className={styles.metrics}>
-            {metrics.map(([key, value]) => (
-              <div key={key}>
-                <p>{t(`metrics.${key}`)}</p>
-                <strong>{value}</strong>
-              </div>
-            ))}
-          </div>
-          <div className={styles.tradeGrid}>
-            <div className={styles.tradeCard}>
-              <strong>AAPL / IDR</strong>
-              <p>{t("balance")}</p>
-              <strong>Rp12.480.000</strong>
-              <div className={styles.tradeTabs}>
-                <span>{t("sell")}</span>
-                <span>{t("buy")}</span>
-              </div>
-              <p>{t("amount")}</p>
-              <strong>Rp1.000.000</strong>
-              <p>{t("estimate")}</p>
-              <strong>0,1698 AAPL</strong>
-            </div>
-            <div className={styles.marketChart}>
-              <p>AAPL / IDR · 24H</p>
-              <Image
-                src="/landing/goldify/figma/hero-chart-line.svg"
-                alt=""
-                width={497}
-                height={167}
-                className={styles.sparkline}
-              />
-              <div className={styles.volume}>
-                {chartBars.map((height, index) => (
-                  <i key={index} style={{ "--bar-height": `${height}%` } as CSSProperties} />
+    <section className={styles.dashboard} aria-label={t("label")}>
+      <aside className={styles.sidebar} aria-hidden="true">
+        <Image src="/brand/logo-dark.svg" width={90} height={26} alt="" />
+        {sidebar.map(({ key, Icon }) => (
+          <span key={key}>
+            <Icon size={14} /> {t(`nav.${key}`)}
+          </span>
+        ))}
+      </aside>
+      <div className={styles.body}>
+        <header className={styles.header}>
+          <span>{t("demo")}</span>
+          <Select
+            value={stock.symbol}
+            onValueChange={(value) => {
+              if (value) setSymbol(value);
+            }}
+          >
+            <SelectTrigger aria-label={t("stock")} className={styles.stock}>
+              {stock.symbol} ({stock.name})
+            </SelectTrigger>
+            <SelectContent align="end" alignItemWithTrigger={false}>
+              <SelectGroup>
+                {demoStocks.map(({ symbol, name }) => (
+                  <SelectItem key={symbol} value={symbol}>
+                    {symbol} ({name})
+                  </SelectItem>
                 ))}
-              </div>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </header>
+        <dl className={styles.metrics}>
+          {metrics.map(({ label, value }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
             </div>
+          ))}
+        </dl>
+        <div className={styles.grid}>
+          <div className={styles.order}>
+            <h2>{stock.symbol} / IDR</h2>
+            <div className={styles.balance}>
+              <span>{t("balance")}</span>
+              <strong>{formatRupiah(12_400_000, locale)}</strong>
+            </div>
+            <ToggleGroup
+              value={[side]}
+              aria-label={t("side")}
+              className={styles.sides}
+              onValueChange={([value]) => {
+                const selected = demoSides.find((item) => item === value);
+                if (selected) setSide(selected);
+              }}
+            >
+              {demoSides.map((value) => (
+                <ToggleGroupItem key={value} value={value} data-side={value}>
+                  {t(value)}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+            <dl className={styles.amounts}>
+              <div>
+                <dt>{t("amount")}</dt>
+                <dd>
+                  <strong>{formatRupiah(amount, locale)}</strong>
+                  <Button size="sm" variant="ghost" onClick={changeAmount}>
+                    {t("changeAmount")}
+                  </Button>
+                </dd>
+              </div>
+              <div>
+                <dt>{t(side === "buy" ? "estimate" : "sharesSold")}</dt>
+                <dd>
+                  <strong>
+                    {shares} {stock.symbol}
+                  </strong>
+                </dd>
+              </div>
+            </dl>
           </div>
+          <SampleChart symbol={stock.symbol} variation={variation} />
         </div>
       </div>
-    </figure>
+    </section>
   );
 }

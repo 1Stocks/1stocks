@@ -79,42 +79,14 @@ test.describe("stock detail", () => {
     await expect(page.getByRole("textbox", { name: "Jumlah" })).toBeVisible();
   });
 
-  test("buys a non-Apple stock with the selected demo issuer and retains the holding", async ({
+  test("keeps other stocks on the standard detail page with area and candle charts", async ({
     page,
   }) => {
-    let liveQuoteCalls = 0;
-    await page.route("**/api/quotes/**", (route) => {
-      liveQuoteCalls++;
-      return route.abort();
-    });
-    await page.goto("/stocks/tsla");
-    await expect(page.getByText("Simulasi · tanpa dana nyata")).toBeVisible();
+    await page.unroute("**/api/stocks/**/profile");
+    await page.goto("/stocks/tsla?demo=1");
+    await expect(page.getByRole("heading", { level: 1, name: /Tesla/ })).toBeVisible();
     await expect(page.getByRole("button", { name: "Area", exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Rp1.000.000", exact: true }).click();
-    await page.getByRole("button", { name: "Tinjau estimasi", exact: true }).click();
-    await page.getByRole("button", { name: "TSLAx", exact: true }).click();
-    await page.getByRole("button", { name: "Tinjau estimasi", exact: true }).click();
-    await expect(page.getByText("TSLAx · xStocks (Kraken)")).toBeVisible();
-    await page.getByRole("button", { name: "Konfirmasi beli", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Pembelian berhasil" })).toBeVisible();
-    await page.getByRole("button", { name: "Lihat portofolio" }).click();
-    await expect(page).toHaveURL(/\/portfolio\?demo=1$/);
-    await expect(page.getByRole("cell", { name: "TSLAx", exact: true })).toBeVisible();
-    await page.reload();
-    await expect(page.getByRole("cell", { name: "TSLAx", exact: true })).toBeVisible();
-
-    await page.goto("/earn");
-    await expect(page.getByText("2,29% APY", { exact: true }).first()).toBeVisible();
-    await page.getByRole("spinbutton", { name: "Jumlah saham" }).fill("0.01");
-    await page.getByRole("button", { name: "Tinjau estimasi", exact: true }).click();
-    const earnReview = page.getByRole("dialog", { name: "Konfirmasi simpan" });
-    await expect(earnReview.getByText("0,01 TSLA")).toBeVisible();
-    await earnReview.getByRole("checkbox", { name: /saya memahami risiko/i }).click();
-    await earnReview.getByRole("button", { name: "Konfirmasi", exact: true }).click();
-    await expect(page.getByRole("dialog", { name: "Berhasil disimpan" })).toBeVisible();
-    await page.reload();
-    await expect(page.getByText("Posisi Earn", { exact: true })).toBeVisible();
-    expect(liveQuoteCalls).toBe(0);
+    await expect(page.getByText("Simulasi · tanpa dana nyata")).toHaveCount(0);
   });
 
   test("quote endpoint rejects an invalid amount and an invalid sell amount", async ({

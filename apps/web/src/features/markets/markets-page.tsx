@@ -13,12 +13,12 @@ import { useMarkets } from "./use-markets";
 export function MarketsPage({ initialQuery = "" }: { initialQuery?: string }) {
   const t = useTranslations("markets");
   const common = useTranslations("common");
-  const product = useTranslations("product");
   const nav = useTranslations("navigation");
   const {
     query,
     setQuery,
     items,
+    priceFor,
     total,
     countsByCategory,
     isLoading,
@@ -87,6 +87,7 @@ export function MarketsPage({ initialQuery = "" }: { initialQuery?: string }) {
         ) : (
           <MarketTable
             items={items}
+            priceFor={priceFor}
             total={total}
             sort={sort}
             dir={dir}
@@ -98,8 +99,6 @@ export function MarketsPage({ initialQuery = "" }: { initialQuery?: string }) {
           />
         )}
       </section>
-
-      <p className="text-xs text-muted-foreground">{product("marketReference")}</p>
     </div>
   );
 }

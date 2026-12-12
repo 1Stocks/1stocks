@@ -66,7 +66,9 @@ test.describe("settings", () => {
     await expect(page).toHaveURL(/\/disclaimer$/);
   });
 
-  test("shows each US person state from the profile preview", async ({ page }) => {
+  test("keeps eligibility unverified even when the URL includes an old scenario", async ({
+    page,
+  }) => {
     await setFixtureSession(page.context(), "signed-in");
     await page.goto("/settings");
     await waitForFixture(page, "signed-in");
@@ -77,22 +79,8 @@ test.describe("settings", () => {
 
     await page.goto("/settings?kyc=verified");
     await waitForFixture(page, "signed-in");
-    await expect(page.getByText("Simulasi pemeriksaan US person.")).toBeVisible();
-    await expect(page.getByText("4/4")).toBeVisible();
-    await expect(page.getByText("Terverifikasi · WNI dari KTP")).toBeVisible();
-
-    await page.goto("/settings?kyc=review");
-    await waitForFixture(page, "signed-in");
-    await expect(page.getByText("Sedang ditinjau")).toBeVisible();
-
-    await page.goto("/settings?kyc=us-person");
-    await waitForFixture(page, "signed-in");
-    await expect(page.getByText("Ditolak · kewarganegaraan AS")).toBeVisible();
-    await expect(page.getByText("Akun dibatasi.")).toBeVisible();
-
-    await page.goto("/settings?kyc=indicia");
-    await waitForFixture(page, "signed-in");
-    await expect(page.getByText("Ditemukan, sudah dikonfirmasi dokumen")).toBeVisible();
+    await expect(page.getByText("Belum diverifikasi", { exact: true })).toBeVisible();
+    await expect(page.getByText("Terverifikasi · WNI dari KTP")).toHaveCount(0);
   });
 
   test("links security to the export key warning", async ({ page }) => {

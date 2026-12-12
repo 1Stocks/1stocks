@@ -19,7 +19,7 @@ export const featuredApple: FeaturedStock = {
     351.8,
   ],
   href: "/stocks/aapl",
-  logoUrl: "/landing/goldify/brands/apple.svg",
+  logoUrl: "/landing/brands/apple.svg",
 };
 
 const BASE_SERIES_OFFSETS = [

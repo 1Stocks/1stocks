@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMockDevnetWallet } from "@/features/account/model/use-mock-devnet-wallet";
 import { useWalletSession, walletSolanaAddress } from "@/features/account/model/use-wallet-session";
 import { getHomeDashboard } from "@/services/home.service";
+import { useWalletAssetHistory } from "./model/use-wallet-asset-history";
 import type { CurrencyCode, DateRangePreset } from "@/types/home.types";
 
 export function useHome(mockDevnet: boolean) {
@@ -46,6 +47,15 @@ export function useHome(mockDevnet: boolean) {
   const balance = Number(snapshot?.balanceAtomic ?? "0") / 100;
   const stockValue = snapshot?.holdings.reduce((sum, { valueIdrx }) => sum + valueIdrx, 0) ?? 0;
   const shares = snapshot?.holdings.reduce((sum, { shares }) => sum + shares, 0) ?? 0;
+  const history = useWalletAssetHistory({
+    owner,
+    observedAt: wallet.dataUpdatedAt,
+    total: balance + stockValue,
+    fx: query.data?.usdToIdrRate ?? 0,
+    range,
+    from: customFrom,
+    to: customTo,
+  });
   const data =
     mockDevnet && query.data
       ? {
@@ -55,13 +65,12 @@ export function useHome(mockDevnet: boolean) {
           rupiahBalanceIdr: balance,
           stockValueIdr: stockValue,
           sharesHeld: shares,
-          history: [],
+          history,
           recentActivity: [],
           pnlIdr: 0,
           pnlPct: 0,
         }
       : query.data;
-
   return {
     ...query,
     data,

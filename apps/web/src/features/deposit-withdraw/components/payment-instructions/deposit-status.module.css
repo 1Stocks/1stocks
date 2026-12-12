@@ -1,0 +1,48 @@
+.scanner {
+  animation: scan 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes scan {
+  from {
+    top: 8%;
+  }
+  to {
+    top: 91%;
+  }
+}
+
+.progress {
+  animation: advance 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes advance {
+  from {
+    transform: translateX(-75%);
+  }
+  to {
+    transform: translateX(175%);
+  }
+}
+
+.success {
+  animation: arrive 360ms ease-out both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanner,
+  .progress,
+  .success {
+    animation: none;
+  }
+}

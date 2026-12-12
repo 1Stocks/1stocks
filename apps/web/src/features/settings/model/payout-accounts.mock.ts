@@ -11,7 +11,7 @@ export type PayoutProvider = {
   light?: boolean;
 };
 
-const brand = (file: string) => `/landing/goldify/brands/${file}`;
+const brand = (file: string) => `/landing/brands/${file}`;
 
 export const payoutProviders = [
   { id: "bca", kind: "bank", name: "BCA", logo: brand("bca.svg"), light: true },

@@ -102,6 +102,7 @@ export type TradingProfile = {
   minOrderIdr: number;
   balanceIdr: number;
   holdingsShares: string;
+  maxSellShares?: string;
   marketOpen: boolean;
   accountRestricted: boolean;
   issuers: TradingIssuer[];

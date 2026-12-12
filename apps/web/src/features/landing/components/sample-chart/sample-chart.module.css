@@ -1,0 +1,75 @@
+.chart {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--gold-line);
+  border-radius: 14px;
+  padding: clamp(12px, 1.4vw, 16px);
+  background: var(--gold-inset);
+}
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--gold-muted);
+  font:
+    500 11px/1.45 var(--font-jetbrains),
+    monospace;
+}
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+}
+.options [data-slot="toggle-group-item"] {
+  min-width: 40px;
+  min-height: 32px;
+  padding-inline: 8px;
+  font-size: 11px;
+}
+.options [data-slot="toggle-group-item"][data-pressed] {
+  background: var(--gold-panel);
+  color: var(--gold-lime);
+}
+.chart svg {
+  width: 100%;
+  height: clamp(144px, 15vw, 195px);
+  color: var(--gold-lime);
+}
+.gridLine {
+  stroke: #ffffff0d;
+}
+.crosshair {
+  stroke: #ffffff40;
+}
+.candleDown {
+  color: #ff655b;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .line {
+    animation: chart-draw 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@keyframes chart-draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+.volume {
+  display: flex;
+  align-items: end;
+  gap: 4px;
+  height: 23px;
+}
+.volume div {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  background: #b3dc6248;
+}

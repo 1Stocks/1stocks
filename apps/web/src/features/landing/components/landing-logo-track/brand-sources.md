@@ -1,6 +1,6 @@
 # Landing page brand assets
 
-Source references for the files in apps/web/public/landing/goldify/brands.
+Source references for the files in apps/web/public/landing/brands.
 
 - Apple, monochrome mark. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Apple_logo_black.svg)
 - BCA, white lockup. Logo BCA merupakan merek terdaftar milik PT Bank Central Asia Tbk. [BCA brand assets](https://www.bca.co.id/id/tentang-bca/media-riset/pressroom/brand-assets), [BCA site asset](https://www.bca.co.id/-/media/Feature/Footer/Breadcrumb/logo-bca-logo-only-light.svg?v=1)

@@ -18,9 +18,10 @@ export type TradingSelection = {
 
 type Quoted = Extract<StockQuoteResult, { status: "quoted" }>;
 export type TradingQuote =
-  | (Omit<Quoted, "token" | "output"> & {
+  | (Omit<Quoted, "token" | "output" | "spent"> & {
       token: IssuerToken;
       output: QuoteAmount<IssuerToken | "IDRX">;
+      spent?: QuoteAmount<IssuerToken>;
       estimatedSlippageBps?: number;
     })
   | WithIssuer<Extract<StockQuoteResult, { status: "unavailable" }>>;
@@ -37,6 +38,11 @@ export type TradingQuotes = Omit<
 };
 
 export type QuoteProblem =
+  | "NO_ROUTE"
+  | "SELL_POSITION_LIMIT"
+  | "SELL_TOO_SMALL"
+  | "SELL_RESERVE_LOW"
+  | "RPC_UNAVAILABLE"
   | "ORDER_PENDING"
   | "ORDER_ALREADY_SETTLED"
   | "DEVNET_SIGNATURE_REQUIRED"

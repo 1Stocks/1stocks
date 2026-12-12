@@ -20,7 +20,7 @@ export function SignInButton({
   pendingLabel,
   showError = true,
 }: AccountButtonProps & {
-  label?: string;
+  label?: ReactNode;
   leadingIcon?: ReactNode;
   pendingLabel?: string;
   showError?: boolean;

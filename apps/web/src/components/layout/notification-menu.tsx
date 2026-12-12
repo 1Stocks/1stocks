@@ -2,47 +2,77 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell } from "lucide-react";
+import { ArrowRight, Bell } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { NotificationItem } from "@/components/layout/notification-item";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useWalletSession, walletSolanaAddress } from "@/features/account/model/use-wallet-session";
+import { useActiveLocale } from "@/i18n/use-locale";
+import { formatRupiah, intlTag } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import { getNotifications, markNotificationsRead } from "@/services/notifications.service";
+import { useTransactionHistory } from "@/features/history/components/transaction-history/use-transaction-history";
 import type { NotificationCategory } from "@/types/notifications.types";
 
 const CATEGORY_TABS: readonly NotificationCategory[] = ["all", "transaction", "security", "bank"];
 
-export function NotificationMenu() {
+export function NotificationMenu({ mockDevnet }: { mockDevnet: boolean }) {
+  const session = useWalletSession();
+  const owner = mockDevnet ? walletSolanaAddress(session) : undefined;
+  return <WalletNotifications key={owner} owner={owner} />;
+}
+
+function WalletNotifications({ owner }: { owner?: string }) {
   const t = useTranslations("notifications");
-  const queryClient = useQueryClient();
+  const locale = useActiveLocale();
   const [open, setOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<NotificationCategory>("all");
-
-  const { data } = useQuery({
-    queryKey: ["notifications"],
-    queryFn: ({ signal }) => getNotifications(signal),
+  const [selected, setSelected] = useState<string[]>([]);
+  const storageKey = owner && `1stocks:read-notifications:${owner}`;
+  const [read, setRead] = useState<string[]>(() => {
+    try {
+      const saved: unknown = storageKey && JSON.parse(localStorage.getItem(storageKey) ?? "[]");
+      return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === "string") : [];
+    } catch {
+      return [];
+    }
   });
 
-  const markReadMutation = useMutation({
-    mutationFn: () => markNotificationsRead(),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(["notifications"], updated);
-    },
+  const history = useTransactionHistory(owner ? "mock-devnet" : "legacy-devnet", undefined, open);
+  const date = new Intl.DateTimeFormat(intlTag(locale), {
+    dateStyle: "medium",
+    timeStyle: "short",
   });
+  const items = (history.entries ?? []).flatMap((row) =>
+    row.status !== "filled" || row.type === "withdraw"
+      ? []
+      : [
+          {
+            id: row.id,
+            category: "transaction" as const,
+            title: t(`confirmed.${row.type}`, { asset: row.token ?? "IDRX" }),
+            body: formatRupiah(row.amount, locale),
+            timestamp: date.format(row.timestamp),
+            read: read.includes(row.id),
+          },
+        ],
+  );
+  const unread = items.filter((item) => !item.read);
+  const filtered = items.filter((item) => activeTab === "all" || item.category === activeTab);
+  const selectedHere = filtered
+    .slice(0, 5)
+    .filter((item) => !item.read && selected.includes(item.id));
 
-  const items = data?.items ?? [];
-  const unreadCount = data?.unreadCount ?? 0;
-  const filteredItems =
-    activeTab === "all" ? items : items.filter((item) => item.category === activeTab);
-
-  const counts: Record<NotificationCategory, number> = {
-    all: items.length,
-    transaction: items.filter((item) => item.category === "transaction").length,
-    security: items.filter((item) => item.category === "security").length,
-    bank: items.filter((item) => item.category === "bank").length,
-  };
+  function markRead(ids: string[]) {
+    const next = [...new Set([...ids, ...read])].slice(0, 100);
+    setRead(next);
+    setSelected([]);
+    try {
+      if (storageKey) localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+      // The current menu still reflects the change when browser storage is unavailable.
+    }
+  }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -52,84 +82,118 @@ export function NotificationMenu() {
             type="button"
             variant="outline"
             size="icon"
-            className="relative size-9 rounded-lg border-border bg-card/70 hover:bg-card"
+            className="relative size-9 rounded-lg"
             aria-label={t("title")}
           />
         }
       >
         <Bell className="size-4" />
-        {unreadCount > 0 ? (
+        {unread.length > 0 && (
           <span
-            aria-hidden="true"
+            aria-hidden
             className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary ring-2 ring-background"
           />
-        ) : null}
+        )}
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="w-[min(396px,calc(100vw-1.5rem))] gap-2.5 rounded-2xl border border-white/8 bg-card p-4 shadow-xl ring-0"
+        className="w-[min(396px,calc(100vw-1.5rem))] gap-2 rounded-2xl border border-border bg-card p-3 shadow-xl ring-0"
       >
-        <div className="flex items-center justify-between px-1">
+        <div className="flex items-center justify-between gap-2 px-1">
           <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
             {t("header")}
           </span>
-          {unreadCount > 0 ? (
+          {unread.length > 0 ? (
             <Button
               type="button"
               variant="link"
               size="sm"
-              className="h-auto px-0 text-xs font-medium text-primary"
-              onClick={() => markReadMutation.mutate()}
+              className="h-auto px-0 text-xs"
+              onClick={() => markRead(unread.map((item) => item.id))}
             >
               {t("markAllRead")}
             </Button>
+          ) : !history.isFetching && !history.isError ? (
+            <span className="text-xs text-muted-foreground">{t("allRead")}</span>
           ) : null}
         </div>
-
-        <div className="flex items-center gap-1.5 overflow-x-auto">
-          {CATEGORY_TABS.map((cat) => {
-            const active = activeTab === cat;
+        <div className="flex items-center gap-1 overflow-x-auto border-b border-border pb-2">
+          {CATEGORY_TABS.map((category) => {
+            const count = unread.filter(
+              (item) => category === "all" || item.category === category,
+            ).length;
             return (
               <Button
-                key={cat}
+                key={category}
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="xs"
                 shape="pill"
-                aria-pressed={active}
-                onClick={() => setActiveTab(cat)}
+                aria-pressed={activeTab === category}
+                onClick={() => {
+                  setActiveTab(category);
+                  setSelected([]);
+                }}
                 className={cn(
-                  "h-auto shrink-0 gap-1 border-transparent px-2.5 py-1 text-xs font-medium",
-                  active
-                    ? "bg-primary/10 text-primary hover:bg-primary/10"
-                    : "bg-transparent text-muted-foreground hover:text-foreground",
+                  "shrink-0 gap-1 px-2.5",
+                  activeTab === category && "bg-primary/10 text-primary",
                 )}
               >
-                <span>{t(`tabs.${cat}`)}</span>
-                <span>{counts[cat]}</span>
+                {t(`tabs.${category}`)}
+                {count > 0 && <span>{count}</span>}
               </Button>
             );
           })}
         </div>
-
-        <div className="max-h-80 overflow-y-auto">
-          {filteredItems.length > 0 ? (
-            filteredItems.map((item) => <NotificationItem key={item.id} item={item} />)
-          ) : (
-            <div className="px-2 py-8 text-center text-sm text-muted-foreground">{t("empty")}</div>
-          )}
-        </div>
-
-        <div className="text-center">
+        {filtered.length ? (
+          filtered.slice(0, 5).map((item) => (
+            <NotificationItem
+              item={item}
+              key={item.id}
+              selected={selected.includes(item.id)}
+              label={t("select")}
+              onSelect={(checked) =>
+                setSelected((ids) =>
+                  checked ? [...ids, item.id] : ids.filter((id) => id !== item.id),
+                )
+              }
+              onOpen={() => {
+                if (!item.read) markRead([item.id]);
+                setOpen(false);
+              }}
+            />
+          ))
+        ) : (
+          <p role="status" className="px-2 py-6 text-center text-sm text-muted-foreground">
+            {t(history.isFetching ? "loading" : history.isError ? "loadError" : "empty")}
+          </p>
+        )}
+        {filtered.length > 0 && (
           <Button
             variant="secondary"
             nativeButton={false}
             render={<Link href="/history" onClick={() => setOpen(false)} />}
             className="w-full text-primary"
           >
-            {t("viewAll", { count: items.length })}
+            {t("viewAll", { count: filtered.length })}
+            <ArrowRight data-icon="inline-end" />
           </Button>
-        </div>
+        )}
+        {selectedHere.length > 0 && (
+          <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
+            <span className="text-xs text-muted-foreground">
+              {t("selected", { count: selectedHere.length })}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              onClick={() => markRead(selectedHere.map((item) => item.id))}
+            >
+              {t("markRead")}
+            </Button>
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   );

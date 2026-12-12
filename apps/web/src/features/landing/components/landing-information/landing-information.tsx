@@ -8,7 +8,8 @@ import {
 } from "@/components/ui/accordion";
 import { LandingReveal } from "../landing-reveal";
 import { LandingCalculator } from "./components/landing-calculator";
-import styles from "../../landing.module.css";
+import styles from "./landing-information.module.css";
+import layout from "../../landing.module.css";
 
 const topics = ["token", "issuers", "wallet", "hours", "fees"] as const;
 
@@ -18,8 +19,8 @@ export async function LandingInformation() {
   return (
     <section id="faq" className={styles.faq} aria-labelledby="faq-title">
       <LandingReveal>
-        <header className={styles.sectionHeading}>
-          <span className={styles.kicker}>FAQ</span>
+        <header className={layout.sectionHeading}>
+          <span className={layout.kicker}>FAQ</span>
           <h2 id="faq-title">{g("faq.title")}</h2>
           <p>{g("faq.intro")}</p>
         </header>

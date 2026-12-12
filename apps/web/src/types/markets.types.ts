@@ -17,6 +17,14 @@ export type MarketSortField = "name" | "price" | "change" | "marketCap";
 
 export type MarketSortDir = "asc" | "desc";
 
+export type MarketPrice = {
+  usd: number;
+  idr: number | null;
+  changePct: number | null;
+} & ({ source: "demo" } | { source?: "twelve-data"; timestamp: number });
+
+export type MarketPrices = Record<string, MarketPrice>;
+
 export type MarketStockItem = {
   id: string;
   ticker: string;
@@ -33,6 +41,7 @@ export type MarketStockItem = {
   marketCapLabel: string;
   marketCapUsdBillions: number;
   sparkline: number[];
+  sparklineSource?: "twelve-data" | "prototype";
   issuers: string[];
 };
 

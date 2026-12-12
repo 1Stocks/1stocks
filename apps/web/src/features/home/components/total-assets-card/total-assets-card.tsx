@@ -69,18 +69,15 @@ export function TotalAssetsCard({
     range === "custom"
       ? formatCustomRange(customFrom, customTo, locale)
       : t(`dateRange.presets.${range}`);
-  const shares = formatNumber(data.sharesHeld, locale, {
-    minimumFractionDigits: 4,
-    maximumFractionDigits: 4,
-  });
+  const stockCount = cashOnly ? 0 : 1;
 
   return (
     <>
       <section
-        className="grid min-w-0 content-start gap-4 rounded-xl border border-border bg-card bg-(image:--product-glow) p-5"
+        className="grid min-w-0 content-start gap-5 rounded-xl border border-border bg-card bg-(image:--product-glow) p-4 sm:p-5"
         aria-labelledby="total-aset"
       >
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="grid justify-items-start gap-2.5">
           <div className="grid gap-1">
             <h2
               id="total-aset"
@@ -88,9 +85,11 @@ export function TotalAssetsCard({
             >
               {t("totalAssets")}
             </h2>
-            <p className="text-big-num text-foreground tabular-nums">{shown(totalIdr)}</p>
+            <p className="text-3xl font-semibold tracking-tight text-foreground tabular-nums sm:text-4xl">
+              {shown(totalIdr)}
+            </p>
           </div>
-          {!walletSnapshot && !cashOnly && (
+          {!cashOnly && (
             <DropdownMenu>
               <DropdownMenuTrigger className="inline-flex h-[29px] items-center gap-2 rounded-lg border border-white/10 bg-secondary px-3 text-[13px] text-foreground data-popup-open:border-primary">
                 <span>{menuLabel}</span>
@@ -148,45 +147,23 @@ export function TotalAssetsCard({
         )}
 
         {guidance}
-        {walletSnapshot && !guidance && (
-          <p className="text-sm text-muted-foreground">{product("walletSnapshot")}</p>
-        )}
+        {!guidance &&
+          (data.history.length ? (
+            <AssetAreaChart data={data.history} currency="IDR" isProfit={isProfit} height={210} />
+          ) : (
+            <div className="grid min-h-44 place-items-center rounded-lg border border-dashed border-border px-4 text-center text-sm text-muted-foreground">
+              {walletSnapshot ? product("walletSnapshot") : t("noHistory")}
+            </div>
+          ))}
 
-        {!walletSnapshot && !guidance && (
-          <AssetAreaChart
-            data={
-              cashOnly
-                ? [
-                    {
-                      time: "2026-01-01T00:00:00.000Z",
-                      valueIdr: data.rupiahBalanceIdr,
-                      valueUsd: 0,
-                    },
-                    {
-                      time: "2026-01-02T00:00:00.000Z",
-                      valueIdr: data.rupiahBalanceIdr,
-                      valueUsd: 0,
-                    },
-                  ]
-                : data.history
-            }
-            currency="IDR"
-            isProfit={isProfit}
-            height={208}
-          />
-        )}
-
-        <div className="grid grid-cols-3 gap-3 border-t border-border pt-4">
+        <div className="grid grid-cols-3 gap-2 border-t border-border pt-4 sm:gap-4">
           <Stat label={t("rupiahBalance")} value={shown(data.rupiahBalanceIdr)} />
           <Stat label={t("stockValue")} value={shown(stockIdr)} />
-          <Stat
-            label={t("stockHeld", { name: data.featuredStock.name })}
-            value={`${shares} ${t("sharesUnit")}`}
-          />
+          <Stat label={t("stockCount")} value={t("stockCountValue", { count: stockCount })} />
         </div>
         {!guidance && (
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" nativeButton={false} render={<Link href="/deposit" />}>
+            <Button nativeButton={false} render={<Link href="/deposit" />}>
               <MascotStatus variant="loading-hd" className="size-6" />
               {t("deposit")}
             </Button>

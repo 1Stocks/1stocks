@@ -4,12 +4,13 @@ import { findSupportedStock } from "@1stocks/asset-catalog/supported-stocks";
 import {
   type MarketCategory,
   type MarketExchange,
+  type MarketPrices,
   type MarketSortDir,
   type MarketSortField,
   type MarketStockItem,
   type MarketsResponse,
 } from "@/types/markets.types";
-import snapshot from "./luthfi-market-snapshot.json";
+import snapshot from "./market-catalog-snapshot.json";
 
 type StockMeta = {
   category: Exclude<MarketCategory, "all">;
@@ -132,13 +133,14 @@ function marketListMeta(ticker: string, index: number): StockMeta {
           ? `$${cap.toFixed(1).replace(".", ",")} M`
           : "—",
     marketCapUsdBillions: cap,
-    priceIdr: known?.priceIdr ?? (reference ? Math.round(reference.usd * 18_417) : undefined),
-    priceUsd: known?.priceUsd ?? reference?.usd,
-    change24hPct:
-      known?.change24hPct ??
-      (reference ? (reference.usd / reference.previous - 1) * 100 : undefined),
-    sparkline: known?.sparkline ?? reference?.prices,
   };
+}
+
+export function stockMarketExchange(ticker: string): Exclude<MarketExchange, "all"> | null {
+  const key = ticker.toUpperCase();
+  const exchange = catalogSnapshot.get(key)?.exchange;
+  if (exchange === "NASDAQ" || exchange === "NYSE") return exchange;
+  return STOCK_METADATA[key]?.exchange ?? null;
 }
 
 export function stockMarketMeta(ticker: string): StockMeta | null {
@@ -153,6 +155,9 @@ export function getMockMarkets(params?: {
   dir?: MarketSortDir;
   page?: number;
   pageSize?: number;
+  quotes?: MarketPrices;
+  trends?: Record<string, number[]>;
+  demoTrend?: boolean;
 }): MarketsResponse {
   const query = (params?.q ?? "").trim().slice(0, 80);
   const category = params?.category ?? "all";
@@ -178,6 +183,8 @@ export function getMockMarkets(params?: {
     const supported = findSupportedStock(ticker);
     const demo = Boolean(sample && !supported);
     const meta = marketListMeta(ticker, idx);
+    const price = params?.quotes?.[ticker];
+    const trend = params?.trends?.[ticker];
     const issuerNames = stock
       ? [...new Set(stock.products.map((product) => issuers[product.issuer].name))]
       : [];
@@ -192,12 +199,17 @@ export function getMockMarkets(params?: {
       demo,
       logoUrl: stock ? xstocksLogoForProducts(stock.products) : null,
       href: `/stocks/${ticker.toLowerCase()}`,
-      priceIdr: meta.priceIdr ?? null,
-      priceUsd: meta.priceUsd ?? null,
-      change24hPct: meta.change24hPct ?? null,
+      priceIdr: price?.idr ?? null,
+      priceUsd: price?.usd ?? null,
+      change24hPct: price?.changePct ?? null,
       marketCapLabel: meta.marketCapLabel,
       marketCapUsdBillions: meta.marketCapUsdBillions,
-      sparkline: meta.sparkline ?? [],
+      sparkline: trend ?? (params?.demoTrend ? (sample?.prices.slice(-7) ?? []) : []),
+      sparklineSource: trend
+        ? "twelve-data"
+        : params?.demoTrend && sample
+          ? "prototype"
+          : undefined,
       issuers: issuerNames,
     };
   });
@@ -229,7 +241,7 @@ export function getMockMarkets(params?: {
       case "name":
         return mult * a.name.localeCompare(b.name);
       case "price":
-        return mult * ((a.priceIdr ?? -1) - (b.priceIdr ?? -1));
+        return mult * ((a.priceUsd ?? -1) - (b.priceUsd ?? -1));
       case "change":
         return mult * ((a.change24hPct ?? -999) - (b.change24hPct ?? -999));
       case "marketCap":

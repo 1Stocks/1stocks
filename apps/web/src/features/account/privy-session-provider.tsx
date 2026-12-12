@@ -5,6 +5,7 @@ import {
   useLogin,
   useModalStatus,
   usePrivy,
+  useSigners,
   type PrivyClientConfig,
   type User,
 } from "@privy-io/react-auth";
@@ -14,6 +15,7 @@ import {
   useExportWallet,
   useWallets,
 } from "@privy-io/react-auth/solana";
+import { createSolanaRpc, createSolanaRpcSubscriptions } from "@solana/kit";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -36,6 +38,14 @@ import {
 
 const appId = process.env.NEXT_PUBLIC_PRIVY_APP_ID || undefined;
 const clientId = process.env.NEXT_PUBLIC_PRIVY_CLIENT_ID || undefined;
+const solana: PrivyClientConfig["solana"] = {
+  rpcs: {
+    "solana:devnet": {
+      rpc: createSolanaRpc("https://api.devnet.solana.com"),
+      rpcSubscriptions: createSolanaRpcSubscriptions("wss://api.devnet.solana.com"),
+    },
+  },
+};
 
 function getOriginStatus() {
   const { protocol, hostname } = window.location;
@@ -47,7 +57,14 @@ function getOriginStatus() {
 const subscribeOrigin = () => () => {};
 const getServerOriginStatus = () => "loading" as const;
 
-export function PrivySessionProvider({ children }: { children: ReactNode }) {
+export function PrivySessionProvider({
+  children,
+  ...options
+}: {
+  children: ReactNode;
+  preferEmbedded?: boolean;
+  devnetConsent?: { signerId: string; policyId: string };
+}) {
   const t = useTranslations("account");
   const origin = useSyncExternalStore<"loading" | "ready" | "misconfigured">(
     subscribeOrigin,
@@ -77,6 +94,7 @@ export function PrivySessionProvider({ children }: { children: ReactNode }) {
         solana: { createOnLogin: "off" },
       },
       externalWallets: { solana: { connectors: toSolanaWalletConnectors() } },
+      solana,
     }),
     [t],
   );
@@ -90,7 +108,7 @@ export function PrivySessionProvider({ children }: { children: ReactNode }) {
 
   return (
     <PrivyProvider appId={appId} clientId={clientId} config={config}>
-      <SessionBridge>{children}</SessionBridge>
+      <SessionBridge {...options}>{children}</SessionBridge>
     </PrivyProvider>
   );
 }
@@ -105,7 +123,14 @@ function useReadinessTimeout(ready: boolean) {
   return !ready && timedOut;
 }
 
-function SessionBridge({ children }: { children: ReactNode }) {
+function SessionBridge({
+  children,
+  ...options
+}: {
+  children: ReactNode;
+  preferEmbedded?: boolean;
+  devnetConsent?: { signerId: string; policyId: string };
+}) {
   const router = useRouter();
   const { ready, authenticated, user, logout } = usePrivy();
   const { isOpen } = useModalStatus();
@@ -145,6 +170,7 @@ function SessionBridge({ children }: { children: ReactNode }) {
       <AuthenticatedSession
         key={user.id}
         user={user}
+        {...options}
         logout={async () => {
           await logout();
           setLoginFailed(false);
@@ -165,13 +191,18 @@ function SessionBridge({ children }: { children: ReactNode }) {
 function AuthenticatedSession({
   user,
   logout,
+  preferEmbedded,
+  devnetConsent,
   children,
 }: {
   user: User;
   logout: () => Promise<void>;
+  preferEmbedded?: boolean;
+  devnetConsent?: { signerId: string; policyId: string };
   children: ReactNode;
 }) {
   const { getAccessToken } = usePrivy();
+  const { addSigners } = useSigners();
   const { exportWallet: openSecureExport } = useExportWallet();
   const { ready: walletsReady } = useWallets();
   const { createWallet } = useCreateWallet();
@@ -180,7 +211,10 @@ function AuthenticatedSession({
   const [created, setCreated] = useState<{ attempt: number; address?: string }>();
   const started = useRef(-1);
   const linkedAddress = embeddedSolanaAddress(user.linkedAccounts);
-  const external = useMemo(() => externalLoginWallet(user.linkedAccounts), [user.linkedAccounts]);
+  const external = useMemo(
+    () => (preferEmbedded ? undefined : externalLoginWallet(user.linkedAccounts)),
+    [user.linkedAccounts, preferEmbedded],
+  );
   const timedOut = useReadinessTimeout(walletsReady || Boolean(linkedAddress));
 
   useEffect(() => {
@@ -220,6 +254,13 @@ function AuthenticatedSession({
     if (!address) throw new Error("wallet-unavailable");
     await openSecureExport({ address });
   }, [address, openSecureExport]);
+  const authorizeDevnet = useCallback(async () => {
+    if (!devnetConsent || !address) throw new Error("wallet-unavailable");
+    await addSigners({
+      address,
+      signers: [{ signerId: devnetConsent.signerId, policyIds: [devnetConsent.policyId] }],
+    });
+  }, [address, addSigners, devnetConsent]);
   const session = useMemo<WalletSession>(
     () => ({
       status: "signed-in",
@@ -233,12 +274,17 @@ function AuthenticatedSession({
       failed: logoutAction === "failed",
       wallet,
       embeddedWalletAddress: address,
+      managedDevnet: preferEmbedded,
+      authorizeDevnet: devnetConsent ? authorizeDevnet : undefined,
     }),
     [
       user.id,
       user.email?.address,
       user.google,
       getAccessToken,
+      authorizeDevnet,
+      devnetConsent,
+      preferEmbedded,
       endSession,
       exportWallet,
       logoutAction,

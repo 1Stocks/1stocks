@@ -7,14 +7,18 @@ import {
   type DemoBuyReceipt,
 } from "@/lib/solana/demo-buy-receipts";
 import { checkTransfer } from "@/features/devnet-demo/model/devnet-transfer";
-import { prepareMockDevnetOrder, submitMockDevnetOrder } from "@/services/mock-devnet.service";
+import {
+  prepareMockDevnetOrder,
+  submitDelegatedDevnetOrder,
+  submitMockDevnetOrder,
+} from "@/services/mock-devnet.service";
 import type { MockDevnetSigner } from "@/types/mock-devnet.types";
 import type { Review } from "./buy-types";
 
 export async function confirmDevnetOrder(
   owner: string,
   review: Review,
-  sign: MockDevnetSigner,
+  proof: MockDevnetSigner | string,
   signal: AbortSignal,
 ) {
   const { quote, set } = review;
@@ -28,24 +32,20 @@ export async function confirmDevnetOrder(
       throw new HttpError(409, "ORDER_ALREADY_SETTLED", null);
     }
   }
-  const { transaction } = await prepareMockDevnetOrder(quote.quoteId, signal);
-  const signed = await sign(new Uint8Array(getBase64Encoder().encode(transaction))).catch(() => {
-    throw new HttpError(409, "DEVNET_SIGNATURE_REQUIRED", null);
-  });
   signal.throwIfAborted();
   if (Date.parse(quote.expiresAt) <= Date.now()) throw new HttpError(409, "QUOTE_EXPIRED", null);
-  const order = await submitMockDevnetOrder(
-    quote.quoteId,
-    getBase64Decoder().decode(signed),
-    signal,
-  );
+  const order =
+    typeof proof === "string"
+      ? await submitDelegatedDevnetOrder(quote.quoteId, proof, signal)
+      : await prepareAndSubmit(quote, proof, signal);
   const orderSignature = signature(order.signature);
   const receipt: DemoBuyReceipt = {
     source: "mock-devnet",
     quoteId: quote.quoteId,
     signature: orderSignature,
     lastHeight: order.lastValidBlockHeight,
-    amount: set.amount,
+    side: set.side,
+    amount: set.side === "sell" ? quote.output.amountAtomic : set.amount,
     token: quote.token,
     output: quote.output.amountAtomic,
     timestamp: Date.now(),
@@ -57,4 +57,18 @@ export async function confirmDevnetOrder(
   if (status !== "confirmed")
     throw new HttpError(409, status === "pending" ? "ORDER_PENDING" : "ORDER_FAILED", null);
   return order.signature;
+}
+
+async function prepareAndSubmit(
+  quote: Review["quote"],
+  sign: MockDevnetSigner,
+  signal: AbortSignal,
+) {
+  const { transaction } = await prepareMockDevnetOrder(quote.quoteId, signal);
+  const signed = await sign(new Uint8Array(getBase64Encoder().encode(transaction))).catch(() => {
+    throw new HttpError(409, "DEVNET_SIGNATURE_REQUIRED", null);
+  });
+  signal.throwIfAborted();
+  if (Date.parse(quote.expiresAt) <= Date.now()) throw new HttpError(409, "QUOTE_EXPIRED", null);
+  return submitMockDevnetOrder(quote.quoteId, getBase64Decoder().decode(signed), signal);
 }

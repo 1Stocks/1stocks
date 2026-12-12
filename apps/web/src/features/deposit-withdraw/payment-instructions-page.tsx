@@ -6,10 +6,10 @@ import { Panel } from "@/components/common/product-controls";
 import { Button } from "@/components/ui/button";
 import { mockDevnetEnabled } from "@/server/mock-trading/devnet-config";
 import { mockTradingEnabled } from "@/server/mock-trading/session";
-import { MockDepositInstructions } from "./components/mock-deposit-instructions";
+import { PaymentInstructions } from "./components/payment-instructions";
 
 export async function PaymentInstructionsPage() {
-  const copy = await getTranslations("simulation");
+  const copy = await getTranslations("flowCopy");
   const t = await getTranslations("product");
   const empty = (
     <div className="mx-auto grid w-full max-w-xl gap-4">
@@ -28,7 +28,7 @@ export async function PaymentInstructionsPage() {
     </div>
   );
   return mockDevnetEnabled() || mockTradingEnabled() ? (
-    <MockDepositInstructions fallback={empty} />
+    <PaymentInstructions fallback={empty} />
   ) : (
     empty
   );

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { xstocksTokenLogo } from "@/features/buy-stock/model/stock-logo-url";
 import { cn } from "@/lib/utils";
-import prototypeLogos from "@/mocks/luthfi-stock-logos.json";
+import prototypeLogos from "@/mocks/stock-logos.json";
 
 const logos: Record<string, { src: string; background?: string; full?: boolean }> = prototypeLogos;
 

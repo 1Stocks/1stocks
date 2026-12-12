@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { describeBrands, LandingLogoTrack, type LandingBrand } from "../landing-logo-track";
-import styles from "../../landing.module.css";
+import styles from "../landing-logo-track/landing-logo-track.module.css";
 
 const brands = [
   "qris",

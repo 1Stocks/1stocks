@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getMockMarkets } from "@/mocks/markets.mock";
+import { readMarketPrices, readMarketTrends } from "@/server/market-prices";
+import { mockDevnetEnabled } from "@/server/mock-trading/devnet-config";
 import {
   MARKET_CATEGORIES,
   type MarketCategory,
@@ -26,5 +28,22 @@ export async function GET(request: NextRequest) {
   const page = Number.parseInt(searchParams.get("page") ?? "1", 10) || 1;
   const pageSize = Number.parseInt(searchParams.get("pageSize") ?? "8", 10) || 8;
 
-  return NextResponse.json(getMockMarkets({ q, category, exchange, sort, dir, page, pageSize }));
+  const [quotes, trends] = await Promise.all([
+    sort === "price" || sort === "change" ? readMarketPrices() : undefined,
+    readMarketTrends(),
+  ]);
+  return NextResponse.json(
+    getMockMarkets({
+      q,
+      category,
+      exchange,
+      sort,
+      dir,
+      page,
+      pageSize,
+      quotes,
+      trends,
+      demoTrend: mockDevnetEnabled(),
+    }),
+  );
 }

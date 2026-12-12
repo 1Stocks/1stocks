@@ -1,6 +1,7 @@
 import { supportedStockPath } from "./constants";
 import { chooseHundredThousand, mockQuotes, quoteFixture, viewEstimate } from "./fixtures/quotes";
 import { expect, test } from "./fixtures/test";
+import { tradingProfileFixture } from "./fixtures/trading-profile";
 
 test.describe("buy flow", () => {
   test("shows a provider error when quotes are not configured", async ({ page }) => {
@@ -8,7 +9,9 @@ test.describe("buy flow", () => {
     await chooseHundredThousand(page);
     await viewEstimate(page);
     await expect(
-      page.getByRole("alert").filter({ hasText: "Layanan estimasi LI.FI belum terhubung." }),
+      page
+        .getByRole("alert")
+        .filter({ hasText: "Layanan kuotasi untuk order ini belum dikonfigurasi." }),
     ).toBeVisible();
   });
 
@@ -21,7 +24,7 @@ test.describe("buy flow", () => {
     await expect(page.getByText("Penawaran belum tersedia", { exact: true })).toBeVisible();
     await expect(
       page
-        .getByText("LI.FI belum menemukan rute untuk nominal ini. Coba nominal lain.")
+        .getByText("Kuotasi belum tersedia untuk nominal ini. Coba nominal lain.")
         .filter({ visible: true }),
     ).toHaveCount(2);
     await expect(
@@ -84,6 +87,8 @@ test.describe("buy flow", () => {
       page.getByText("Pembelian devnet belum dikonfigurasi.", { exact: false }),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Setujui pembelian token uji" })).toHaveCount(0);
+    await expect(page.getByText("Biaya LI.FI")).toBeHidden();
+    await page.getByRole("button", { name: "Detail Tambahan" }).click();
     await expect(page.getByText("Biaya LI.FI")).toBeVisible();
     await expect(page.getByText("AAPLx", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Selesaikan pratinjau" }).click();
@@ -138,6 +143,41 @@ test.describe("buy flow", () => {
     await page.getByRole("textbox", { name: "Jumlah" }).fill("1");
     await expect(page.getByText(/melebihi saham yang kamu miliki/)).toBeVisible();
     expect(quoteCalls).toBe(0);
+  });
+
+  test("caps Devnet sell Max at one issuer and lets the user correct a small sale", async ({
+    page,
+  }) => {
+    await page.route("**/api/stocks/AAPL/profile", (route) =>
+      route.fulfill({
+        json: tradingProfileFixture("AAPL", {
+          mockDevnet: true,
+          holdingsShares: "0.02425724",
+          maxSellShares: "0.00809108",
+        }),
+      }),
+    );
+    await page.route("**/api/quotes/**", (route) =>
+      route.fulfill({ status: 400, json: { code: "SELL_TOO_SMALL" } }),
+    );
+    await page.goto(supportedStockPath);
+    await page.getByRole("button", { name: "Jual", exact: true }).click();
+    const amount = page.getByRole("textbox", { name: "Jumlah" });
+    const sell = page.getByRole("button", { name: "Jual Apple" });
+    await amount.fill("0,02425724");
+    await expect(sell).toBeDisabled();
+    await expect(
+      page.getByText(/melebihi saham yang bisa dijual dari satu penerbit/),
+    ).toBeVisible();
+    await amount.fill("0,0001");
+    await sell.click();
+    const tooSmall = page.getByText(/Nominal jual terlalu kecil/);
+    await expect(tooSmall).toBeVisible();
+    await expect(amount).toBeEditable();
+    await page.getByRole("button", { name: "Maks", exact: true }).click();
+    await expect(tooSmall).toBeHidden();
+    await expect(amount).toHaveValue("0,00809108");
+    await expect(sell).toBeEnabled();
   });
 
   test("shows a changed price before opening the comparison", async ({ page }) => {

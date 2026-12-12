@@ -107,6 +107,8 @@ export function AssetAreaChart({
       topColor,
       bottomColor,
       lineWidth: 2,
+      pointMarkersVisible: true,
+      pointMarkersRadius: 2,
       priceLineVisible: true,
       priceLineStyle: LineStyle.Dashed,
       priceLineColor: lineColor,

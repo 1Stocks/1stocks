@@ -14,7 +14,7 @@ export function WelcomeContent({
   notice?: ReactNode;
   language?: ReactNode;
 }) {
-  const t = useTranslations("simulation");
+  const t = useTranslations("flowCopy");
   return (
     <div className="mx-auto grid min-h-[82svh] max-w-6xl items-center gap-8 pt-6 pb-10 md:grid-cols-[1.1fr_1fr] md:gap-12">
       <div className="grid gap-5">

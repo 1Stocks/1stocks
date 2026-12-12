@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { useMarketPrices } from "@/hooks/use-market-prices";
 import { getMarkets } from "@/services/markets.service";
 import type {
   MarketCategory,
@@ -20,6 +21,7 @@ export function useMarkets({ initialQuery = "" }: { initialQuery?: string }) {
   const [sort, setSort] = useState<MarketSortField | null>(null);
   const [dir, setDir] = useState<MarketSortDir>("desc");
   const router = useRouter();
+  const priceFor = useMarketPrices();
 
   const result = useInfiniteQuery({
     queryKey: ["markets", query, category, exchange, sort, dir, PAGE_SIZE],
@@ -68,6 +70,7 @@ export function useMarkets({ initialQuery = "" }: { initialQuery?: string }) {
   return {
     ...result,
     items,
+    priceFor,
     total,
     countsByCategory,
     query,

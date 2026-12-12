@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { SignInButton } from "@/features/account/components/sign-in-button";
 import { useWalletSession } from "@/features/account/model/use-wallet-session";
 import { useAppEntryPath } from "@/features/account/model/use-app-entry-path";
+import { LandingActionLabel } from "../landing-action-label";
 import styles from "../../landing.module.css";
 
 export function LandingEntry({ label, icon }: { label?: string; icon?: ReactNode }) {
@@ -17,11 +18,11 @@ export function LandingEntry({ label, icon }: { label?: string; icon?: ReactNode
   const { status } = session;
   const entry = useAppEntryPath(status === "signed-in" ? session.userId : undefined);
 
-  if (status === "loading" && label) {
+  if (status === "loading") {
     return (
       <Button className={styles.primaryCta} disabled aria-busy="true">
         {icon}
-        {label}
+        {label ?? t("welcome.signIn")}
       </Button>
     );
   }
@@ -30,10 +31,12 @@ export function LandingEntry({ label, icon }: { label?: string; icon?: ReactNode
     return (
       <Button className={styles.primaryCta} nativeButton={false} render={<Link href={entry} />}>
         {icon}
-        {label ??
-          (entry === "/onboarding/setup"
-            ? product("resumeOnboarding")
-            : t(status === "signed-in" ? "openHome" : "tryDemo"))}
+        <LandingActionLabel>
+          {label ??
+            (entry === "/onboarding/setup"
+              ? product("resumeOnboarding")
+              : t(status === "signed-in" ? "openHome" : "tryDemo"))}
+        </LandingActionLabel>
       </Button>
     );
   }
@@ -41,10 +44,8 @@ export function LandingEntry({ label, icon }: { label?: string; icon?: ReactNode
   return (
     <SignInButton
       className={styles.primaryCta}
-      label={label ?? t("welcome.signIn")}
-      leadingIcon={
-        icon ?? <Image src="/landing/goldify/google-mark.svg" width={16} height={16} alt="" />
-      }
+      label={<LandingActionLabel>{label ?? t("welcome.signIn")}</LandingActionLabel>}
+      leadingIcon={icon ?? <Image src="/landing/google-mark.svg" width={16} height={16} alt="" />}
     />
   );
 }
